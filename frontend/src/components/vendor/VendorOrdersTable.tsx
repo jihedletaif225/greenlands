@@ -1,0 +1,67 @@
+
+// src/components/dashboard/vendor/VendorOrdersTable.tsx
+import React from 'react';
+import Link from 'next/link';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Button } from '@/components/ui/button'; // This will work after running 'add button'
+import { format } from 'date-fns';
+import type { VendorOrder } from '@/types/api'; // <-- Import the new VendorOrder type
+
+interface VendorOrdersTableProps {
+    orders: VendorOrder[]; // Now VendorOrder is recognized
+}
+
+export default function VendorOrdersTable({ orders }: VendorOrdersTableProps) {
+    // ... rest of the component remains the same
+    if (!orders || orders.length === 0) {
+        return null;
+    }
+
+    const formatCurrency = (value: string | number): string => {
+        const numberValue = typeof value === 'string' ? parseFloat(value) : value;
+        return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(numberValue);
+    };
+
+    return (
+        <Table>
+            {/* ... TableHeader ... */}
+            <TableHeader>
+                <TableRow>
+                    <TableHead>Order ID</TableHead>
+                    <TableHead>Date</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead>Customer ID</TableHead>
+                    <TableHead>Phone</TableHead>
+                    <TableHead>Shipping Address</TableHead>
+                    <TableHead className="text-right">Your Total</TableHead>
+                    <TableHead className="text-right">Actions</TableHead>
+                </TableRow>
+            </TableHeader>
+            {/* ... TableBody ... */}
+            <TableBody>
+                {orders.map((order) => (
+                    <TableRow key={order.id}>
+                        <TableCell className="font-medium">#{order.id}</TableCell>
+                        <TableCell>{format(new Date(order.created_at), 'PPp')}</TableCell>
+                        <TableCell>{order.status}</TableCell>
+                        <TableCell>{order.customer_id ?? 'N/A'}</TableCell>
+                        <TableCell>{order.phone_number}</TableCell>
+                        <TableCell className="max-w-[200px] truncate" title={order.shipping_address ?? undefined}>
+                            {order.shipping_address}
+                        </TableCell>
+                        <TableCell className="text-right">
+                            {formatCurrency(order.vendor_total_amount)}
+                        </TableCell>
+                        <TableCell className="text-right">
+                           <Button asChild variant="outline" size="sm">
+                                <Link href={`/dashboard/vendor/orders/${order.id}`}>
+                                    View Details
+                                </Link>
+                            </Button>
+                        </TableCell>
+                    </TableRow>
+                ))}
+            </TableBody>
+        </Table>
+    );
+}

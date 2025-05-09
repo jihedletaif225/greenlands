@@ -1,0 +1,132 @@
+
+// src/utils/axios.ts
+import axios from 'axios';
+
+const api = axios.create({
+  baseURL: process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:8000/api', // Added fallback for safety
+  headers: { // Good practice to set default headers here if applicable
+    'Content-Type': 'application/json',
+    'Accept': 'application/json',
+  }
+});
+
+// --- Request Interceptor ---
+// Adds the Authorization header to requests
+api.interceptors.request.use(
+  (config) => { // Made config non-async as localStorage is synchronous
+    const token = localStorage.getItem('token');
+    if (token) {
+      // Ensure the header is only added if it doesn't exist or needs updating
+      // (though usually fine to overwrite)
+      config.headers['Authorization'] = `Bearer ${token}`;
+    }
+    return config;
+  },
+  (error) => Promise.reject(error)
+);
+
+
+// --- Response Interceptor ---
+// Handles token expiry and refresh logic, preventing race conditions
+
+let isRefreshing = false; // Flag to indicate if a token refresh is in progress
+let failedQueue: { resolve: (value: unknown) => void; reject: (reason?: any) => void; }[] = []; // Queue for requests that failed while refreshing
+
+const processQueue = (error: Error | null, token: string | null = null) => {
+  failedQueue.forEach(prom => {
+    if (error) {
+      prom.reject(error); // Reject queued requests if refresh failed
+    } else {
+      prom.resolve(token); // Resolve queued requests with the new token
+    }
+  });
+  failedQueue = []; // Clear the queue
+};
+
+api.interceptors.response.use(
+  response => response, // Simply return successful responses
+  async (error) => {
+    const originalRequest = error.config;
+
+    // Check if it's a 401 error and not related to the refresh endpoint itself
+    if (error.response?.status === 401 && !originalRequest._retry && originalRequest.url !== '/auth/token/refresh/') {
+
+      if (isRefreshing) {
+        // If already refreshing, queue the original request
+        return new Promise(function(resolve, reject) {
+          failedQueue.push({ resolve, reject });
+        }).then(token => {
+          // When refresh is done, retry the request with the new token
+          originalRequest.headers['Authorization'] = 'Bearer ' + token;
+          return api(originalRequest);
+        }).catch(err => {
+          // If the queued request fails after refresh attempt, propagate the error
+          return Promise.reject(err);
+        });
+      }
+
+      // Mark the request as retried and start the refresh process
+      originalRequest._retry = true;
+      isRefreshing = true;
+
+      const refreshToken = localStorage.getItem('refresh_token');
+      if (!refreshToken) {
+        console.error("No refresh token available.");
+        isRefreshing = false; // Reset flag
+        // Redirect or handle logout globally
+        window.location.href = '/login';
+        return Promise.reject(error); // Reject the original error
+      }
+
+      try {
+        console.log('Attempting token refresh...');
+        // Use a separate, clean axios instance or the global one for the refresh call
+        // to avoid interceptor loops if the refresh endpoint itself requires auth (it shouldn't)
+        // or if it fails in a way that triggers this interceptor again.
+        const refreshResponse = await axios.post(
+          `${api.defaults.baseURL}/auth/token/refresh/`, // Use baseURL from the instance
+          { refresh: refreshToken }
+        );
+
+        const newAccessToken = refreshResponse.data.access;
+        console.log('Token refreshed successfully.');
+
+        // Store the new token
+        localStorage.setItem('token', newAccessToken);
+
+        // Update the default Authorization header for subsequent requests
+        api.defaults.headers.common['Authorization'] = `Bearer ${newAccessToken}`;
+
+        // Process the queue with the new token
+        processQueue(null, newAccessToken);
+
+        // Update the header of the original request being retried
+        originalRequest.headers['Authorization'] = `Bearer ${newAccessToken}`;
+
+        // Retry the original request
+        return api(originalRequest);
+
+      } catch (refreshError: any) {
+        console.error('Token refresh failed:', refreshError);
+        // Clear tokens and redirect on refresh failure
+        localStorage.removeItem('token');
+        localStorage.removeItem('refresh_token');
+
+        // Process the queue with the error
+        processQueue(refreshError, null);
+
+        // Redirect or handle logout globally
+        window.location.href = '/login';
+
+        return Promise.reject(refreshError); // Reject with the refresh error
+      } finally {
+         isRefreshing = false; // Ensure the flag is reset whether refresh succeeded or failed
+      }
+    }
+
+    // For errors other than 401, or if it's already a retry, just reject
+    return Promise.reject(error);
+  }
+);
+
+export default api;

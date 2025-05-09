@@ -1,0 +1,13 @@
+
+Welcome to Ecom Affiliate Platform!
+
+Hi {{ user.username }},
+
+Thank you for registering. Please visit the following link to verify your email address and activate your account:
+
+{{ verification_url }}
+
+If you did not sign up for this account, you can safely ignore this email.
+
+Thanks,
+The Ecom Affiliate Team

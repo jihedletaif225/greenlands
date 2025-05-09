@@ -1,0 +1,19 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Verify Your Account</title>
+</head>
+<body>
+    <h2>Welcome to Ecom Affiliate Platform!</h2>
+    <p>Hi {{ user.username }},</p>
+    <p>Thank you for registering. Please click the link below to verify your email address and activate your account:</p>
+    <p>
+        <a href="{{ verification_url }}">Verify My Account</a>
+    </p>
+    <p>Alternatively, you can copy and paste this URL into your browser:</p>
+    <p>{{ verification_url }}</p> <!-- Display URL as text too -->
+    <p>If you did not sign up for this account, you can safely ignore this email.</p>
+    <p>Thanks,<br>The Ecom Affiliate Team</p>
+</body>
+</html>
