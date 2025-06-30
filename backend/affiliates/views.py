@@ -4,20 +4,21 @@ from decimal import Decimal
 from urllib.parse import urljoin
 
 from django.db.models import Sum, Q, Count
-from django.conf import settings
+from django.db.models.functions import Coalesce # Import Coalesce
 
 from rest_framework import generics, permissions, status, filters
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from django_filters.rest_framework import DjangoFilterBackend
 
-from .models import AffiliateReferral
+from orders.models import AffiliateReferral
 from .serializers import (
     AffiliateStatsSerializer,
     AdminAffiliateReferralSerializer,
     AffiliateReferralSerializer # Used within AffiliateStatsSerializer
 )
 from users.permissions import IsRole # Assuming IsRole permission is in users app
+from django.conf import settings # Ensure settings is imported
 from users.models import User # Import User model
 
 logger = logging.getLogger(__name__)
@@ -51,27 +52,37 @@ class AffiliateDashboardView(APIView):
         # Calculate aggregates
         aggregates = referrals_qs.aggregate(
             total_referrals=Count('id'),
-            pending_commission=Sum('commission_amount', filter=Q(status=AffiliateReferral.ReferralStatus.COMPLETED)), # Commission earned but not yet approved
-            approved_commission=Sum('commission_amount', filter=Q(status=AffiliateReferral.ReferralStatus.APPROVED)), # Approved, awaiting payout
-            paid_commission=Sum('commission_amount', filter=Q(status=AffiliateReferral.ReferralStatus.PAID)) # Already paid out
+            total_sales_from_referrals=Coalesce(
+                Sum(
+                    'order__total_amount', # Access total_amount from the related Order model
+                    filter=Q(status__in=[
+                        AffiliateReferral.ReferralStatus.COMPLETED,
+                        AffiliateReferral.ReferralStatus.APPROVED,
+                        AffiliateReferral.ReferralStatus.PAID
+                    ])
+                ),
+                Decimal('0.00')
+            ),
+            pending_commission=Coalesce(Sum('commission_amount', filter=Q(status=AffiliateReferral.ReferralStatus.COMPLETED)), Decimal('0.00')),
+            approved_commission=Coalesce(Sum('commission_amount', filter=Q(status=AffiliateReferral.ReferralStatus.APPROVED)), Decimal('0.00')),
+            paid_commission=Coalesce(Sum('commission_amount', filter=Q(status=AffiliateReferral.ReferralStatus.PAID)), Decimal('0.00'))
         )
 
         # Get recent referrals (e.g., last 10)
-        recent_referrals = referrals_qs.order_by('-created_at')[:10]
-        referrals_serializer = AffiliateReferralSerializer(recent_referrals, many=True)
+        recent_referrals_qs = referrals_qs.order_by('-created_at')[:10]
 
         stats_data = {
             "affiliate_code": user.affiliate_code,
             "referral_link_base": referral_link_base,
-            "total_referrals": aggregates.get('total_referrals', 0),
-            "pending_commission": aggregates.get('pending_commission', Decimal('0.00')) or Decimal('0.00'),
-            "approved_commission": aggregates.get('approved_commission', Decimal('0.00')) or Decimal('0.00'),
-            "paid_commission": aggregates.get('paid_commission', Decimal('0.00')) or Decimal('0.00'),
-            "referrals": referrals_serializer.data
+            "total_referrals": aggregates['total_referrals'],
+            "total_sales_from_referrals": aggregates['total_sales_from_referrals'],
+            "pending_commission": aggregates['pending_commission'],
+            "approved_commission": aggregates['approved_commission'],
+            "paid_commission": aggregates['paid_commission'],
+            "referrals": recent_referrals_qs,
         }
 
-        serializer = AffiliateStatsSerializer(data=stats_data) # Use data= for validation if needed, or instance= if passing an object
-        serializer.is_valid() # Populate .data, even though read-only
+        serializer = AffiliateStatsSerializer(instance=stats_data)
 
         return Response(serializer.data, status=status.HTTP_200_OK)
 

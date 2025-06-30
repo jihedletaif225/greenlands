@@ -302,13 +302,6 @@ class MeView(APIView):
     permission_classes = [IsAuthenticated]
     def get(self, request):
         user = request.user
-
-        # Assign affiliate code if customer and doesn't have one
-        if user.role == User.Role.CUSTOMER and not getattr(user, 'affiliate_code', None):
-            user.affiliate_code = uuid.uuid4().hex[:10].upper() # Generate code
-            user.save(update_fields=['affiliate_code'])
-            logger.info(f"Assigned affiliate code to customer: {user.username}")
-
         serializer = UserSerializer(user)
         return Response(serializer.data)
 

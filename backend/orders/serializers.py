@@ -1,5 +1,5 @@
 
-# orders/urls.py
+# orders/serializers.py
 
 from rest_framework import serializers
 from .models import Order, OrderItem
@@ -71,6 +71,7 @@ class CreateOrderSerializer(serializers.Serializer):
         max_length=20, required=True, allow_blank=False,
         error_messages={'required': 'Phone number is required.', 'blank': 'Phone number cannot be blank.'}
     )
+    coupon_code = serializers.CharField(max_length=20, required=False, allow_blank=True, allow_null=True)
     # ... (keep validation methods) ...
     def validate_phone_number(self, value):
         # ... (keep as is) ...
@@ -148,7 +149,7 @@ class AdminOrderSerializer(serializers.ModelSerializer):
     # Nest user details (read-only)
     user = UserSerializer(read_only=True)
     # Nest order items (read-only) - uses the general OrderItemSerializer
-    items = OrderItemSerializer(many=True, read_only=True, source='items') # Corrected: Use the related_name 'items'
+    items = OrderItemSerializer(many=True, read_only=True)
 
     class Meta:
         model = Order
@@ -191,13 +192,13 @@ class AdminOrderSerializer(serializers.ModelSerializer):
         # --- Improvement: Add transition logic (Example) ---
         if self.instance: # Only check transitions on updates (instance exists)
             current_status = self.instance.status
-            # Example: Prevent reverting from delivered/shipped/cancelled
-            if current_status in [Order.StatusChoices.DELIVERED, Order.StatusChoices.SHIPPED, Order.StatusChoices.CANCELLED]:
+            # Prevent reverting from a final state
+            if current_status in [Order.StatusChoices.DELIVERED, Order.StatusChoices.CANCELLED, Order.StatusChoices.FAILED]:
                  if value != current_status:
                       raise serializers.ValidationError(f"Cannot change status from '{current_status}' to '{value}'.")
-            # Example: Prevent skipping 'SHIPPED' to go directly to 'DELIVERED' from 'PROCESSING'
-            # if current_status == Order.StatusChoices.PROCESSING and value == Order.StatusChoices.DELIVERED:
-            #     raise serializers.ValidationError("Order must be marked as 'SHIPPED' before 'DELIVERED'.")
+            # Example: Prevent skipping 'SHIPPED' to go directly to 'DELIVERED' from 'PROCESSING' for non-COD orders
+            if self.instance.payment_method != Order.PaymentMethodChoices.CASH_ON_DELIVERY and current_status == Order.StatusChoices.PROCESSING and value == Order.StatusChoices.DELIVERED:
+                raise serializers.ValidationError("Order must be marked as 'SHIPPED' before 'DELIVERED'.")
         # --- End Improvement ---
 
         return value

@@ -3,22 +3,26 @@
 import axios from 'axios';
 
 const api = axios.create({
-  baseURL: process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:8000/api', // Added fallback for safety
+  baseURL: process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000/api', // Use localhost to match cookie domain
   headers: { // Good practice to set default headers here if applicable
     'Content-Type': 'application/json',
     'Accept': 'application/json',
-  }
+  },
+  withCredentials: true, // This tells Axios to send cookies with requests
 });
 
 // --- Request Interceptor ---
 // Adds the Authorization header to requests
 api.interceptors.request.use(
   (config) => { // Made config non-async as localStorage is synchronous
+
     const token = localStorage.getItem('token');
     if (token) {
       // Ensure the header is only added if it doesn't exist or needs updating
       // (though usually fine to overwrite)
       config.headers['Authorization'] = `Bearer ${token}`;
+      console.log(`[Axios Interceptor] Attaching token to request for: ${config.url}`);
+
     }
     return config;
   },
@@ -91,8 +95,9 @@ api.interceptors.response.use(
         const newAccessToken = refreshResponse.data.access;
         console.log('Token refreshed successfully.');
 
-        // Store the new token
         localStorage.setItem('token', newAccessToken);
+        // If the refresh endpoint also returns a new refresh token, update it too
+        if (refreshResponse.data.refresh) localStorage.setItem('refresh_token', refreshResponse.data.refresh);
 
         // Update the default Authorization header for subsequent requests
         api.defaults.headers.common['Authorization'] = `Bearer ${newAccessToken}`;
@@ -111,6 +116,7 @@ api.interceptors.response.use(
         // Clear tokens and redirect on refresh failure
         localStorage.removeItem('token');
         localStorage.removeItem('refresh_token');
+        
 
         // Process the queue with the error
         processQueue(refreshError, null);

@@ -1,6 +1,6 @@
 # affiliates/serializers.py
 from rest_framework import serializers
-from .models import AffiliateReferral
+from orders.models import AffiliateReferral
 from users.serializers import UserSerializer # To show basic user info
 from orders.serializers import CustomerOrderSerializer # To show basic order info (optional)
 
@@ -34,6 +34,7 @@ class AffiliateStatsSerializer(serializers.Serializer):
     affiliate_code = serializers.CharField(read_only=True)
     referral_link_base = serializers.CharField(read_only=True)
     total_referrals = serializers.IntegerField(read_only=True)
+    total_sales_from_referrals = serializers.DecimalField(max_digits=10, decimal_places=2, read_only=True)
     pending_commission = serializers.DecimalField(max_digits=10, decimal_places=2, read_only=True)
     approved_commission = serializers.DecimalField(max_digits=10, decimal_places=2, read_only=True)
     paid_commission = serializers.DecimalField(max_digits=10, decimal_places=2, read_only=True)

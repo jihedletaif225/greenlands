@@ -1,6 +1,7 @@
 
 // src/app/layout.tsx
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { Inter as FontSans } from "next/font/google";
 import "./globals.css";
 
@@ -9,6 +10,7 @@ import { MantineProvider, ColorSchemeScript } from "@mantine/core";
 import "@mantine/core/styles.css";
 import { Notifications } from "@mantine/notifications";
 import "@mantine/notifications/styles.css";
+import { Toaster as SonnerToaster } from 'sonner'; // Import Sonner's Toaster
 
 // Contexts
 import { AuthProvider } from "@/contexts/AuthContext";
@@ -16,6 +18,8 @@ import { CartProvider } from "@/contexts/CartContext";
 
 // Layout Components
 import Navbar from "@/components/layout/Navbar";
+import AppInitializer from "@/components/AppInitializer";
+import AffiliateTracker from "@/components/AffiliateTracker";
 
 // Font
 const inter = FontSans({ subsets: ["latin"] });
@@ -31,17 +35,21 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-        <ColorSchemeScript defaultColorScheme="auto" />
+        <ColorSchemeScript defaultColorScheme="light" />
       </head>
       <body className={`${inter.className} bg-gray-50 text-gray-900`}>
-        <MantineProvider defaultColorScheme="auto">
+        <MantineProvider defaultColorScheme="light">
           <Notifications position="top-right" zIndex={1000} />
+          <SonnerToaster richColors position="top-right" /> {/* For Sonner toasts */}
           <AuthProvider>
             <CartProvider>
-              <Navbar />
-              <main> {/* Changed from div className="flex" to main */}
-                {children}
-              </main>
+              <Suspense fallback={null}>
+                <AffiliateTracker />
+              </Suspense>
+              <AppInitializer>
+                <Navbar />
+                <main>{children}</main>
+              </AppInitializer>
             </CartProvider>
           </AuthProvider>
         </MantineProvider>

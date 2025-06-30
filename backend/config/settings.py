@@ -43,7 +43,7 @@ SECRET_KEY = env('SECRET_KEY')
 DEBUG = env('DEBUG')
 
 # Reads ALLOWED_HOSTS from .env as a list (comma-separated), provides default for local dev
-ALLOWED_HOSTS = env.list('ALLOWED_HOSTS', default=['localhost', '127.0.0.1'])
+ALLOWED_HOSTS = env.list('ALLOWED_HOSTS', default=['localhost', '127.0.0.1', '192.168.1.19'])
 # EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
 # config/settings.py
 
@@ -76,11 +76,11 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     # 'django.contrib.staticfiles', # Already included above
 
-    # Your apps
-    'users',
-    'products',
-    'orders',
-    'affiliates',
+    # Your apps (using AppConfig for consistency and signal loading)
+    'users.apps.UsersConfig',
+    'products.apps.ProductsConfig',
+    'orders.apps.OrdersConfig',
+    'affiliates.apps.AffiliatesConfig',
 ]
 
 MIDDLEWARE = [
@@ -93,8 +93,7 @@ MIDDLEWARE = [
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
-    'affiliates.middleware.AffiliateMiddleware', # <-- Add Affiliate Middleware# config/settings.py
-
+    # 'affiliates.middleware.AffiliateMiddleware', # This is now handled by the frontend AffiliateTracker component
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
 
@@ -220,7 +219,15 @@ SIMPLE_JWT = {
     "TOKEN_BLACKLIST_ENABLED": True, # Requires 'rest_framework_simplejwt.token_blacklist' in INSTALLED_APPS
 }
 
-CORS_ALLOW_ALL_ORIGINS = True
+# CORS Settings (more secure than CORS_ALLOW_ALL_ORIGINS)
+CORS_ALLOWED_ORIGINS = [
+    "http://localhost:3000",    # Your Next.js frontend
+    "http://127.0.0.1:3000",
+    "http://192.168.1.19:3000", # For local network access
+    # Add your production frontend URL here when you deploy
+]
+# This is crucial for allowing the browser to send cookies (for auth and affiliate tracking)
+CORS_ALLOW_CREDENTIALS = True
 
 # Stripe Settings
 STRIPE_SECRET_KEY = env('STRIPE_SECRET_KEY', default='')

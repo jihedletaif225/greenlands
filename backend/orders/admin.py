@@ -1,6 +1,3 @@
-from django.contrib import admin
-
-# Register your models here.
 # orders/admin.py
 
 from django.contrib import admin
@@ -24,6 +21,7 @@ class OrderAdmin(admin.ModelAdmin):
     list_display = (
         'id',
         'user_link', # Use custom method for link
+        'referred_by_link', # Show the affiliate who referred the order
         'status',
         'payment_method', # Added payment_method
         'phone_number',
@@ -32,11 +30,12 @@ class OrderAdmin(admin.ModelAdmin):
         'stripe_payment_intent_id' # Optional: show stripe ID
     )
     list_filter = ('status', 'payment_method', 'created_at')
-    search_fields = ('id', 'user__username', 'user__email', 'phone_number', 'stripe_payment_intent_id')
+    search_fields = ('id', 'user__username', 'user__email', 'phone_number', 'stripe_payment_intent_id', 'referred_by__username')
     # Make fields read-only that shouldn't be edited directly
     readonly_fields = (
         'id',
         'user',
+        'referred_by',
         'total_amount',
         'stripe_payment_intent_id',
         'created_at',
@@ -45,7 +44,7 @@ class OrderAdmin(admin.ModelAdmin):
     # Control fields shown in the detail view form
     fieldsets = (
     (None, {
-        'fields': ('id', 'user', 'status', 'payment_method')
+        'fields': ('id', 'user', 'referred_by', 'status', 'payment_method')
     }),
     ('Contact & Address', {
         'fields': ('phone_number', 'shipping_address', 'billing_address')
@@ -68,6 +67,15 @@ class OrderAdmin(admin.ModelAdmin):
             return format_html('<a href="{}">{}</a>', link, obj.user.get_username())
         return "Guest"
     user_link.short_description = 'User'
+
+    def referred_by_link(self, obj):
+        if obj.referred_by:
+            from django.urls import reverse
+            from django.utils.html import format_html
+            link = reverse("admin:users_user_change", args=[obj.referred_by.id])
+            return format_html('<a href="{}">{}</a>', link, obj.referred_by.get_username())
+        return "N/A"
+    referred_by_link.short_description = 'Referred By'
 
     # Prevent editing certain fields based on status (optional advanced)
     # def get_readonly_fields(self, request, obj=None):
@@ -93,4 +101,3 @@ class OrderAdmin(admin.ModelAdmin):
 # class OrderItemAdmin(admin.ModelAdmin):
 #     list_display = ('id', 'order', 'product', 'quantity', 'price')
 #     search_fields = ('order__id', 'product__title', 'product_title')
-

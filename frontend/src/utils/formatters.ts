@@ -1,5 +1,7 @@
 // src/utils/formatters.ts
 
+import { Address } from "@/types";
+
 /**
  * Formats a number or string into a currency string (e.g., $1,234.56).
  * Uses USD by default.
@@ -36,4 +38,23 @@ export const formatDate = (dateString: string | undefined | null): string => {
       console.error("Error formatting date:", dateString, e);
       return 'Invalid Date';
   }
+};
+
+/**
+ * Formats a shipping address, which can be a string or an Address object.
+ * @param address The address data.
+ * @returns A formatted string representation of the address.
+ */
+export const formatAddress = (address: Address | string | null | undefined): string => {
+  if (!address) {
+    return 'Not provided';
+  }
+  // If it's already a string, return it directly
+  if (typeof address === 'string') {
+    return address;
+  }
+  // If it's an Address object, format it into a multi-line string
+  const parts = [address.street, `${address.city}, ${address.state} ${address.postal_code}`, address.country];
+  // Filter out any empty parts and join them with a newline character
+  return parts.filter(part => part).join('\n');
 };

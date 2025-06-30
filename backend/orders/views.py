@@ -13,7 +13,7 @@ from django.http import HttpResponse
 from django.db.models import Prefetch
 from django.views.decorators.csrf import csrf_exempt
 from django.utils.decorators import method_decorator
-from django.shortcuts import get_object_or_404 # Although generics handle this, good to have if needed
+from django.shortcuts import get_object_or_404
 from django.conf import settings # Keep this one
 
 # Third-Party Imports
@@ -21,12 +21,13 @@ import stripe
 from rest_framework import status, generics, filters
 from rest_framework import serializers as drf_serializers # Alias for clarity with DRF validation errors
 from rest_framework.views import APIView
+from rest_framework.pagination import PageNumberPagination # Import pagination class
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated, AllowAny
 from django_filters.rest_framework import DjangoFilterBackend
 
 # Local Application Imports
-from .models import Order, OrderItem
+from .models import Order, OrderItem, AffiliateReferral
 from .serializers import (
     CreateOrderSerializer,
     CustomerOrderSerializer,
@@ -37,14 +38,67 @@ from .serializers import (
 from products.models import Product
 from users.models import User
 from users.permissions import IsRole
+from .signals import _calculate_per_product_commission # Import the new calculation logic
 from products.permissions import IsVendorOrReadOnly # Keep for vendor views
-from affiliates.models import AffiliateReferral # Import AffiliateReferral model
 
 # --- Logger Setup ---
 logger = logging.getLogger(__name__)
 
 # --- Constants ---
-AFFILIATE_COOKIE_NAME = getattr(settings, 'AFFILIATE_COOKIE_NAME', 'affiliate_ref_code') # Keep this one
+AFFILIATE_COOKIE_NAME = getattr(settings, 'AFFILIATE_COOKIE_NAME', 'affiliate_ref_code')
+
+# --- Pagination Class ---
+class StandardResultsSetPagination(PageNumberPagination):
+    page_size = 10 # Default page size
+    page_size_query_param = 'limit' # Allows client to specify page size (e.g., ?limit=20)
+    max_page_size = 100 # Maximum page size allowed
+
+# --- Helper Functions ---
+def _process_affiliate_referral(request, order, coupon_code=None):
+    """
+    Checks for an affiliate coupon code or cookie and attaches the affiliate
+    to the order's 'referred_by' field. Prioritizes coupon code.
+    Returns True if a cookie was found and should be deleted.
+    """
+    # Priority 1: Check for a coupon code
+    if coupon_code:
+        try:
+            affiliate = User.objects.filter(coupon_code__iexact=coupon_code, is_active=True).first()
+            if affiliate:
+                if affiliate == request.user:
+                    logger.warning(f"User {request.user.username} attempted self-referral via coupon. Ignoring.")
+                else:
+                    order.referred_by = affiliate
+                    logger.info(f"Affiliate referral for order {order.id} attributed via coupon code '{coupon_code}' to {affiliate.username}.")
+                    # Coupon was used, so we don't need to process a cookie.
+                    # We still check for a cookie just to delete it and avoid future confusion.
+                    return request.COOKIES.get(AFFILIATE_COOKIE_NAME) is not None
+        except Exception as e:
+            logger.error(f"Error processing affiliate coupon code {coupon_code}: {e}", exc_info=True)
+
+    # Priority 2: Fallback to checking for a cookie
+    affiliate_code = request.COOKIES.get(AFFILIATE_COOKIE_NAME)
+    if not affiliate_code:
+        return False
+
+    logger.info(f"Affiliate cookie found with code: {affiliate_code}")
+    try:
+        affiliate = User.objects.filter(affiliate_code__iexact=affiliate_code, is_active=True).first()
+        if not affiliate:
+            logger.warning(f"Affiliate code '{affiliate_code}' is invalid or affiliate is inactive.")
+            return True # Processed the cookie, it should be deleted.
+
+        if affiliate == request.user:
+            logger.warning(f"User {request.user.username} attempted self-referral via cookie. Ignoring.")
+            return True # Processed the cookie, it should be deleted.
+
+        # Attach the affiliate to the order instance. The signal will handle the rest.
+        order.referred_by = affiliate
+
+    except Exception as e:
+        logger.error(f"Error processing affiliate code {affiliate_code}: {e}", exc_info=True)
+
+    return True # A cookie was found and processed.
 
 # --- Stripe Configuration ---
 # Ensure STRIPE_SECRET_KEY is set in your settings/environment variables
@@ -80,6 +134,7 @@ class CreateOrderView(APIView):
         shipping_address = validated_data['shipping_address']
         billing_address = validated_data.get('billing_address', shipping_address) # Default billing to shipping
         phone_number = validated_data['phone_number']
+        coupon_code = validated_data.get('coupon_code')
         user = request.user
 
         total_amount = Decimal('0.00')
@@ -135,69 +190,38 @@ class CreateOrderView(APIView):
              return Response({"detail": "An unexpected error occurred during product validation."}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
         # --- 2. Create Order Instance ---
-        order = Order.objects.create(
+        # Instantiate the Order object but don't save it yet.
+        order = Order(
             user=user,
             total_amount=total_amount,
             payment_method=payment_method,
             shipping_address=shipping_address,
             billing_address=billing_address,
             phone_number=phone_number,
-            status=Order.StatusChoices.PENDING # Initial status
+            status=Order.StatusChoices.PENDING
         )
+
+        # --- 3. Handle Affiliate Referral (sets order.referred_by if applicable) ---
+        should_delete_cookie = _process_affiliate_referral(request, order, coupon_code)
+
+        # --- 4. Save the Order (this will trigger the post_save signal) ---
+        order.save()
         logger.info(f"Order {order.id} created for user {user.username} with status PENDING.")
 
-        # --- START: Affiliate Referral Logic ---
-        affiliate_code = request.COOKIES.get(AFFILIATE_COOKIE_NAME)
-        affiliate = None
-        if affiliate_code:
-            logger.info(f"Affiliate cookie found with code: {affiliate_code}")
-            try:
-                # Find the affiliate user by their code
-                affiliate = User.objects.filter(affiliate_code=affiliate_code, is_active=True).first()
-                if affiliate:
-                    # Prevent self-referral
-                    if affiliate == request.user:
-                        logger.warning(f"User {request.user.username} attempted self-referral. Ignoring.")
-                        affiliate = None # Nullify affiliate if it's the same user
-                    else:
-                        logger.info(f"Order by {request.user.username} referred by {affiliate.username}")
-                else:
-                     logger.warning(f"Affiliate code '{affiliate_code}' from cookie is invalid or affiliate is inactive.")
-            except Exception as e:
-                logger.error(f"Error looking up affiliate user for code {affiliate_code}: {e}")
-                affiliate = None # Ensure affiliate is None if error occurs
-
-        # Create AffiliateReferral if an affiliate was successfully identified
-        if affiliate:
-            try:
-                AffiliateReferral.objects.create(
-                    affiliate=affiliate,
-                    referred_user=request.user, # The user placing the order
-                    order=order, # Link to the newly created order
-                    status=AffiliateReferral.ReferralStatus.PENDING # Initial status
-                    # commission_amount will be calculated later (e.g., after payment)
-                )
-                logger.info(f"AffiliateReferral record created for order {order.id} and affiliate {affiliate.username}")
-            except Exception as e:
-                logger.error(f"Failed to create AffiliateReferral for order {order.id}: {e}")
-                # Decide if this error should rollback the transaction or just be logged
-                # Currently, it logs but doesn't stop the order creation. This is usually acceptable.
-        # --- END: Affiliate Referral Logic ---
-
-        # --- 3. Associate OrderItems with Order and Bulk Create ---
+        # --- 5. Associate OrderItems with Order and Bulk Create ---
         for item in order_items_to_create:
             item.order = order
         OrderItem.objects.bulk_create(order_items_to_create)
         logger.debug(f"Created {len(order_items_to_create)} OrderItems for Order {order.id}.")
 
-        # --- 4. Update Product Stock ---
+        # --- 6. Update Product Stock ---
         for product, quantity_to_deduct in product_stock_updates.items():
             # Product is already locked from select_for_update earlier
             product.stock -= quantity_to_deduct
             product.save(update_fields=['stock'])
             logger.debug(f"Deducted {quantity_to_deduct} stock for Product ID {product.id}. New stock: {product.stock}")
 
-        # --- 5. Handle Payment Method Specific Logic (Stripe Checkout) ---
+        # --- 7. Handle Payment Method Specific Logic (Stripe Checkout) ---
         response_data = {'order_id': order.id}
         if payment_method == Order.PaymentMethodChoices.STRIPE:
             try:
@@ -253,14 +277,20 @@ class CreateOrderView(APIView):
                  logger.error(f"Unexpected error during Stripe Checkout Session creation for Order {order.id}: {e}", exc_info=True)
                  return Response({"detail": "An unexpected error occurred during payment processing."}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
-        # --- 6. Return Success Response ---
+        # --- 8. Return Success Response ---
         # For COD/Other: {'order_id': order.id}
         # For Stripe: {'order_id': order.id, 'stripe_checkout_url': session.url}
         response = Response(response_data, status=status.HTTP_201_CREATED)
 
-        # --- Delete affiliate cookie after successful processing ---
-        if affiliate_code: # Check if a code was processed in this request
-            response.delete_cookie(AFFILIATE_COOKIE_NAME)
+        # --- 9. Delete affiliate cookie after successful processing ---
+        if should_delete_cookie:
+            # Be explicit about the path to ensure the cookie is deleted correctly.
+            # This must match the path set on the frontend ('/').
+            response.delete_cookie(
+                AFFILIATE_COOKIE_NAME,
+                path='/',
+                samesite='None' # Match the samesite policy used when setting the cookie
+            )
             logger.info(f"Deleted affiliate cookie '{AFFILIATE_COOKIE_NAME}' for user {request.user.username} after order {order.id} creation.")
         return response
 
@@ -365,11 +395,13 @@ class StripeWebhookView(APIView):
 
                 # Idempotency check: Only update if status is PENDING
                 if order.status == Order.StatusChoices.PENDING:
+                    from django.utils import timezone
                     order.status = Order.StatusChoices.PAID # Or PROCESSING, depending on workflow
                     # Store the confirmed PaymentIntent ID
                     order.stripe_payment_intent_id = payment_intent_id
-                    order.save(update_fields=['status', 'stripe_payment_intent_id'])
-                    logger.info(f"Order {order_id} status updated to {order.status} via {event_type}. PI: {payment_intent_id}")
+                    order.completed_at = timezone.now()
+                    order.save(update_fields=['status', 'stripe_payment_intent_id', 'completed_at'])
+                    logger.info(f"Order {order_id} status updated to {order.status} and completed_at set. PI: {payment_intent_id}")
 
                     # --- START: Commission Calculation Logic (Placeholder) ---
                     # Check if this order has an associated referral
@@ -384,22 +416,14 @@ class StripeWebhookView(APIView):
                         # Ensure referral is still PENDING before processing
                         if referral.status == AffiliateReferral.ReferralStatus.PENDING:
                             logger.info(f"Calculating commission for Referral ID {referral.id} linked to Order {order_id}.")
-                            try:
-                                # Use the setting defined (ensure it exists and is Decimal)
-                                commission_rate = getattr(settings, 'AFFILIATE_COMMISSION_RATE', Decimal('0.00')) # Default to 0 if not set
-                                if commission_rate == Decimal('0.00'):
-                                     logger.warning("AFFILIATE_COMMISSION_RATE setting is missing or zero. Commission will be zero.")
-
-                                # Calculate commission based on the final order total
-                                commission_amount = order.total_amount * commission_rate
-                                referral.commission_amount = commission_amount.quantize(Decimal("0.01")) # Ensure 2 decimal places
+                            try:                                
+                                commission_amount = _calculate_per_product_commission(order)
+                                referral.commission_amount = commission_amount
                                 referral.status = AffiliateReferral.ReferralStatus.COMPLETED # Mark as completed, pending admin approval/payout
                                 referral.save(update_fields=['commission_amount', 'status'])
                                 logger.info(f"Commission calculated: {referral.commission_amount}. Referral {referral.id} status updated to {referral.status}.")
                             except Exception as e_comm:
                                 logger.error(f"Error calculating or saving commission for Referral ID {referral.id}: {e_comm}", exc_info=True)
-                                # Decide if this error should cause the transaction to rollback.
-                                # For now, we log it but allow the order status update to proceed.
                         else:
                             logger.warning(f"Referral ID {referral.id} for Order {order_id} is not PENDING (Status: {referral.status}). Skipping commission calculation.")
                     else:
@@ -475,12 +499,14 @@ class StripeWebhookView(APIView):
 class OrderListView(generics.ListAPIView):
     """Lists orders for the currently authenticated CUSTOMER."""
     serializer_class = CustomerOrderSerializer
-    permission_classes = [IsAuthenticated]
-    # pagination_class = YourPaginationClass # Optional: Add pagination
+    permission_classes = [IsAuthenticated] # Only authenticated users can see their orders
+    pagination_class = StandardResultsSetPagination # Apply pagination
 
     def get_queryset(self):
         """Returns orders belonging to the requesting user, newest first."""
-        user = self.request.user
+        user = self.request.user # Get the authenticated user
+        # Use WARNING level to make it stand out in the logs
+        logger.warning(f"OrderListView: Request from user: {user.username} (ID: {user.id}) - Is authenticated: {user.is_authenticated}")
         return Order.objects.filter(user=user).prefetch_related(
             'items__product' # Efficiently fetch items and their products
         ).order_by('-created_at')
@@ -615,8 +641,8 @@ class AdminOrderDetailView(generics.RetrieveUpdateAPIView):
 
     def get_queryset(self):
         """Returns any order, optimized for admin detail view."""
-        return Order.objects.all().select_related('user').prefetch_related(
-            'items__product'
+        return Order.objects.all().select_related('user', 'referral__affiliate').prefetch_related(
+            'items__product' # Keep this prefetch
         )
 
     def retrieve(self, request, *args, **kwargs):
@@ -633,6 +659,7 @@ class AdminOrderDetailView(generics.RetrieveUpdateAPIView):
         serializer = self.get_serializer(instance, data=request.data, partial=partial)
         try:
             serializer.is_valid(raise_exception=True)
+
             self.perform_update(serializer) # Saves the instance
             logger.info(f"Admin '{request.user.username}' successfully {action} order ID: {instance.id}")
 

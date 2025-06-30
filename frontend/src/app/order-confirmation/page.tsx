@@ -8,80 +8,10 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useAuth } from '@/contexts/AuthContext';
 import api from '@/utils/axios';
-import {
-    Order as OrderType,
-    OrderItem as OrderItemType,
-    ProductImage,
-    OrderStatus,
-    Address // <<< Make sure Address type is imported or defined correctly
-} from '@/types';
+import { Order as OrderType, OrderItem as OrderItemType, ProductImage, OrderStatus, Address } from '@/types'; // Import types from central file
+import { formatCurrency, formatDate, formatAddress } from '@/utils/formatters';
+import { getImageUrl, getStatusStyles, PLACEHOLDER_IMAGE_PATH } from '@/utils/uiHelpers';
 import { FiCheckCircle, FiAlertCircle, FiLoader, FiArrowLeft, FiEye } from 'react-icons/fi';
-
-// --- Constants ---
-const PLACEHOLDER_IMAGE_PATH = '/images/placeholder.png';
-
-// --- Helper Functions ---
-const formatCurrency = (amount: number | string): string => {
-    // ... (implementation as before) ...
-    const numericAmount = typeof amount === 'string' ? parseFloat(amount) : amount;
-    if (isNaN(numericAmount)) return 'N/A';
-    return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(numericAmount);
-};
-
-const formatDate = (dateString: string | undefined): string => {
-    // ... (implementation as before) ...
-    if (!dateString) return 'N/A';
-    try {
-        return new Date(dateString).toLocaleString('en-US', {
-            dateStyle: 'medium', timeStyle: 'short'
-        });
-    } catch (e) {
-        console.error("Error formatting date:", e);
-        return dateString;
-    }
-};
-
-const getImageUrl = (images: ProductImage[] | undefined): string => {
-    // ... (implementation as before) ...
-    if (!images || images.length === 0) return PLACEHOLDER_IMAGE_PATH;
-    const validImage = images.find(img => img.image_url);
-    return validImage?.image_url || PLACEHOLDER_IMAGE_PATH;
-};
-
-const getStatusStyles = (status: OrderStatus | undefined): string => {
-    // ... (implementation as before) ...
-    switch (status) {
-        case 'COMPLETED': case 'DELIVERED': return 'bg-green-100 text-green-800';
-        case 'PENDING': case 'AWAITING_PAYMENT': return 'bg-yellow-100 text-yellow-800';
-        case 'PAID': case 'PROCESSING': case 'SHIPPED': return 'bg-blue-100 text-blue-800';
-        case 'CANCELLED': case 'FAILED': case 'REFUNDED': return 'bg-red-100 text-red-800';
-        default: return 'bg-gray-100 text-gray-800';
-    }
-};
-
-// --- ADDED: Helper to format Address object or string ---
-const formatAddress = (address: Address | string | null | undefined): string => {
-    if (!address) {
-        return 'Not provided';
-    }
-    // If it's already a string, return it directly
-    if (typeof address === 'string') {
-        return address;
-    }
-    // If it's an Address object, format it
-    // Ensure all expected fields exist on the Address type
-    const parts = [
-        address.street,
-        address.city,
-        address.state,
-        address.postal_code,
-        address.country,
-    ];
-    // Filter out null/undefined/empty parts and join
-    return parts.filter(part => part).join(', ');
-};
-// --- END ADDED HELPER ---
-
 
 // --- Loading Component ---
 function OrderConfirmationLoading() {
@@ -157,7 +87,7 @@ function OrderConfirmationContent() {
     }
     if (!order) { /* ... Fallback Order Not Found JSX ... */
          return (
-            <div className="container mx-auto px-4 py-12 text-center min-h-[60vh] flex flex-col items-center justify-center">
+            <div className="container mx-auto px-4 py-12 text-center min-h-[60vh] flex flex-col items-center justify-center"> {/* Use a div instead of Mantine Container */}
                  <FiAlertCircle className="mx-auto h-12 w-12 text-gray-400 mb-4" />
                  <h1 className="text-xl font-semibold text-gray-700 mb-4">Order Not Found</h1>
                  <p className="text-gray-600 mb-8">We could not find the details for this order.</p>
@@ -213,16 +143,14 @@ function OrderConfirmationContent() {
                         {/* Items Ordered */}
                         <h3 className="text-base font-semibold text-gray-800 mb-3 border-t pt-6">Items Ordered</h3>
                         <ul role="list" className="divide-y divide-gray-200 border-b mb-6">
-                        // Inside the OrderConfirmationContent component, within the return statement:
-
-{order.items?.map((item: OrderItemType) => {
+                        {order.items?.map((item: OrderItemType) => {
     // --- REVISED Type Narrowing using 'if' block ---
     let productTitle: string | undefined = item.product_title; // Start with fallback
     let productImages: ProductImage[] | undefined = undefined;
 
     // Check if item.product is the object shape we expect
-    if (item.product && typeof item.product === 'object') {
-        // Inside this block, TypeScript knows item.product is the object, not null or number
+    if (item.product && typeof item.product === 'object' && 'images' in item.product) {
+        // Inside this block, TypeScript knows item.product is the object, not null or number, and has 'title' and 'images'
         productTitle = item.product.title; // Safely access .title
         productImages = item.product.images; // Safely access .images
     }
@@ -248,7 +176,7 @@ function OrderConfirmationContent() {
                 <p className="text-sm text-gray-500">Qty: {item.quantity}</p>
             </div>
             <div className="text-right flex-shrink-0 pl-2">
-                <p className="text-sm font-medium text-gray-800">{formatCurrency(parseFloat(item.price) * item.quantity)}</p>
+                <p className="text-sm font-medium text-gray-800">{formatCurrency(item.item_total)}</p>
                 <p className="text-xs text-gray-500">({formatCurrency(item.price)} each)</p>
             </div>
         </li>
@@ -269,7 +197,7 @@ function OrderConfirmationContent() {
                         {/* Action Links */}
                         <div className="mt-8 pt-6 border-t border-gray-200 flex flex-col sm:flex-row justify-center items-center gap-4">
                             {/* ... Links ... */}
-                            <Link href="/dashboard/orders" className="inline-flex items-center justify-center w-full sm:w-auto px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition duration-150 ease-in-out"><FiEye className="mr-2 h-4 w-4" /> View My Orders</Link>
+                            <Link href="/dashboard/customer" className="inline-flex items-center justify-center w-full sm:w-auto px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition duration-150 ease-in-out"><FiEye className="mr-2 h-4 w-4" /> View My Orders</Link>
                             <Link href="/" className="inline-flex items-center justify-center w-full sm:w-auto px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition duration-150 ease-in-out"><FiArrowLeft className="mr-2 h-4 w-4" /> Continue Shopping</Link>
                         </div>
                     </div>

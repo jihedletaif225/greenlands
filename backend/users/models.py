@@ -27,7 +27,16 @@ class User(AbstractUser):
         blank=True, # Allow blank initially
         null=True,  # Allow null initially
         default=None, # Explicitly default to None
-        help_text="Unique code for affiliate referrals."
+        help_text="Unique code for affiliate URL referrals."
+    )
+
+    # New field specifically for memorable checkout coupons.
+    coupon_code = models.CharField(
+        max_length=20,
+        unique=True,
+        null=True,
+        blank=True,
+        help_text="Optional: A memorable, unique coupon code for this affiliate to share."
     )
 
     def __str__(self):
@@ -35,7 +44,8 @@ class User(AbstractUser):
         return f"{self.username} ({self.role}) - {status}"
 
     def save(self, *args, **kwargs):
-        if not self.affiliate_code: # Generate code if it doesn't exist
+        # Generate an affiliate_code for any user who doesn't have one.
+        if not self.affiliate_code:
             self.affiliate_code = generate_unique_affiliate_code()
         super().save(*args, **kwargs)
 

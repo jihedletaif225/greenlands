@@ -10,16 +10,51 @@ import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner'; // Using sonner for toasts
 import { Product, PaginatedResponse as ApiPaginatedResponse } from '@/types/api'; // Use specific types from api.ts
 import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { Skeleton } from '@/components/ui/skeleton'; // Added for stats loading
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Terminal, Info } from 'lucide-react'; // Added Info icon
-import ProductCardSkeleton from '@/components/products/ProductCardSkeleton';
+import { Terminal, Info, Loader2, Copy, Check, PackageOpen, SearchX, RefreshCw, Frown, BarChart3, Users, ShoppingCart, TrendingUp, DollarSign as DollarSignIcon } from 'lucide-react';
+// ProductCardSkeleton import is no longer needed
 import AffiliateProductCard from '@/components/products/AffiliateProductCard';
 import { formatCurrency, formatPercentage } from '@/utils/formatters';
 import { Input } from '@/components/ui/input';
-import { Loader2, Copy, Check } from 'lucide-react';
 import { useDebouncedValue } from '@mantine/hooks'; // For debouncing search input
 import { cn } from '@/lib/utils'; // Import cn for conditional class names
+
+// Interface for individual referral details (matching backend AffiliateReferralSerializer)
+interface ReferralDetail {
+    id: number;
+    commission_amount: string;
+    status: string;
+    created_at: string;
+}
+interface AffiliatePerformanceStats {
+    affiliate_code: string;
+    referral_link_base: string;
+    total_referrals: number;
+    total_sales_from_referrals: string; // Formatted string from backend
+    pending_commission: string; // Formatted string from backend
+    approved_commission: string; // Formatted string from backend
+    paid_commission: string; // Formatted string from backend
+    referrals: ReferralDetail[]; // List of recent referrals
+}
+
+// Helper function to determine badge variant based on status
+const getStatusVariant = (status: string): 'default' | 'secondary' | 'outline' | 'destructive' => {
+    switch (status.toUpperCase()) {
+        case 'COMPLETED':
+            return 'default'; // Or another style for "earned"
+        case 'APPROVED':
+            return 'secondary'; // e.g., a green-like color
+        case 'CANCELLED':
+        case 'FAILED':
+            return 'destructive';
+        case 'PENDING':
+        default:
+            return 'outline';
+    }
+};
 
 const PRODUCTS_PER_PAGE = 12; // Define how many products to load per page
 
@@ -36,9 +71,15 @@ const AffiliateProductsPage: React.FC = () => {
     const [totalProducts, setTotalProducts] = useState<number>(0);
     const [isLoadingMore, setIsLoadingMore] = useState<boolean>(false); // State for loading more products
     
+    const [manualCopyLink, setManualCopyLink] = useState<string | null>(null); // For displaying link if auto-copy fails
     // --- Search State ---
     const [searchTerm, setSearchTerm] = useState(''); // State for search term
     const [debouncedSearchTerm] = useDebouncedValue(searchTerm, 400); // Debounce search input
+
+    // --- Affiliate Performance Stats State ---
+    const [affiliateStats, setAffiliateStats] = useState<AffiliatePerformanceStats | null>(null);
+    const [isLoadingStats, setIsLoadingStats] = useState<boolean>(false);
+    const [statsError, setStatsError] = useState<string | null>(null);
 
     useEffect(() => {
         // Fetch initial batch or refetch when auth status changes or search term changes (debounced)
@@ -50,6 +91,28 @@ const AffiliateProductsPage: React.FC = () => {
         setIsLoading(true); // Set loading true for initial fetch
         fetchProducts(1, true); // Fetch page 1 and reset product list
     }, [isAuthenticated, debouncedSearchTerm]); // Dependencies: auth status and debounced search term
+
+    useEffect(() => {
+        const fetchAffiliatePerformance = async () => {
+            if (isAuthenticated && user?.affiliate_code) {
+                setIsLoadingStats(true);
+                setStatsError(null);
+                try {
+                    // Endpoint from affiliates/urls.py
+                    const response = await api.get<AffiliatePerformanceStats>('/affiliates/dashboard/');
+                    setAffiliateStats(response.data);
+                } catch (err: any) {
+                    console.error('Error fetching affiliate stats:', err);
+                    setStatsError(err.response?.data?.detail || 'Failed to load your affiliate performance data.');
+                } finally {
+                    setIsLoadingStats(false);
+                }
+            } else {
+                setAffiliateStats(null); // Clear stats if not authenticated or no affiliate code
+            }
+        };
+        fetchAffiliatePerformance();
+    }, [isAuthenticated, user?.affiliate_code]); // Re-fetch if auth status or affiliate code changes
 
     // Function to fetch affiliate-enabled products for a specific page
     const fetchProducts = useCallback(async (page: number, resetList: boolean = false) => {
@@ -133,29 +196,30 @@ const AffiliateProductsPage: React.FC = () => {
                 });
         } else {
             console.warn("Clipboard API not available or context is insecure.");
-            toast.error('Cannot copy automatically. Please copy the link manually.');
-            // Consider showing the link in a read-only input or modal here for manual copying
+            const message = 'Cannot copy automatically. The link is shown below for manual copying.';
+            toast.error(message);
+            setManualCopyLink(affiliateLink); // Store the link to display it
+            setTimeout(() => setManualCopyLink(null), 15000); // Auto-dismiss the manual copy UI after 15 seconds
             };
     };
 
     // Handle initial auth loading separately
     if (authLoading) {
-        return <div className="flex justify-center items-center min-h-screen"><Loader2 className="h-8 w-8 animate-spin text-blue-600" /></div>;
+        return <div className="flex justify-center items-center min-h-screen"><Loader2 className="h-10 w-10 animate-spin text-primary" /></div>;
     }
 
     // Handle Error State during initial load with Retry
     // Show this only if there's an error AND no products have been loaded yet.
     if (error && products.length === 0) {
         return (
-            <div className="container mx-auto px-4 py-8 flex flex-col items-center justify-center min-h-[60vh]">
-                <Alert variant="destructive" className="max-w-md w-full mb-4">
-                  <Terminal className="h-4 w-4" />
-                  <AlertTitle>Error Loading Products</AlertTitle>
-                  <AlertDescription>
-                    {error || 'An unexpected error occurred.'}
-                  </AlertDescription>
-                </Alert>
-                <Button onClick={() => fetchProducts(1, true)} variant="outline"> {/* Pass page=1 and resetList=true */}
+            <div className="container mx-auto px-4 py-8 flex flex-col items-center justify-center min-h-[60vh] text-center">
+                <Frown className="w-20 h-20 text-destructive mb-6" />
+                <h2 className="text-3xl font-semibold mb-3 text-foreground">Oops! Something Went Wrong</h2>
+                <p className="text-muted-foreground mb-8 max-w-md">
+                    {error || 'An unexpected error occurred while trying to load products. Please check your connection and try again.'}
+                </p>
+                <Button onClick={() => fetchProducts(1, true)} variant="default" size="lg">
+                    <RefreshCw className="mr-2 h-5 w-5" />
                     Try Again
                 </Button>
             </div>
@@ -166,9 +230,12 @@ const AffiliateProductsPage: React.FC = () => {
     if (isLoading && products.length === 0) {
         return (
              <div className="container mx-auto px-4 py-8 max-w-7xl"> {/* Added max-w-7xl */}
-                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-                    {Array.from({ length: 8 }).map((_, index) => ( // Show 8 skeletons initially
-                        <ProductCardSkeleton key={index} />
+                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8"> {/* Consistent gap */}
+                    {Array.from({ length: PRODUCTS_PER_PAGE }).map((_, index) => ( // Show skeletons based on PRODUCTS_PER_PAGE
+                        <AffiliateProductCard
+                            key={`skeleton-${index}`}
+                            isLoading={true}
+                        />
                     ))}
                  </div>
              </div>
@@ -177,9 +244,87 @@ const AffiliateProductsPage: React.FC = () => {
 
     return (
         <div className="container mx-auto px-4 py-8 max-w-7xl"> {/* Added max-w-7xl */}
-            <h1 className="text-3xl font-bold mb-6 text-gray-800">Affiliate Products</h1>
-            <Alert variant="default" className="mb-6 bg-blue-50 border-blue-200"> {/* Informational Alert */}
-              <Info className="h-4 w-4 !text-blue-800" /> {/* Use Info icon */}
+            <h1 className="text-3xl font-bold mb-8 text-foreground">Affiliate Hub</h1>
+
+            {/* Affiliate Performance Stats Section */}
+            {isAuthenticated && user?.affiliate_code && (
+                <Card className="mb-8 shadow-lg border-border/60">
+                    <CardHeader className="pb-4">
+                        <CardTitle className="flex items-center text-2xl text-primary">
+                            <BarChart3 className="mr-3 h-7 w-7" />
+                            Your Affiliate Performance
+                        </CardTitle>
+                        <CardDescription>
+                            Track sales, referrals, and commissions generated through your unique links.
+                        </CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        {isLoadingStats && (
+                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                                {Array.from({ length: 4 }).map((_, i) => (
+                                    <div key={i} className="p-4 border rounded-lg bg-background">
+                                        <Skeleton className="h-5 w-3/5 mb-2 rounded bg-muted" />
+                                        <Skeleton className="h-8 w-4/5 rounded bg-muted" />
+                                    </div>
+                                ))}
+                            </div>
+                        )}
+                        {statsError && !isLoadingStats && (
+                            <Alert variant="destructive">
+                                <Terminal className="h-4 w-4" />
+                                <AlertTitle>Error Loading Stats</AlertTitle>
+                                <AlertDescription>{statsError}</AlertDescription>
+                            </Alert>
+                        )}
+                        {affiliateStats && !isLoadingStats && !statsError && (
+                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                                <StatCard
+                                    icon={Users}
+                                    title="Total Referrals"
+                                    value={(affiliateStats.total_referrals ?? 0).toString()}
+                                />
+                                <StatCard
+                                    icon={ShoppingCart}
+                                    title="Sales via Your Links"
+                                    value={formatCurrency(affiliateStats.total_sales_from_referrals ?? "0.00")}
+                                />
+                                <StatCard
+                                    icon={TrendingUp}
+                                    title="Pending Commission"
+                                    value={formatCurrency(affiliateStats.pending_commission ?? "0.00")} className="text-amber-600 dark:text-amber-500"
+                                />
+                                <StatCard
+                                    icon={DollarSignIcon}
+                                    title="Approved Commission"
+                                    value={formatCurrency(affiliateStats.approved_commission ?? "0.00")} className="text-green-600 dark:text-green-500"
+                                />
+                                {/* You could also add paid_commission or a sum */}
+                            </div>
+                        )}
+                         {!affiliateStats && !isLoadingStats && !statsError && (
+                            <p className="text-muted-foreground text-center py-4">Your affiliate performance data will appear here once available.</p>
+                        )}
+                        {affiliateStats?.referrals && affiliateStats.referrals.length > 0 && (
+                            <div className="mt-6">
+                                <h4 className="text-lg font-semibold mb-3 text-foreground">Recent Referrals</h4>
+                                <ul className="space-y-2 text-sm">
+                                    {affiliateStats.referrals.map(ref => (
+                                        <li key={ref.id} className="flex justify-between items-center p-2.5 border rounded-md bg-background hover:bg-muted/50 transition-colors">
+                                            <span>Commission: <span className="font-medium">{formatCurrency(ref.commission_amount)}</span></span>
+                                            <Badge variant={getStatusVariant(ref.status)} className={cn(ref.status === 'PAID' && 'bg-green-100 text-green-700 border-green-300 dark:bg-green-700/30 dark:text-green-300 dark:border-green-600')}>
+                                                {ref.status}
+                                            </Badge>
+                                        </li>
+                                    ))}
+                                </ul>
+                            </div>
+                        )}
+                    </CardContent>
+                </Card>
+            )}
+
+            <Alert variant="default" className="mb-8 bg-blue-50 dark:bg-blue-900/30 border-blue-200 dark:border-blue-700 text-blue-800 dark:text-blue-300" role="alert">
+              <Info className="h-5 w-5 text-blue-700 dark:text-blue-400" />
               <AlertTitle>Your Affiliate Links</AlertTitle>
               <AlertDescription>
                 {!isAuthenticated ? (
@@ -193,8 +338,37 @@ const AffiliateProductsPage: React.FC = () => {
               </AlertDescription>
             </Alert>
 
+            {/* UI for Manual Link Copying */}
+            {manualCopyLink && (
+                <Alert variant="default" className="mb-6 bg-yellow-50 dark:bg-yellow-900/30 border-yellow-300 dark:border-yellow-700 text-yellow-800 dark:text-yellow-300">
+                    <Terminal className="h-5 w-5" />
+                    <AlertTitle className="font-semibold">Manual Copy Required</AlertTitle>
+                    <AlertDescription className="mt-2 space-y-2">
+                        <p>Your browser couldn't copy the link automatically. Please copy it from the field below (Ctrl+C or Cmd+C):</p>
+                        <Input
+                            type="text"
+                            value={manualCopyLink}
+                            readOnly
+                            className="w-full bg-white dark:bg-slate-800 border-slate-300 dark:border-slate-600 focus:ring-indigo-500 focus:border-indigo-500"
+                            onFocus={(e) => e.target.select()} // Auto-select text on focus
+                            aria-label="Affiliate link to copy manually"
+                        />
+                        <div className="text-right">
+                            <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => setManualCopyLink(null)} // Dismiss button
+                                className="text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-700"
+                            >
+                                Dismiss
+                            </Button>
+                        </div>
+                    </AlertDescription>
+                </Alert>
+            )}
+
             {/* Search Input */}
-            <div className="mb-6">
+            <div className="mb-8">
                 <Input
                     type="text"
                     placeholder="Search products..."
@@ -206,12 +380,18 @@ const AffiliateProductsPage: React.FC = () => {
 
             {/* Message if no products found after loading (and no search term) */}
             {!isLoading && products.length === 0 && !error && !debouncedSearchTerm && (
-                 <p className="text-center text-gray-500 py-10">No affiliate-enabled products found.</p>
+                 <div className="flex flex-col items-center justify-center min-h-[40vh] text-center py-10">
+                    <PackageOpen className="w-20 h-20 text-muted-foreground/70 mb-6" />
+                    <h2 className="text-2xl font-semibold mb-2 text-foreground">No Products Available</h2>
+                    <p className="text-muted-foreground max-w-md">
+                        It seems there are no affiliate-enabled products to display right now. Please check back later!
+                    </p>
+                 </div>
             )}
 
             {/* Display products in a grid */}
             {products.length > 0 && (
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 mb-8"> {/* Added mb-8 */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8 mb-8"> {/* Optional: Adjusted gap from 6 to 8 */}
                     {/* Map over the 'products' state directly */}
                     {products.map((product) => {
                         return (
@@ -229,7 +409,13 @@ const AffiliateProductsPage: React.FC = () => {
 
             {/* Message if no products match search */}
              {!isLoading && products.length === 0 && debouncedSearchTerm && (
-                 <p className="text-center text-gray-500 py-10">No products match your search.</p>
+                 <div className="flex flex-col items-center justify-center min-h-[40vh] text-center py-10">
+                    <SearchX className="w-20 h-20 text-muted-foreground/70 mb-6" />
+                    <h2 className="text-2xl font-semibold mb-2 text-foreground">No Matching Products</h2>
+                    <p className="text-muted-foreground max-w-md">
+                        Your search for "<span className="font-medium text-foreground">{debouncedSearchTerm}</span>" didn't find any products. Try using different keywords.
+                    </p>
+                 </div>
             )}
 
             {/* Load More Button */}
@@ -249,5 +435,21 @@ const AffiliateProductsPage: React.FC = () => {
     );
 };
 
+// Helper component for Stat Cards
+interface StatCardProps {
+    icon: React.ElementType;
+    title: string;
+    value: string;
+    className?: string;
+}
+const StatCard: React.FC<StatCardProps> = ({ icon: Icon, title, value, className }) => (
+    <div className="p-4 border rounded-lg bg-card shadow-sm hover:shadow-md transition-shadow">
+        <div className="flex items-center text-muted-foreground mb-1.5">
+            <Icon className="h-5 w-5 mr-2" />
+            <span className="text-sm font-medium">{title}</span>
+        </div>
+        <p className={cn("text-2xl font-bold text-foreground", className)}>{value}</p>
+    </div>
+);
 
 export default AffiliateProductsPage;
