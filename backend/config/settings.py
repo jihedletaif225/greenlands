@@ -160,9 +160,7 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/5.1/howto/static-files/
 STATIC_URL = 'static/'
-# Add STATIC_ROOT if you plan to use collectstatic
-# STATIC_ROOT = BASE_DIR / 'staticfiles'
-
+STATIC_ROOT = BASE_DIR / 'staticfiles'  # Added for production static file collection
 # Media files (User-uploaded content) - Configured for Cloudinary
 DEFAULT_FILE_STORAGE = 'cloudinary_storage.storage.MediaCloudinaryStorage' # <<< CHANGE THIS
 MEDIA_URL = '/media/' # This is often just a placeholder when using Cloudinary directly
@@ -224,7 +222,7 @@ CORS_ALLOWED_ORIGINS = [
     "http://localhost:3000",    # Your Next.js frontend
     "http://127.0.0.1:3000",
     "http://192.168.1.19:3000", # For local network access
-    # Add your production frontend URL here when you deploy
+    "https://your-frontend-domain.vercel.app",  # Replace with your actual Vercel domain
 ]
 # This is crucial for allowing the browser to send cookies (for auth and affiliate tracking)
 CORS_ALLOW_CREDENTIALS = True

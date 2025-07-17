@@ -1,63 +1,142 @@
+
 # products/admin.py
 from django.contrib import admin
-from .models import Category, Product, ProductImage, Brand # <-- Import Brand
+from django.utils.html import format_html
+from django import forms
+from taggit.models import Tag
+from .models import Category, Product, ProductImage, Brand, Review, Color, Size # <-- Import Color and Size
 
-@admin.register(Category)
 class CategoryAdmin(admin.ModelAdmin):
-    list_display = ('name', 'slug')
-    prepopulated_fields = {'slug': ('name',)}
+    prepopulated_fields = {"slug": ("name",)}
+    fields = ['name', 'slug', 'image']
 
-# --- NEW: Brand Admin ---
+admin.site.register(Category, CategoryAdmin)
+
 @admin.register(Brand)
 class BrandAdmin(admin.ModelAdmin):
     list_display = ('name', 'slug')
     prepopulated_fields = {'slug': ('name',)}
-# --- END NEW ---
+    readonly_fields = ('slug',)
+
+# ✨ New Admin for Colors
+@admin.register(Color)
+class ColorAdmin(admin.ModelAdmin):
+    list_display = ('name', 'hex_code')
+    search_fields = ('name',)
+
+# ✨ New Admin for Sizes
+@admin.register(Size)
+class SizeAdmin(admin.ModelAdmin):
+    list_display = ('name', 'abbreviation')
+    search_fields = ('name', 'abbreviation')
+
+class ProductAdminForm(forms.ModelForm):
+    """
+    Custom form for the Product admin to use a better widget for many-to-many fields.
+    """
+    tags = forms.ModelMultipleChoiceField(
+        queryset=Tag.objects.all(),
+        widget=admin.widgets.FilteredSelectMultiple('Tags', is_stacked=False),
+        required=False
+    )
+    # ✨ Use FilteredSelectMultiple for colors and sizes
+    colors = forms.ModelMultipleChoiceField(
+        queryset=Color.objects.all(),
+        widget=admin.widgets.FilteredSelectMultiple('Colors', is_stacked=False),
+        required=False
+    )
+    sizes = forms.ModelMultipleChoiceField(
+        queryset=Size.objects.all(),
+        widget=admin.widgets.FilteredSelectMultiple('Sizes', is_stacked=False),
+        required=False
+    )
+
+    class Meta:
+        model = Product
+        fields = '__all__'
 
 class ProductImageInline(admin.TabularInline):
     model = ProductImage
     extra = 1
-    fields = ('image', 'alt_text', 'order')
-    # readonly_fields = ('image_preview',) # Optional
+    fields = ('image', 'alt_text', 'order', 'image_preview')
+    readonly_fields = ('image_preview',)
+    ordering = ('order',)
+
+    def image_preview(self, obj):
+        if obj.image and hasattr(obj.image, 'url'):
+            return format_html(f'<img src="{obj.image.url}" style="max-width: 100px; max-height: 100px;" />')
+        return "(No image)"
+    image_preview.short_description = 'Image Preview'
+
+class ReviewInline(admin.TabularInline):
+    model = Review
+    extra = 0
+    fields = ('user', 'rating', 'title', 'comment', 'is_verified_purchase', 'created_at')
+    readonly_fields = ('user', 'created_at', 'is_verified_purchase')
 
 @admin.register(Product)
 class ProductAdmin(admin.ModelAdmin):
-    # --- UPDATED: list_display, list_filter, search_fields ---
+    form = ProductAdminForm
     list_display = (
-        'title', 'sku', 'vendor', 'category', 'brand', # <-- Added sku, brand
-        'price', 'sale_price', 'stock', # <-- Added sale_price
-        'is_active', 'affiliate_enabled', 'affiliate_commission_rate', 'created_at' # <-- Added commission rate
+        'title', 'sku', 'vendor', 'category', 'brand',
+        'price', 'stock', 'is_active', 'created_at'
     )
-    list_filter = ('category', 'brand', 'vendor', 'is_active', 'affiliate_enabled', 'created_at') # <-- Added brand, is_active
-    search_fields = ( # <-- Added commission rate
-        'title', 'description', 'sku', # <-- Added sku
-        'vendor__email', 'category__name', 'brand__name' # <-- Added brand__name
+    list_filter = ('category', 'brand', 'is_active', 'colors', 'sizes', 'created_at')
+    search_fields = (
+        'title', 'sku', 'vendor__email', 'category__name', 'brand__name'
     )
-    # --- END UPDATED ---
+    inlines = [ProductImageInline, ReviewInline]
+    prepopulated_fields = {'slug': ('title',)} # Use title for slug generation
 
-    inlines = [ProductImageInline]
-
-    # --- NEW: Fieldsets for better organization ---
     fieldsets = (
         (None, {
-            'fields': ('vendor', 'title', 'sku', 'description', 'tags') # Added sku, tags
+            'fields': ('vendor', 'title', 'slug', 'sku', 'description', 'tags')
         }),
         ('Categorization', {
-            'fields': ('category', 'brand') # Added brand
+            'fields': ('category', 'brand')
+        }),
+        # ✨ Added Variations section
+        ('Variations', {
+            'fields': ('colors', 'sizes')
         }),
         ('Pricing & Status', {
-            'fields': ('price', 'sale_price', 'is_active', 'affiliate_enabled', 'affiliate_commission_rate') # Added commission rate
+            'fields': ('price', 'sale_price', 'is_active')
         }),
         ('Inventory & Shipping', {
-            'fields': ('stock', 'weight', 'length', 'width', 'height') # Added physical attributes
+            'fields': ('stock', 'weight', 'length', 'width', 'height')
+        }),
+        ('Affiliate Marketing', {
+            'fields': ('affiliate_enabled', 'affiliate_commission_rate'),
+            'classes': ('collapse',)
         }),
     )
-    # Make vendor read-only if needed after creation
-    # readonly_fields = ('vendor',)
-    # --- END NEW ---
+    readonly_fields = ('created_at', 'updated_at')
 
 @admin.register(ProductImage)
 class ProductImageAdmin(admin.ModelAdmin):
-    list_display = ('product', 'alt_text', 'order')
-    list_filter = ('product__category', 'product__brand') 
+    list_display = ('product', 'alt_text', 'order', 'image_preview')
+    list_filter = ('product__category', 'product__brand')
     search_fields = ('product__title', 'alt_text')
+    readonly_fields = ('image_preview',)
+
+    def image_preview(self, obj):
+        if obj.image and hasattr(obj.image, 'url'):
+            return format_html(f'<img src="{obj.image.url}" style="max-width: 100px; max-height: 100px;" />')
+        return "(No image)"
+    image_preview.short_description = 'Image Preview'
+
+@admin.register(Review)
+class ReviewAdmin(admin.ModelAdmin):
+    list_display = ('product', 'user', 'rating', 'title', 'is_verified_purchase', 'created_at')
+    list_filter = ('rating', 'is_verified_purchase', 'created_at')
+    search_fields = ('product__title', 'user__username', 'title', 'comment')
+    readonly_fields = ('created_at', 'updated_at', 'user', 'product')
+    fieldsets = (
+        (None, {
+            'fields': ('product', 'user', 'rating', 'title', 'comment', 'is_verified_purchase')
+        }),
+        ('Timestamps', {
+            'fields': ('created_at', 'updated_at'),
+            'classes': ('collapse',)
+        }),
+    )

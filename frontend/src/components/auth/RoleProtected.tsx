@@ -41,15 +41,15 @@ export default function RoleProtected({ allowedRoles, children }: RoleProtectedP
     // --- Determine Redirect Path ---
     if (!isAuthenticated) {
       // Not logged in -> redirect to login, preserving the intended destination via 'next'
-      if (pathname !== '/login') {
-        console.log(`RoleProtected: Not authenticated, redirecting to login from ${pathname}`);
-        redirectPath = `/login?next=${encodeURIComponent(pathname)}`; // Add 'next' query param
+      if (pathname !== '/sign-in') {
+        console.log(`RoleProtected: Not authenticated, redirecting to sign-in from ${pathname}`);
+        redirectPath = `/sign-in?next=${encodeURIComponent(pathname)}`; // Add 'next' query param
       }
     } else if (user && !allowedRoles.some(role => role.toUpperCase() === user.role.toUpperCase())) { // Case-insensitive check
       // Logged in, but wrong role -> redirect to a safe default page (e.g., home or products)
       // Avoid redirecting if already on a generally accessible page like '/' or '/products'
       const safeFallbackPath = '/'; // Or '/products' - choose your main public page
-      if (pathname !== safeFallbackPath && !pathname.startsWith('/login')) { // Avoid loops from login
+      if (pathname !== safeFallbackPath && !pathname.startsWith('/sign-in')) { // Avoid loops from sign-in
          console.log(`RoleProtected: Role mismatch (${user.role} not in [${allowedRoles.join(',')}]), redirecting to ${safeFallbackPath} from ${pathname}`);
          redirectPath = safeFallbackPath;
       }

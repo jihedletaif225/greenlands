@@ -111,7 +111,7 @@ export default function LoginForm() {
                  <Group justify="center" mt="xl">
                      {/* This Text component will now work correctly */}
                      <Text size="sm">Don't have an account?</Text>
-                     <Anchor component={Link} href="/register" size="sm" fw={500}>
+                     <Anchor component={Link} href="/sign-up" size="sm" fw={500}>
                         Register
                     </Anchor>
                  </Group>

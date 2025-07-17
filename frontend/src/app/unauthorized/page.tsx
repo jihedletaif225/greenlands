@@ -2,17 +2,34 @@
 // src/app/unauthorized/page.tsx
 'use client';
 
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { ShieldX } from 'lucide-react';
+import Link from 'next/link';
+
 export default function Unauthorized() {
   return (
-    <div className="min-h-screen flex flex-col justify-center items-center p-4">
-      <h1 className="text-3xl font-bold mb-4">Unauthorized Access</h1>
-      <p className="text-lg mb-8">You do not have permission to view this page.</p>
-      <a
-        href="/dashboard"
-        className="px-4 py-2 bg-indigo-600 text-white rounded hover:bg-indigo-700"
-      >
-        Go Back to Dashboard
-      </a>
+    <div className="flex justify-center items-center min-h-screen bg-background">
+      <div className="w-full max-w-md space-y-6 p-4">
+        <Card className="shadow-lg border-border">
+          <CardHeader className="text-center">
+            <div className="flex justify-center mb-4">
+              <ShieldX className="h-16 w-16 text-destructive" />
+            </div>
+            <CardTitle className="text-2xl font-bold text-foreground">Unauthorized Access</CardTitle>
+          </CardHeader>
+          <CardContent className="text-center space-y-4">
+            <p className="text-muted-foreground">
+              You do not have permission to view this page.
+            </p>
+            <Button asChild className="bg-primary text-primary-foreground hover:bg-primary/90">
+              <Link href="/account">
+                Go Back to Dashboard
+              </Link>
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
     </div>
   );
 }

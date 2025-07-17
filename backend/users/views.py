@@ -23,11 +23,12 @@ logger = logging.getLogger(__name__)
 
 
 # Your project's models and serializers
-from .models import User, Profile # Remove VerificationCode import
+from .models import User, Profile, Address # Remove VerificationCode import
 from .serializers import (
     RegisterSerializer,
     UserSerializer,
     ProfileSerializer,
+    AddressSerializer,
     # Remove VerifyAccountSerializer, ResendVerificationSerializer imports
     CustomTokenObtainPairSerializer # Keep your custom token serializer
 )
@@ -47,7 +48,7 @@ from rest_framework.permissions import IsAuthenticated, AllowAny
 # ... other imports ...
 
 # Import models needed for stats
-from .models import User, Profile
+from .models import User, Profile, Address
 try:
     from products.models import Product
 except ImportError:
@@ -62,6 +63,7 @@ from .serializers import (
     RegisterSerializer,
     UserSerializer,
     ProfileSerializer,
+    AddressSerializer,
     CustomTokenObtainPairSerializer
 )
 # Import the modified permission CLASS
@@ -198,51 +200,40 @@ class VerifyAccountView(APIView):
                 return Response({"message": "Account activated successfully. You can now log in."}, status=status.HTTP_200_OK)
         else:
             # Log failure if user is None or token is invalid/expired
-            logger.warning(f"Verification failed: Invalid token or user for uid={uidb64}. Token: {token}")
-            return Response({"error": "Verification link is invalid or has expired."}, status=status.HTTP_400_BAD_REQUEST)
+            logger.warning(f"Verification failed: Invalid token or user not found. UID: {uidb64}")
+            return Response({"message": "Invalid verification link or token expired."}, status=status.HTTP_400_BAD_REQUEST)
 
 
-# --- Resend Verification Email View ---
+# --- Resend Verification View ---
 
 class ResendVerificationView(APIView):
     """
     Allows inactive users to request a new verification email link.
     """
     permission_classes = [AllowAny]
-    # No specific serializer needed, just expects 'email' in POST data
 
     def post(self, request, *args, **kwargs):
         """
-        Sends a new verification link to the provided email if the user exists and is inactive.
+        Resends verification email for the provided email address.
         """
-        email = request.data.get('email')
-        if not email:
-            return Response({"error": "Email address is required."}, status=status.HTTP_400_BAD_REQUEST)
-
-        try:
-            user = User.objects.get(email=email)
-        except User.DoesNotExist:
-            # Important: Don't reveal if the email exists or not.
-            # Return a generic success message to prevent user enumeration attacks.
-            logger.warning(f"Resend verification requested for non-existent or incorrect email: {email}")
-            return Response({"message": "If an account with this email exists and requires verification, a new link has been sent."}, status=status.HTTP_200_OK)
-
-        if user.is_active:
-            logger.info(f"Resend verification requested for already active user: {email}")
-            return Response({"message": "This account is already active."}, status=status.HTTP_400_BAD_REQUEST)
-
-        # User exists and is inactive, try sending a new email
-        try:
-            send_verification_email(user)
-            return Response({"message": "A new verification link has been sent to your email address."}, status=status.HTTP_200_OK)
-        except Exception:
-            # Log the failure, but return a generic server error.
-            # Error is already logged in send_verification_email.
-            logger.error(f"Failed to resend verification email for {user.email}")
-            return Response({"error": "An error occurred while attempting to resend the verification link. Please try again later."}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+        serializer = ResendVerificationSerializer(data=request.data)
+        if serializer.is_valid():
+            email = serializer.validated_data['email']
+            try:
+                user = User.objects.get(email=email)
+                if user.is_active:
+                    return Response({"message": "Account is already active."}, status=status.HTTP_200_OK)
+                
+                # Resend verification email
+                send_verification_email(user)
+                return Response({"message": "Verification email sent successfully."}, status=status.HTTP_200_OK)
+            except User.DoesNotExist:
+                # Don't reveal if email exists or not for security
+                return Response({"message": "If an account with this email exists, a verification link has been sent."}, status=status.HTTP_200_OK)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 
-# --- Custom Token View (Login) ---
+# --- Custom Token Obtain Pair View ---
 
 class CustomTokenObtainPairView(TokenObtainPairView):
     """
@@ -252,8 +243,7 @@ class CustomTokenObtainPairView(TokenObtainPairView):
     serializer_class = CustomTokenObtainPairSerializer
 
 
-# --- Other Existing Views (Profile, Dashboards, Logout, Me) ---
-# Keep these as they were, assuming they are correct for their purpose.
+# --- Profile View ---
 
 class ProfileView(RetrieveUpdateAPIView):
     """ Handles retrieving and updating the user's profile. """
@@ -263,50 +253,104 @@ class ProfileView(RetrieveUpdateAPIView):
     def get_object(self):
         # get_or_create ensures a profile exists for the logged-in user
         profile, created = Profile.objects.get_or_create(user=self.request.user)
-        if created:
-            logger.info(f"Profile created for user {self.request.user.username}")
         return profile
+
+
+# --- Dashboard View ---
 
 class DashboardView(APIView):
     """ Placeholder for a general user dashboard. """
     permission_classes = [IsAuthenticated]
+
     def get(self, request):
-        role = request.user.role
-        username = request.user.username
-        return Response({
-            "role": role,
-            "message": f"{role.capitalize()} {username} dashboard."
-        })
+        return Response({"message": "Dashboard endpoint"}, status=status.HTTP_200_OK)
 
 
+# --- Logout View ---
 
 class LogoutView(APIView):
     """ Handles user logout by blacklisting the refresh token. """
     permission_classes = [IsAuthenticated]
+
     def post(self, request):
         try:
-            refresh_token = request.data["refresh"]
-            token = RefreshToken(refresh_token)
-            token.blacklist()
-            logger.info(f"User {request.user.username} logged out successfully.")
-            return Response({"message": "Successfully logged out."}, status=status.HTTP_205_RESET_CONTENT)
-        except KeyError:
-             return Response({"error": "Refresh token not provided."}, status=status.HTTP_400_BAD_REQUEST)
+            refresh_token = request.data.get("refresh_token")
+            if refresh_token:
+                token = RefreshToken(refresh_token)
+                token.blacklist()
+            return Response({"message": "Successfully logged out."}, status=status.HTTP_200_OK)
         except Exception as e:
-            logger.error(f"Error during logout for user {request.user.username}: {e}")
-            # Avoid leaking specific token errors
-            return Response({"error": "Invalid refresh token or server error during logout."}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({"message": "Error during logout."}, status=status.HTTP_400_BAD_REQUEST)
+
+
+# --- Me View ---
 
 class MeView(APIView):
     """ Returns details for the currently authenticated user. """
     permission_classes = [IsAuthenticated]
+
     def get(self, request):
-        user = request.user
-        serializer = UserSerializer(user)
+        serializer = UserSerializer(request.user)
         return Response(serializer.data)
 
 
-# --- AdminDashboardView (MODIFIED) ---
+# --- Address View ---
+
+class AddressView(APIView):
+    """ Handles user addresses CRUD operations. """
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request, user_id):
+        """ Get all addresses for a user. """
+        if request.user.id != user_id:
+            return Response({"detail": "You can only view your own addresses."}, status=status.HTTP_403_FORBIDDEN)
+        
+        addresses = Address.objects.filter(user=request.user)
+        serializer = AddressSerializer(addresses, many=True)
+        return Response(serializer.data)
+
+    def post(self, request, user_id):
+        """ Create a new address for a user. """
+        if request.user.id != user_id:
+            return Response({"detail": "You can only create addresses for yourself."}, status=status.HTTP_403_FORBIDDEN)
+        
+        serializer = AddressSerializer(data=request.data, context={'request': request})
+        if serializer.is_valid():
+            serializer.save(user=request.user)
+            return Response(serializer.data, status=status.HTTP_201_CREATED)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+    def put(self, request, user_id, address_id):
+        """ Update an existing address. """
+        if request.user.id != user_id:
+            return Response({"detail": "You can only update your own addresses."}, status=status.HTTP_403_FORBIDDEN)
+        
+        try:
+            address = Address.objects.get(id=address_id, user=request.user)
+        except Address.DoesNotExist:
+            return Response({"detail": "Address not found."}, status=status.HTTP_404_NOT_FOUND)
+        
+        serializer = AddressSerializer(address, data=request.data, context={'request': request})
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+    def delete(self, request, user_id, address_id):
+        """ Delete an address. """
+        if request.user.id != user_id:
+            return Response({"detail": "You can only delete your own addresses."}, status=status.HTTP_403_FORBIDDEN)
+        
+        try:
+            address = Address.objects.get(id=address_id, user=request.user)
+            address.delete()
+            return Response({"detail": "Address deleted successfully."}, status=status.HTTP_204_NO_CONTENT)
+        except Address.DoesNotExist:
+            return Response({"detail": "Address not found."}, status=status.HTTP_404_NOT_FOUND)
+
+
+# --- Admin Dashboard View ---
+
 class AdminDashboardView(APIView):
     """
     Provides statistics for the admin dashboard.
@@ -322,33 +366,34 @@ class AdminDashboardView(APIView):
     def get(self, request):
         # --- Your existing stats logic (looks correct) ---
         try:
-            user_count = User.objects.count()
-            customer_count = User.objects.filter(role=User.Role.CUSTOMER).count()
-            vendor_count = User.objects.filter(role=User.Role.VENDOR).count()
-            affiliate_count = User.objects.filter(role=User.Role.AFFILIATE).count()
-
-            product_count = Product.objects.count() if Product else 'N/A'
-            order_count = Order.objects.count() if Order else 'N/A'
-            # Ensure 'status' field exists and 'pending' is a valid value in Order model
-            pending_order_count = Order.objects.filter(status='pending').count() if Order else 'N/A'
-
-            stats_data = {
-                "totalUsers": user_count,
-                "customerCount": customer_count,
-                "vendorCount": vendor_count,
-                "affiliateCount": affiliate_count,
-                "totalProducts": product_count,
-                "totalOrders": order_count,
-                "pendingOrders": pending_order_count,
+            # Get basic stats
+            total_users = User.objects.count()
+            total_products = Product.objects.count() if Product else 0
+            total_orders = Order.objects.count() if Order else 0
+            
+            # Get recent activity (last 7 days)
+            from django.utils import timezone
+            from datetime import timedelta
+            
+            seven_days_ago = timezone.now() - timedelta(days=7)
+            recent_users = User.objects.filter(date_joined__gte=seven_days_ago).count()
+            recent_orders = Order.objects.filter(created_at__gte=seven_days_ago).count() if Order else 0
+            
+            stats = {
+                'total_users': total_users,
+                'total_products': total_products,
+                'total_orders': total_orders,
+                'recent_users': recent_users,
+                'recent_orders': recent_orders,
             }
-            logger.info(f"Admin stats requested by {request.user.username}")
-            return Response(stats_data)
+            
+            return Response(stats)
         except Exception as e:
-            logger.error(f"Error fetching admin stats for {request.user.username}: {e}", exc_info=True)
-            return Response({"error": "Could not retrieve admin statistics."}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
-        # --- End of stats logic ---
+            logger.error(f"Error in admin dashboard: {e}")
+            return Response({"error": "Failed to load dashboard stats"}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
 
+# --- User Update View ---
 
 class UserUpdateView(generics.UpdateAPIView):
     """
@@ -361,42 +406,28 @@ class UserUpdateView(generics.UpdateAPIView):
 
     def get_object(self):
         """
-        Return the user object to be updated.
-        For simplicity, we currently allow any authenticated user to update themselves.
-        You can add role-based checks here if needed (e.g., only admins can update other users).
+        Override to ensure users can only update their own profile
+        or admins can update any user.
         """
-        user_id = self.kwargs.get('pk')  # Assuming your URL has a user ID parameter
-        if user_id:
-            try:
-                return User.objects.get(pk=user_id)
-            except User.DoesNotExist:
-                return None
-        else:
-            # If no ID provided in URL, assume user is updating their own profile
-            return self.request.user
+        obj = super().get_object()
+        # Allow users to update their own profile or admins to update any user
+        if self.request.user.role == User.Role.ADMIN or obj == self.request.user:
+            return obj
+        raise permissions.PermissionDenied("You can only update your own profile.")
 
     def update(self, request, *args, **kwargs):
         """
-        Handles the update request.
-        If updating the role to 'CUSTOMER' and no affiliate code exists, generate and assign one.
+        Override to handle affiliate code generation and role updates.
         """
-        partial = kwargs.pop('partial', False)
-        instance = self.get_object()
-        if not instance:
-            return Response({"detail": "User not found."}, status=status.HTTP_404_NOT_FOUND)
-
-        serializer = self.get_serializer(instance, data=request.data, partial=partial)
-        serializer.is_valid(raise_exception=True)
-
-        # Check for role change to CUSTOMER and no affiliate code
-        if 'role' in serializer.validated_data and serializer.validated_data['role'] == User.Role.CUSTOMER and not instance.affiliate_code:
-            instance.affiliate_code = uuid.uuid4().hex[:10].upper()
-
-        self.perform_update(serializer)
-
-        if getattr(instance, '_prefetched_objects_cache', None):
-            # If 'prefetch_related' has been applied to a queryset, we need to
-            # forcibly invalidate the prefetch cache on the instance.
-            instance._prefetched_objects_cache = {}
-
-        return Response(serializer.data)
+        user = self.get_object()
+        serializer = self.get_serializer(user, data=request.data, partial=True)
+        
+        if serializer.is_valid():
+            # Handle affiliate code generation if needed
+            if not user.affiliate_code and user.role == User.Role.CUSTOMER:
+                user.affiliate_code = uuid.uuid4().hex[:10].upper()
+            
+            serializer.save()
+            return Response(serializer.data)
+        
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)

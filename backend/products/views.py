@@ -18,7 +18,7 @@ except ImportError:
     class OrderItem: pass
 
 from .models import Product, Category, ProductImage, Brand # <-- Import Brand
-from .serializers import ProductSerializer, CategorySerializer, BrandSerializer # <-- Import BrandSerializer
+from .serializers import ProductSerializer, CategorySerializer, BrandSerializer, ReviewSerializer # <-- Import BrandSerializer
 from .permissions import IsVendorOrReadOnly
 
 # --- NEW: Brand List View ---
@@ -35,6 +35,70 @@ class CategoryListView(generics.ListAPIView):
     queryset = Category.objects.all()
     serializer_class = CategorySerializer
     permission_classes = [permissions.AllowAny]
+
+    def get_queryset(self):
+        # Check if user wants only parent categories
+        parent_only = self.request.query_params.get('parent_only', 'false').lower() == 'true'
+        
+        if parent_only:
+            return Category.objects.filter(parent__isnull=True)
+        
+        # Check if user wants only children of a specific category
+        parent_id = self.request.query_params.get('parent_id')
+        if parent_id:
+            return Category.objects.filter(parent_id=parent_id)
+        
+        # Default: return all categories
+        return Category.objects.all()
+
+class CategoryTreeView(generics.ListAPIView):
+    """
+    API view to get hierarchical category tree (only parent categories with their children)
+    """
+    serializer_class = CategorySerializer
+    permission_classes = [permissions.AllowAny]
+
+    def get_queryset(self):
+        # Return only parent categories (categories without parents)
+        return Category.objects.filter(parent__isnull=True)
+
+class CategoryDetailView(generics.RetrieveAPIView):
+    """
+    API view to get detailed category information including breadcrumbs
+    """
+    queryset = Category.objects.all()
+    serializer_class = CategorySerializer
+    permission_classes = [permissions.AllowAny]
+    lookup_field = 'slug'
+
+    def get_serializer_context(self):
+        context = super().get_serializer_context()
+        # Add breadcrumbs to context
+        category = self.get_object()
+        context['breadcrumbs'] = self._get_breadcrumbs(category)
+        return context
+
+    def _get_breadcrumbs(self, category):
+        """Generate breadcrumb trail for a category"""
+        breadcrumbs = []
+        current = category
+        
+        # Build breadcrumbs from current category up to root
+        while current:
+            breadcrumbs.insert(0, {
+                'id': current.id,
+                'name': current.name,
+                'slug': current.slug
+            })
+            current = current.parent
+        
+        return breadcrumbs
+
+    def retrieve(self, request, *args, **kwargs):
+        response = super().retrieve(request, *args, **kwargs)
+        # Add breadcrumbs to response
+        response.data['breadcrumbs'] = self._get_breadcrumbs(self.get_object())
+        return response
 
 # --- Optional: Define a standard pagination class ---
 class StandardResultsSetPagination(PageNumberPagination):
@@ -61,10 +125,9 @@ class ProductListCreateView(generics.ListCreateAPIView):
     ordering = ['-created_at']
     filterset_fields = { # Using dictionary for more control if needed later
         'category__slug': ['exact'],
-        # 'category': ['exact'],
+        'category__parent__slug': ['exact'], # Filter by parent category
+        'category__children__slug': ['exact'], # Filter by child category
         'brand__slug': ['exact'],
-        # 'brand': ['exact'],
-          # <-- Added brand__slug
         'affiliate_enabled': ['exact'],
         'is_active': ['exact'], # <-- Added is_active
         'vendor__id': ['exact'],
@@ -75,34 +138,61 @@ class ProductListCreateView(generics.ListCreateAPIView):
 
     def get_queryset(self):
         user = self.request.user
-        # --- UPDATED: Queryset Optimization ---
-        base_queryset = Product.objects.select_related(
-            'vendor', 'category', 'brand' # <-- Added brand
+
+        # Start with the base optimized queryset, without applying visibility filters yet
+        queryset = Product.objects.select_related(
+            'vendor', 'category', 'brand'
         ).prefetch_related(
             Prefetch('images', queryset=ProductImage.objects.order_by('order')),
-            'tags' # <-- Added tags prefetch
-        ).filter(is_active=True) # Generally only show active products in public lists
+            'tags'
+        )
 
-        # Add annotation for effective price if needed for sorting/filtering directly
-        # base_queryset = base_queryset.annotate(
-        #     effective_price=Coalesce('sale_price', 'price')
-        # )
-        # --- END UPDATED ---
+        # Handle custom 'tag' query parameter filtering from the frontend
+        tag_slug = self.request.query_params.get('tag', None)
+        if tag_slug:
+            # Using __slug__iexact for case-insensitive match on the tag's slug
+            queryset = queryset.filter(tags__slug__iexact=tag_slug)
 
+        # Handle category tree filtering
+        category_slug = self.request.query_params.get('category', None)
+        if category_slug:
+            try:
+                category = Category.objects.get(slug=category_slug)
+                # Include products from this category and all its descendants
+                descendant_ids = [category.id] + [c.id for c in category.get_descendants()]
+                queryset = queryset.filter(category_id__in=descendant_ids)
+            except Category.DoesNotExist:
+                # If category doesn't exist, return empty queryset
+                return Product.objects.none()
+
+        # Handle browsing history parameters
+        ids_param = self.request.query_params.get('ids', None)
+        if ids_param:
+            try:
+                product_ids = [int(id.strip()) for id in ids_param.split(',') if id.strip().isdigit()]
+                if product_ids:
+                    queryset = queryset.filter(id__in=product_ids)
+            except ValueError:
+                return Product.objects.none()
+
+        categories_param = self.request.query_params.get('categories', None)
+        if categories_param:
+            categories = [cat.strip() for cat in categories_param.split(',') if cat.strip()]
+            if categories:
+                queryset = queryset.filter(category__name__in=categories)
+
+        # Handle visibility based on user role
         if user.is_authenticated:
             if hasattr(user, 'role') and user.role == 'VENDOR':
                 # Vendor sees only their products (active and inactive)
-                # Remove the is_active filter for vendors viewing their own list
-                return base_queryset.filter(vendor=user).all() # Use .all() to override previous filter
+                return queryset.filter(vendor=user)
             elif user.is_staff:
                  # Staff sees all products (active and inactive)
-                 return base_queryset.all() # Use .all() to override previous filter
-            else:
-                 # Other authenticated users see only active products
-                 return base_queryset # Keep is_active=True filter
-        else:
-            # Anonymous users see only active products
-            return base_queryset # Keep is_active=True filter
+                 return queryset
+
+        # Default for anonymous users and non-vendor/non-staff authenticated users:
+        # only show active products.
+        return queryset.filter(is_active=True)
 
     def get_serializer_context(self):
         context = super().get_serializer_context()
@@ -112,34 +202,60 @@ class ProductListCreateView(generics.ListCreateAPIView):
 class ProductDetailView(generics.RetrieveUpdateDestroyAPIView):
     serializer_class = ProductSerializer
     permission_classes = [permissions.IsAuthenticatedOrReadOnly, IsVendorOrReadOnly]
-    lookup_field = 'pk'
+    lookup_field = 'slug' # <-- Change lookup field to slug
 
     def get_queryset(self):
         user = self.request.user
-        # --- UPDATED: Queryset Optimization ---
-        base_queryset = Product.objects.select_related(
-            'vendor', 'category', 'brand' # <-- Added brand
+
+        # Start with the base optimized queryset
+        queryset = Product.objects.select_related(
+            'vendor', 'category', 'brand'
         ).prefetch_related(
              Prefetch('images', queryset=ProductImage.objects.order_by('order')),
-             'tags' # <-- Added tags prefetch
+             'tags'
         )
-        # --- END UPDATED ---
 
         # Permission class handles PUT/PATCH/DELETE authorization.
-        # Queryset filtering affects GET visibility.
+        # This queryset filtering affects GET visibility.
         if user.is_authenticated:
             if hasattr(user, 'role') and user.role == 'VENDOR':
                 # Vendor can retrieve their own products (active or inactive)
-                return base_queryset.filter(vendor=user)
+                return queryset.filter(vendor=user)
             elif user.is_staff:
                 # Staff can retrieve any product
-                return base_queryset.all()
-            else:
-                 # Other authenticated users can retrieve any *active* product
-                 return base_queryset.filter(is_active=True)
-        else:
-             # Anonymous users can retrieve any *active* product
-             return base_queryset.filter(is_active=True)
+                return queryset
+
+        # Default for others: only active products are visible.
+        return queryset.filter(is_active=True)
+
+    def get_serializer_context(self):
+        context = super().get_serializer_context()
+        context.update({"request": self.request})
+        return context
+
+class VendorProductDetailView(generics.RetrieveUpdateDestroyAPIView):
+    """Vendor-specific product detail view that uses ID lookup instead of slug."""
+    serializer_class = ProductSerializer
+    permission_classes = [permissions.IsAuthenticated, IsVendorOrReadOnly]
+    lookup_field = 'pk'  # Use primary key (ID) instead of slug
+
+    def get_queryset(self):
+        user = self.request.user
+        
+        # Only allow vendors to access their own products
+        if not user.is_authenticated or not (hasattr(user, 'role') and user.role == 'VENDOR'):
+            return Product.objects.none()
+
+        # Start with the base optimized queryset
+        queryset = Product.objects.select_related(
+            'vendor', 'category', 'brand'
+        ).prefetch_related(
+             Prefetch('images', queryset=ProductImage.objects.order_by('order')),
+             'tags'
+        )
+
+        # Vendor can only access their own products (active or inactive)
+        return queryset.filter(vendor=user)
 
     def get_serializer_context(self):
         context = super().get_serializer_context()
@@ -224,3 +340,72 @@ class VendorStatsView(APIView):
             logger = logging.getLogger(__name__)
             logger.error(f"Error calculating vendor stats for {vendor.username}: {e}", exc_info=True)
             return Response({"detail": "An error occurred while calculating statistics."}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+from rest_framework import generics, permissions
+from .models import Review
+from .serializers import ReviewSerializer
+
+class ProductReviewListCreateView(generics.ListCreateAPIView):
+    serializer_class = ReviewSerializer
+    permission_classes = [permissions.IsAuthenticatedOrReadOnly]
+
+    def get_queryset(self):
+        product_id = self.kwargs['product_id']
+        return Review.objects.filter(product_id=product_id)
+
+    def perform_create(self, serializer):
+        serializer.save(user=self.request.user, product_id=self.kwargs['product_id'])
+
+class ProductReviewDetailView(generics.RetrieveUpdateDestroyAPIView):
+    serializer_class = ReviewSerializer
+    permission_classes = [permissions.IsAuthenticatedOrReadOnly]
+    lookup_url_kwarg = 'review_id'
+
+    def get_queryset(self):
+        return Review.objects.filter(product_id=self.kwargs['product_id'])
+
+# --- NEW: Browsing History View ---
+class BrowsingHistoryView(generics.ListAPIView):
+    """
+    API view to get products based on browsing history.
+    Returns related products or products from browsing history based on type parameter.
+    """
+    serializer_class = ProductSerializer
+    permission_classes = [permissions.AllowAny]
+
+    def get_queryset(self):
+        type_param = self.request.query_params.get('type', 'history')
+        categories = self.request.query_params.get('categories', '').split(',')
+        ids = self.request.query_params.get('ids', '').split(',')
+        exclude_id = self.request.query_params.get('excludeId', '')
+
+        # Start with base queryset
+        queryset = Product.objects.select_related(
+            'vendor', 'category', 'brand'
+        ).prefetch_related(
+            Prefetch('images', queryset=ProductImage.objects.order_by('order')),
+            'tags'
+        ).filter(is_active=True)
+
+        if type_param == 'related':
+            # Return products from the same categories as browsing history
+            if categories and categories[0]:  # Check if categories is not empty
+                # Filter by categories from browsing history
+                queryset = queryset.filter(category__name__in=categories)
+        elif type_param == 'history':
+            # Return products from browsing history IDs
+            if ids and ids[0]:  # Check if ids is not empty
+                # Convert string IDs to integers and filter
+                try:
+                    product_ids = [int(id) for id in ids if id.isdigit()]
+                    queryset = queryset.filter(id__in=product_ids)
+                except ValueError:
+                    return Product.objects.none()
+
+        # Exclude specific product if excludeId is provided
+        if exclude_id and exclude_id.isdigit():
+            queryset = queryset.exclude(id=int(exclude_id))
+
+        # Limit results to 10 products
+        return queryset[:10]
+# --- END NEW ---

@@ -19,9 +19,8 @@ from django.urls import include, path
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('api/auth/', include('users.urls')),
-    path('api/', include('products.urls')),
-    path('api/', include('orders.urls')),
-    path('api/affiliates/', include('affiliates.urls')), # <-- Add affiliate URLs
-
+    path('api/v1/auth/', include('users.urls')),
+    path('api/v1/', include('products.urls')),
+    path('api/v1/', include('orders.urls')),
+    path('api/v1/affiliates/', include('affiliates.urls')),
 ]

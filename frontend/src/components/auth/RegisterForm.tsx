@@ -6,6 +6,7 @@ import React, { useState, FormEvent } from "react";
 import api from '@/utils/axios'; // Import your custom Axios instance
 import axios, { AxiosError } from "axios"; // Keep for isAxiosError type checking if needed, or remove if api instance handles all
 import Link from 'next/link';
+import { API_ENDPOINTS } from '@/lib/constants';
 
 // ... (Keep existing imports and type definitions) ...
 type ApiErrorResponse = {
@@ -50,7 +51,7 @@ export default function RegisterForm() {
 
     try {
       // Use your custom 'api' instance here
-      await api.post('/auth/register/', { // The baseURL from your api instance will be prepended
+      await api.post(API_ENDPOINTS.AUTH.REGISTER, { // The baseURL from your api instance will be prepended
         username,
         email,
         password,
@@ -110,7 +111,7 @@ export default function RegisterForm() {
           Click the link in the email to complete the process.
         </p>
          {/* Removed link to code verification page. Optionally link to login or just let user close. */}
-         <Link href="/login" className="inline-block mt-4 font-medium text-green-600 hover:text-green-500">
+         <Link href="/sign-in" className="inline-block mt-4 font-medium text-green-600 hover:text-green-500">
             Go to Login (after verifying)
         </Link>
       </div>
@@ -254,7 +255,7 @@ Original JSX for reference if needed:
       </button>
       <p className="text-sm text-center text-gray-600">
         Already have an account?{' '}
-        <Link href="/login" className="font-medium text-green-600 hover:text-green-500">
+        <Link href="/sign-in" className="font-medium text-green-600 hover:text-green-500">
           Login here
         </Link>
       </p>

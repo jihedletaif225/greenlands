@@ -1,17 +1,21 @@
 
-// src/components/dashboard/vendor/VendorOrdersTable.tsx
+// src/components/vendor/VendorOrdersTable.tsx
 import React from 'react';
 import Link from 'next/link';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Button } from '@/components/ui/button'; // This will work after running 'add button'
 import { format } from 'date-fns';
-import type { VendorOrder } from '@/types/api'; // <-- Import the new VendorOrder type
+import type { VendorOrder } from '@/types/'; // <-- Import the new VendorOrder type
+import { useLanguage } from '@/contexts/LanguageContext';
+import { formatCurrency as formatCurrencyUtil } from '@/utils/currency';
 
 interface VendorOrdersTableProps {
     orders: VendorOrder[]; // Now VendorOrder is recognized
 }
 
 export default function VendorOrdersTable({ orders }: VendorOrdersTableProps) {
+    const { currentCurrency } = useLanguage();
+    
     // ... rest of the component remains the same
     if (!orders || orders.length === 0) {
         return null;
@@ -19,7 +23,7 @@ export default function VendorOrdersTable({ orders }: VendorOrdersTableProps) {
 
     const formatCurrency = (value: string | number): string => {
         const numberValue = typeof value === 'string' ? parseFloat(value) : value;
-        return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(numberValue);
+        return formatCurrencyUtil(numberValue, currentCurrency);
     };
 
     return (
@@ -54,7 +58,7 @@ export default function VendorOrdersTable({ orders }: VendorOrdersTableProps) {
                         </TableCell>
                         <TableCell className="text-right">
                            <Button asChild variant="outline" size="sm">
-                                <Link href={`/dashboard/vendor/orders/${order.id}`}>
+                                <Link href={`/account/vendor/orders/${order.id}`}>
                                     View Details
                                 </Link>
                             </Button>

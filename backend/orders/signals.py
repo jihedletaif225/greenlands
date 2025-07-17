@@ -6,6 +6,7 @@ from .models import Order, AffiliateReferral
 from django.utils import timezone
 from django.conf import settings
 from decimal import Decimal
+from .models import AffiliatePayoutRequest
 
 logger = logging.getLogger(__name__)
 
@@ -38,35 +39,21 @@ def _calculate_per_product_commission(order: Order) -> Decimal:
 def create_or_update_affiliate_referral(sender, instance, created, **kwargs):
     """
     Listen for an Order being saved.
-    - If created with a referral, create a PENDING AffiliateReferral.
     - If updated (e.g., to DELIVERED, CANCELLED), update the associated referral accordingly.
     """
     # --- On Order Creation ---
-    if created and instance.referred_by:
-        AffiliateReferral.objects.create(
-            affiliate=instance.referred_by,
-            referred_user=instance.user,
-            order=instance,
-            status=AffiliateReferral.ReferralStatus.PENDING
-        )
-        logger.info(f"Signal created AffiliateReferral for Order {instance.id} referred by {instance.referred_by.username}")
-        return # Exit after creation
+    # (No longer handled here; now handled in the order creation view after items are saved)
 
     # --- On Order Update ---
     if not created:
         # --- Handle COD order completion ---
-        # We check for completed_at being null to prevent this from running again
-        # if the order is saved for another reason after delivery.
         if (not instance.completed_at and
                 instance.payment_method == Order.PaymentMethodChoices.CASH_ON_DELIVERY and
                 instance.status == Order.StatusChoices.DELIVERED):
-            # Set the completion time and save it. This will re-trigger the signal,
-            # but the `not instance.completed_at` check will prevent an infinite loop.
             instance.completed_at = timezone.now()
             instance.save(update_fields=['completed_at'])
             try:
                 referral = instance.referral
-                # Only process if the referral is still pending
                 if referral.status == AffiliateReferral.ReferralStatus.PENDING:
                     logger.info(f"Signal: Processing per-product commission for COD Order {instance.id}...")
                     commission_amount = _calculate_per_product_commission(instance)
@@ -75,26 +62,34 @@ def create_or_update_affiliate_referral(sender, instance, created, **kwargs):
                     referral.save(update_fields=['commission_amount', 'status'])
                     logger.info(f"Signal: Referral {referral.id} updated to COMPLETED with total commission {referral.commission_amount}.")
             except AffiliateReferral.DoesNotExist:
-                # This is expected for orders without a referral. Do nothing.
                 logger.info(f"Signal: Order {instance.id} updated to DELIVERED but has no referral. Skipping commission processing.")
                 pass
             except Exception as e:
                 logger.error(f"Signal: Error updating referral for Order {instance.id}: {e}", exc_info=True)
 
         # --- NEW: Handle Order Cancellation/Failure for any payment type ---
-        # This handles manual cancellations by an admin or other system processes.
-        # This also acts as a "clawback" if a PAID/DELIVERED order is later cancelled.
         elif instance.status in [Order.StatusChoices.CANCELLED, Order.StatusChoices.FAILED]:
             try:
                 referral = instance.referral
-                # Only cancel referrals that are not already paid or cancelled.
                 if referral.status not in [AffiliateReferral.ReferralStatus.PAID, AffiliateReferral.ReferralStatus.CANCELLED]:
                     logger.info(f"Signal: Order {instance.id} status changed to {instance.status}. Cancelling associated referral {referral.id}.")
                     referral.status = AffiliateReferral.ReferralStatus.CANCELLED
                     referral.save(update_fields=['status'])
                     logger.info(f"Signal: Referral {referral.id} status updated to CANCELLED.")
             except AffiliateReferral.DoesNotExist:
-                # No referral to cancel, which is fine.
                 pass
             except Exception as e:
                 logger.error(f"Signal: Error cancelling referral for Order {instance.id}: {e}", exc_info=True)
+
+@receiver(post_save, sender=AffiliatePayoutRequest)
+def update_commission_status_on_payout(sender, instance, created, **kwargs):
+    """
+    When a payout request is marked as PAID, update the corresponding commission status.
+    """
+    if not created and instance.status == AffiliatePayoutRequest.PayoutStatus.PAID:
+        # Find the affiliate's approved referrals and mark them as PAID
+        AffiliateReferral.objects.filter(
+            affiliate=instance.affiliate,
+            status=AffiliateReferral.ReferralStatus.APPROVED
+        ).update(status=AffiliateReferral.ReferralStatus.PAID)
+        logger.info(f"Updated commission status to PAID for affiliate {instance.affiliate.username} after payout {instance.id} was marked as paid.")

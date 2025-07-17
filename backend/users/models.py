@@ -20,6 +20,14 @@ class User(AbstractUser):
     role = models.CharField(max_length=20, choices=Role.choices, default=Role.CUSTOMER)
     email = models.EmailField(unique=True, blank=False, help_text="Required. Used for login and notifications.")
 
+    # Custom name field for easier API handling
+    name = models.CharField(
+        max_length=255, 
+        blank=True, 
+        null=True,
+        help_text="Full name of the user (display name)"
+    )
+
     # New Affiliate Code field
     affiliate_code = models.CharField(
         max_length=15,
@@ -47,7 +55,22 @@ class User(AbstractUser):
         # Generate an affiliate_code for any user who doesn't have one.
         if not self.affiliate_code:
             self.affiliate_code = generate_unique_affiliate_code()
+        
+        # Set name from first_name + last_name if name is empty but first/last exist
+        if not self.name and (self.first_name or self.last_name):
+            self.name = f"{self.first_name} {self.last_name}".strip()
+        
         super().save(*args, **kwargs)
+
+    @property
+    def display_name(self):
+        """Return the best available name for display."""
+        if self.name:
+            return self.name
+        elif self.first_name or self.last_name:
+            return f"{self.first_name} {self.last_name}".strip()
+        else:
+            return self.username
 
 class Profile(models.Model):
     # ... (Profile model is correct) ...
@@ -57,6 +80,34 @@ class Profile(models.Model):
 
     def __str__(self):
         return f"Profile of {self.user.username}"
+
+class Address(models.Model):
+    """User address model for shipping and billing addresses."""
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='addresses')
+    street_address = models.CharField(max_length=255)
+    city = models.CharField(max_length=100)
+    state = models.CharField(max_length=100)
+    postal_code = models.CharField(max_length=20)
+    country = models.CharField(max_length=100, default='United States')
+    is_default_shipping = models.BooleanField(default=False)
+    is_default_billing = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name_plural = "Addresses"
+        ordering = ['-is_default_shipping', '-is_default_billing', '-created_at']
+
+    def __str__(self):
+        return f"{self.street_address}, {self.city}, {self.state}"
+
+    def save(self, *args, **kwargs):
+        # Ensure only one default shipping and one default billing address per user
+        if self.is_default_shipping:
+            Address.objects.filter(user=self.user, is_default_shipping=True).exclude(pk=self.pk).update(is_default_shipping=False)
+        if self.is_default_billing:
+            Address.objects.filter(user=self.user, is_default_billing=True).exclude(pk=self.pk).update(is_default_billing=False)
+        super().save(*args, **kwargs)
 
 # Ensure the VerificationCode model is still completely removed/commented out
 

@@ -6,7 +6,7 @@ import { Inter as FontSans } from "next/font/google";
 import "./globals.css";
 
 // Mantine
-import { MantineProvider, ColorSchemeScript } from "@mantine/core";
+import { MantineProvider } from "@mantine/core";
 import "@mantine/core/styles.css";
 import { Notifications } from "@mantine/notifications";
 import "@mantine/notifications/styles.css";
@@ -14,44 +14,89 @@ import { Toaster as SonnerToaster } from 'sonner'; // Import Sonner's Toaster
 
 // Contexts
 import { AuthProvider } from "@/contexts/AuthContext";
-import { CartProvider } from "@/contexts/CartContext";
+import { LanguageProvider } from "@/contexts/LanguageContext";
 
 // Layout Components
-import Navbar from "@/components/layout/Navbar";
+import Header from "@/components/layout/Header";
+import Footer from "@/components/layout/footer";
 import AppInitializer from "@/components/AppInitializer";
 import AffiliateTracker from "@/components/AffiliateTracker";
 
-// Font
-const inter = FontSans({ subsets: ["latin"] });
+
+// Performance Components
+import RoutePrefetcher from "@/components/shared/route-prefetcher";
+
+// Font with performance optimizations
+const inter = FontSans({ 
+  subsets: ["latin"],
+  display: 'swap',
+  preload: true,
+  fallback: ['system-ui', 'arial']
+});
 
 export const metadata: Metadata = {
   title: "Ecom Affiliate Platform",
   description: "Your platform description",
+  // Preload critical resources
+  other: {
+    'theme-color': '#22c55e',
+  },
 };
+
+export const viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  maximumScale: 1,
+};
+
+// Critical routes to prefetch
+const criticalRoutes = [
+  '/account/customer/orders',
+  '/cart',
+  '/search',
+  '/products',
+  '/sign-in',
+  '/sign-up'
+]
 
 export default function RootLayout({
   children,
-}: Readonly<{ children: React.ReactNode }>) {
+}: Readonly<{ 
+  children: React.ReactNode;
+}>) {
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-        <ColorSchemeScript defaultColorScheme="light" />
+        {/* Preload critical resources */}
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link rel="dns-prefetch" href="//res.cloudinary.com" />
+        <link rel="dns-prefetch" href="//flagcdn.com" />
+        
+
+        
+        {/* Preload critical images */}
+        <link rel="preload" href="/icons/logo.svg" as="image" type="image/svg+xml" />
       </head>
       <body className={`${inter.className} bg-gray-50 text-gray-900`}>
         <MantineProvider defaultColorScheme="light">
           <Notifications position="top-right" zIndex={1000} />
           <SonnerToaster richColors position="top-right" /> {/* For Sonner toasts */}
+          <LanguageProvider>
           <AuthProvider>
-            <CartProvider>
               <Suspense fallback={null}>
                 <AffiliateTracker />
+                <RoutePrefetcher routes={criticalRoutes} />
               </Suspense>
               <AppInitializer>
-                <Navbar />
-                <main>{children}</main>
+                <div className='flex flex-col min-h-screen'>
+                  <Header />
+                  <main className='flex-1 flex flex-col p-4'>{children}</main>
+                  <Footer />
+                </div>
               </AppInitializer>
-            </CartProvider>
           </AuthProvider>
+          </LanguageProvider>
         </MantineProvider>
       </body>
     </html>

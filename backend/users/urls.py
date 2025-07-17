@@ -10,7 +10,8 @@ from .views import (
     VerifyAccountView,          # Import new view
     ResendVerificationView,     # Import new view    
     CustomTokenObtainPairView,
-    UserUpdateView   # Import custom token view
+    UserUpdateView,   # Import custom token view
+    AddressView       # Import address view
 )
 
 urlpatterns = [
@@ -27,5 +28,12 @@ urlpatterns = [
     path('me/', MeView.as_view(), name='me'),
     path('dashboard/', DashboardView.as_view(), name='dashboard'),
     path('dashboard/admin/', AdminDashboardView.as_view(), name='admin_dashboard'),
-    path('<int:pk>/', UserUpdateView.as_view(), name='user_update')  # Add user update url path
+    
+    # RESTful user endpoints
+    path('users/', UserUpdateView.as_view(), name='users_list'),  # For listing users (admin only)
+    path('users/<int:pk>/', UserUpdateView.as_view(), name='user_detail'),  # For individual user operations
+    
+    # Address endpoints
+    path('users/<int:user_id>/addresses/', AddressView.as_view(), name='user_addresses'),
+    path('users/<int:user_id>/addresses/<int:address_id>/', AddressView.as_view(), name='user_address_detail'),
 ]

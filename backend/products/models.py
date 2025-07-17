@@ -2,28 +2,73 @@
 # products/models.py
 from django.db import models
 from django.conf import settings
-from django.utils.text import slugify
+from django.utils.text import slugify # <-- Import slugify
 from cloudinary.models import CloudinaryField
 from taggit.managers import TaggableManager # <-- Import TaggableManager
 from decimal import Decimal # <-- Import Decimal
 from django.core.validators import MinValueValidator, MaxValueValidator # <-- Import validators
 
 class Category(models.Model):
-    name = models.CharField(max_length=100, unique=True)
-    slug = models.SlugField(max_length=120, unique=True, blank=True)
+    name = models.CharField(max_length=100)
+    slug = models.SlugField(max_length=120, blank=True)
+    parent = models.ForeignKey(
+        'self',
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name='children'
+    )
+    image = CloudinaryField(
+        'image',
+        folder='category_images',
+        null=True,
+        blank=True,
+        help_text="Optional image for the category."
+    )
 
     class Meta:
         ordering = ('name',)
         verbose_name = "Category"
         verbose_name_plural = "Categories"
+        # Ensure unique names within the same parent
+        unique_together = ('name', 'parent')
 
     def __str__(self):
+        if self.parent:
+            return f"{self.parent.name} > {self.name}"
         return self.name
 
     def save(self, *args, **kwargs):
         if not self.slug:
             self.slug = slugify(self.name)
         super().save(*args, **kwargs)
+
+    @property
+    def is_parent(self):
+        """Check if this category has children"""
+        return self.children.exists()
+
+    @property
+    def is_child(self):
+        """Check if this category has a parent"""
+        return self.parent is not None
+
+    def get_ancestors(self):
+        """Get all parent categories up the tree"""
+        ancestors = []
+        current = self.parent
+        while current:
+            ancestors.append(current)
+            current = current.parent
+        return list(reversed(ancestors))
+
+    def get_descendants(self):
+        """Get all child categories down the tree"""
+        descendants = []
+        for child in self.children.all():
+            descendants.append(child)
+            descendants.extend(child.get_descendants())
+        return descendants
 
 # --- NEW: Brand Model ---
 class Brand(models.Model):
@@ -44,6 +89,21 @@ class Brand(models.Model):
             self.slug = slugify(self.name)
         super().save(*args, **kwargs)
 # --- END NEW ---
+
+
+class Color(models.Model):
+    name = models.CharField(max_length=50, unique=True)
+    hex_code = models.CharField(max_length=7, blank=True, help_text="Optional: Hex color code, e.g., #FF5733")
+
+    def __str__(self):
+        return self.name
+
+class Size(models.Model):
+    name = models.CharField(max_length=50, unique=True)
+    abbreviation = models.CharField(max_length=10, blank=True)
+
+    def __str__(self):
+        return self.name
 
 class Product(models.Model):
     vendor = models.ForeignKey(
@@ -69,6 +129,7 @@ class Product(models.Model):
     # --- END NEW ---
 
     title = models.CharField(max_length=255)
+    slug = models.SlugField(max_length=275, unique=True, blank=True, db_index=True)
     description = models.TextField(blank=True)
 
     # --- NEW: SKU ---
@@ -137,6 +198,8 @@ class Product(models.Model):
         blank=True,
         help_text="Height in Centimeters (cm). Used for shipping calculations."
     )
+    colors = models.ManyToManyField(Color, blank=True)
+    sizes = models.ManyToManyField(Size, blank=True)
     # --- END NEW ---
 
     created_at = models.DateTimeField(auto_now_add=True)
@@ -152,10 +215,32 @@ class Product(models.Model):
     def __str__(self):
         return self.title
 
-    # Optional: Add a property to get the effective price (sale or regular)
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            # Create a base slug from the title
+            base_slug = slugify(self.title)
+            slug = base_slug
+            counter = 1
+            # Check for uniqueness and append a counter if necessary
+            while Product.objects.filter(slug=slug).exists():
+                slug = f"{base_slug}-{counter}"
+                counter += 1
+            self.slug = slug
+        super().save(*args, **kwargs)
+
+
+    # Standard e-commerce pattern: Get the current price (sale price if available, otherwise regular price)
+    @property
+    def current_price(self):
+        """Returns the price customers should pay (sale price if available, otherwise regular price)"""
+        return self.sale_price if self.sale_price is not None else self.price
+    
+    # Alias for backward compatibility
     @property
     def effective_price(self):
-        return self.sale_price if self.sale_price is not None else self.price
+        return self.current_price
+    
+
 
 
 class ProductImage(models.Model):
@@ -178,3 +263,24 @@ class ProductImage(models.Model):
 
     def __str__(self):
         return f"Image for {self.product.title} (Order: {self.order})"
+
+# In products/models.py
+
+
+
+class Review(models.Model):
+    product = models.ForeignKey('Product', on_delete=models.CASCADE, related_name='reviews')
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='reviews')
+    rating = models.PositiveSmallIntegerField(choices=[(i, i) for i in range(1, 6)])
+    title = models.CharField(max_length=255)
+    comment = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    is_verified_purchase = models.BooleanField(default=False)
+
+    class Meta:
+        unique_together = ('product', 'user')
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f"Review by {self.user} for {self.product} ({self.rating} stars)"

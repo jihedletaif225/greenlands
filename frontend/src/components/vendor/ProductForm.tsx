@@ -178,7 +178,8 @@ export default function ProductForm({ mode, productId, initialData }: ProductFor
         setIsLoading(true); // Use main loading indicator for this fetch
         setError(null);
         try {
-            const response = await api.get<ProductApiResponseData>(`${PRODUCTS_ENDPOINT}${id}/`);
+            // Use vendor-specific endpoint that accepts ID lookup
+            const response = await api.get<ProductApiResponseData>(`/vendors/my/products/${id}/`);
             populateFormData(response.data);
         } catch (err: any) {
             console.error("Failed to fetch product data:", err);
@@ -418,7 +419,7 @@ export default function ProductForm({ mode, productId, initialData }: ProductFor
             imagesToDelete.forEach(id => submissionData.append('deleted_image_ids', id.toString()));
         }
 
-        const endpoint = isEditMode ? `${PRODUCTS_ENDPOINT}${productId}/` : PRODUCTS_ENDPOINT;
+        const endpoint = isEditMode ? `/vendors/my/products/${productId}/` : PRODUCTS_ENDPOINT;
         const httpMethod = isEditMode ? 'put' : 'post';
 
         try {
@@ -437,7 +438,7 @@ export default function ProductForm({ mode, productId, initialData }: ProductFor
                 await fetchProductData(productId); // Re-fetch to get latest data and reset previews/state
             } else {
                 // Redirect after creating a new product
-                 router.push('/dashboard/vendor'); // Navigate to the list page
+                 router.push('/account/vendor'); // Navigate to the list page
             }
 
         } catch (err: any) {

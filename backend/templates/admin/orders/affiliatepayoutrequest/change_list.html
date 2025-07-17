@@ -1,0 +1,49 @@
+{% extends "admin/change_list.html" %}
+{% load i18n admin_urls static admin_list %}
+
+{% block content_title %}
+    <h1>Affiliate Payout Requests Management</h1>
+{% endblock %}
+
+{% block object-tools-items %}
+    {{ block.super }}
+{% endblock %}
+
+{% block content %}
+    {% if payout_stats %}
+    <div class="payout-stats" style="margin-bottom: 20px; padding: 15px; background: #f8f9fa; border-radius: 5px; border: 1px solid #dee2e6;">
+        <h3 style="margin-top: 0; color: #495057;">Payout Summary</h3>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+            <div style="background: white; padding: 10px; border-radius: 3px; border-left: 4px solid #007bff;">
+                <strong>Total Requested:</strong><br>
+                <span style="font-size: 1.2em; color: #007bff;">${{ payout_stats.total_amount|floatformat:2 }}</span><br>
+                <small>({{ payout_stats.total_count }} requests)</small>
+            </div>
+            <div style="background: white; padding: 10px; border-radius: 3px; border-left: 4px solid #ffc107;">
+                <strong>Pending Approval:</strong><br>
+                <span style="font-size: 1.2em; color: #ffc107;">${{ payout_stats.pending_amount|floatformat:2 }}</span><br>
+                <small>({{ payout_stats.pending_count }} requests)</small>
+            </div>
+            <div style="background: white; padding: 10px; border-radius: 3px; border-left: 4px solid #28a745;">
+                <strong>Approved:</strong><br>
+                <span style="font-size: 1.2em; color: #28a745;">${{ payout_stats.approved_amount|floatformat:2 }}</span><br>
+                <small>({{ payout_stats.approved_count }} requests)</small>
+            </div>
+            <div style="background: white; padding: 10px; border-radius: 3px; border-left: 4px solid #6c757d;">
+                <strong>Paid Out:</strong><br>
+                <span style="font-size: 1.2em; color: #6c757d;">${{ payout_stats.paid_amount|floatformat:2 }}</span><br>
+                <small>({{ payout_stats.paid_count }} requests)</small>
+            </div>
+        </div>
+        <div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #dee2e6;">
+            <small style="color: #6c757d;">
+                <strong>Quick Actions:</strong> 
+                Select payout requests and use bulk actions to approve, pay, or reject them. 
+                High-value payouts (≥$200) can be auto-approved, and old pending requests (>30 days) can be rejected.
+            </small>
+        </div>
+    </div>
+    {% endif %}
+    
+    {{ block.super }}
+{% endblock %} 

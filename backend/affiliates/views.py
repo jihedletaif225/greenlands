@@ -35,11 +35,16 @@ class AffiliateDashboardView(APIView):
 
     def get(self, request, *args, **kwargs):
         user = request.user
+        print(f"Debug: User {user.username} accessing affiliate dashboard")
+        print(f"Debug: User affiliate_code: {user.affiliate_code}")
 
         if not user.affiliate_code:
             # Should not happen if code is generated on save, but good check
             logger.warning(f"User {user.username} accessed affiliate dashboard but has no affiliate code.")
+            print(f"Debug: User {user.username} has no affiliate_code, returning 404")
             return Response({"detail": "Affiliate code not found."}, status=status.HTTP_404_NOT_FOUND)
+
+        print(f"Debug: User {user.username} has affiliate_code: {user.affiliate_code}")
 
         # Base URL for referral links (adjust if frontend URL is different)
         # Use FRONTEND_URL from settings if defined, otherwise fallback to request host
@@ -48,6 +53,7 @@ class AffiliateDashboardView(APIView):
 
         # Query referrals for the current user
         referrals_qs = AffiliateReferral.objects.filter(affiliate=user)
+        print(f"Debug: Found {referrals_qs.count()} referrals for user {user.username}")
 
         # Calculate aggregates
         aggregates = referrals_qs.aggregate(
@@ -68,6 +74,8 @@ class AffiliateDashboardView(APIView):
             paid_commission=Coalesce(Sum('commission_amount', filter=Q(status=AffiliateReferral.ReferralStatus.PAID)), Decimal('0.00'))
         )
 
+        print(f"Debug: Aggregates calculated: {aggregates}")
+
         # Get recent referrals (e.g., last 10)
         recent_referrals_qs = referrals_qs.order_by('-created_at')[:10]
 
@@ -82,7 +90,10 @@ class AffiliateDashboardView(APIView):
             "referrals": recent_referrals_qs,
         }
 
+        print(f"Debug: Stats data prepared: {stats_data}")
+
         serializer = AffiliateStatsSerializer(instance=stats_data)
+        print(f"Debug: Serializer data: {serializer.data}")
 
         return Response(serializer.data, status=status.HTTP_200_OK)
 

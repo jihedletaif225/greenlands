@@ -1,0 +1,49 @@
+{% extends "admin/change_list.html" %}
+{% load i18n admin_urls static admin_list %}
+
+{% block content_title %}
+    <h1>Affiliate Referrals Management</h1>
+{% endblock %}
+
+{% block object-tools-items %}
+    {{ block.super }}
+{% endblock %}
+
+{% block content %}
+    {% if commission_stats %}
+    <div class="commission-stats" style="margin-bottom: 20px; padding: 15px; background: #f8f9fa; border-radius: 5px; border: 1px solid #dee2e6;">
+        <h3 style="margin-top: 0; color: #495057;">Commission Summary</h3>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+            <div style="background: white; padding: 10px; border-radius: 3px; border-left: 4px solid #007bff;">
+                <strong>Total Commissions:</strong><br>
+                <span style="font-size: 1.2em; color: #007bff;">${{ commission_stats.total_commissions|floatformat:2 }}</span><br>
+                <small>({{ commission_stats.total_count }} referrals)</small>
+            </div>
+            <div style="background: white; padding: 10px; border-radius: 3px; border-left: 4px solid #ffc107;">
+                <strong>Pending Approval:</strong><br>
+                <span style="font-size: 1.2em; color: #ffc107;">${{ commission_stats.pending_commissions|floatformat:2 }}</span><br>
+                <small>({{ commission_stats.pending_count }} referrals)</small>
+            </div>
+            <div style="background: white; padding: 10px; border-radius: 3px; border-left: 4px solid #28a745;">
+                <strong>Approved:</strong><br>
+                <span style="font-size: 1.2em; color: #28a745;">${{ commission_stats.approved_commissions|floatformat:2 }}</span><br>
+                <small>({{ commission_stats.approved_count }} referrals)</small>
+            </div>
+            <div style="background: white; padding: 10px; border-radius: 3px; border-left: 4px solid #6c757d;">
+                <strong>Paid Out:</strong><br>
+                <span style="font-size: 1.2em; color: #6c757d;">${{ commission_stats.paid_commissions|floatformat:2 }}</span><br>
+                <small>({{ commission_stats.paid_count }} referrals)</small>
+            </div>
+        </div>
+        <div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #dee2e6;">
+            <small style="color: #6c757d;">
+                <strong>Quick Actions:</strong> 
+                Select referrals and use bulk actions to approve, pay, or cancel commissions. 
+                High-value referrals (≥$100) can be auto-approved, and low-value referrals (<$5) can be rejected.
+            </small>
+        </div>
+    </div>
+    {% endif %}
+    
+    {{ block.super }}
+{% endblock %} 

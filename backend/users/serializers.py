@@ -3,7 +3,7 @@
 
 import uuid # <-- Add this import
 from rest_framework import serializers
-from .models import User, Profile
+from .models import User, Profile, Address
 # Remove VerificationCode import as the model is deleted
 # from .models import VerificationCode
 from django.utils.translation import gettext_lazy as _ # <-- Add this import if needed for error messages
@@ -14,12 +14,54 @@ from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 # --- User Serializer ---
 class UserSerializer(serializers.ModelSerializer):
     """ Serializer for displaying User information. """
+    
     class Meta:
         model = User
-        # Keep phone_number here ONLY if you intend users to view/update it via profile later.
-        # If phone_number is completely unused, remove it here too.
-        fields = ['id', 'username', 'email', 'role', 'is_active', 'affiliate_code']
+        fields = ['id', 'username', 'email', 'name', 'role', 'is_active', 'affiliate_code']
         read_only_fields = ['is_active', 'role'] # Role might be set only at registration or by admin
+    
+    def update(self, instance, validated_data):
+        """Handle name updates directly."""
+        # The name field is now directly on the model, so no special handling needed
+        return super().update(instance, validated_data)
+
+# --- Address Serializer ---
+class AddressSerializer(serializers.ModelSerializer):
+    """ Serializer for user addresses. """
+    class Meta:
+        model = Address
+        fields = ['id', 'street_address', 'city', 'state', 'postal_code', 'country', 
+                 'is_default_shipping', 'is_default_billing', 'created_at', 'updated_at']
+        read_only_fields = ['id', 'created_at', 'updated_at']
+
+    def validate(self, data):
+        """ Ensure only one default shipping and one default billing address per user. """
+        user = self.context['request'].user
+        instance = self.instance
+        
+        # Check for default shipping address
+        if data.get('is_default_shipping', False):
+            existing_default_shipping = Address.objects.filter(
+                user=user, 
+                is_default_shipping=True
+            ).exclude(pk=instance.pk if instance else None)
+            if existing_default_shipping.exists():
+                raise serializers.ValidationError(
+                    "You can only have one default shipping address."
+                )
+        
+        # Check for default billing address
+        if data.get('is_default_billing', False):
+            existing_default_billing = Address.objects.filter(
+                user=user, 
+                is_default_billing=True
+            ).exclude(pk=instance.pk if instance else None)
+            if existing_default_billing.exists():
+                raise serializers.ValidationError(
+                    "You can only have one default billing address."
+                )
+        
+        return data
 
 # --- Registration Serializer ---
 class RegisterSerializer(serializers.ModelSerializer):
@@ -103,6 +145,7 @@ class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
             'id': user.id,
             'username': user.username,
             'email': user.email,
+            'name': user.display_name,
             'role': user.role,
             'is_active': user.is_active,
             'affiliate_code': user.affiliate_code, # <-- Make sure to include the code here

@@ -4,15 +4,18 @@ import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { ShoppingBagIcon } from 'lucide-react';
-import { Product } from '@/types/api'; // Import the new Product type
+import { Product } from '@/types/'; // Import the new Product type
+import { useLanguage } from '@/contexts/LanguageContext';
+import { formatCurrency } from '@/utils/currency';
 
 interface ProductCardProps {
   product: Product; // Use the new Product type
 }
 
 export default function ProductCard({ product }: ProductCardProps) {
+  const { currentCurrency } = useLanguage();
   const primaryImage = product.images?.[0];
-  const productUrl = `/products/${product.id}`; // Or use product.slug if available
+  const productUrl = `/products/${product.slug}`; // Or use product.slug if available
 
   // --- FIX: Use image_url ---
   const imageUrl = primaryImage?.image_url; // <-- Get the correct URL field
@@ -58,13 +61,13 @@ export default function ProductCard({ product }: ProductCardProps) {
            <p className="mt-0.5 text-xs text-muted-foreground sm:mt-1">{product.category.name}</p>
         )}
         <div className="mt-auto pt-2 sm:pt-3"> {/* Push price to the bottom */}
-          {product.sale_price && parseFloat(product.sale_price) < parseFloat(product.price) ? (
+          {product.sale_price && product.sale_price < product.price ? (
             <div className="flex items-baseline gap-2">
-              <p className="text-lg font-bold text-destructive sm:text-xl">${product.sale_price}</p>
-              <p className="text-sm text-muted-foreground line-through sm:text-base">${product.price}</p>
+              <p className="text-lg font-bold text-destructive sm:text-xl">{formatCurrency(product.sale_price, currentCurrency)}</p>
+              <p className="text-sm text-muted-foreground line-through sm:text-base">{formatCurrency(product.price, currentCurrency)}</p>
             </div>
           ) : (
-            <p className="text-lg font-bold text-foreground sm:text-xl">${product.price}</p>
+            <p className="text-lg font-bold text-foreground sm:text-xl">{formatCurrency(product.price, currentCurrency)}</p>
           )}
         </div>
       </div>

@@ -43,7 +43,7 @@ export interface Address {
 }
 
 /**
- * Represents a product category.
+ * Represents a product category with support for hierarchical structure.
  */
 export interface Category {
   /** The unique numeric identifier for the category. */
@@ -52,8 +52,20 @@ export interface Category {
   name: string;
   /** A URL-friendly identifier for the category. */
   slug: string;
-  // description?: string | null;
-  // parent_category?: number | null; // If supporting nested categories
+  /** The absolute URL to the category image, if one exists. */
+  image_url?: string | null;
+  /** Parent category information (if this is a subcategory) */
+  parent?: {
+    id: number;
+    name: string;
+    slug: string;
+  } | null;
+  /** Child categories (if this is a parent category) */
+  children?: Category[];
+  /** Whether this category has children */
+  is_parent: boolean;
+  /** Whether this category has a parent */
+  is_child: boolean;
 }
 
 // ============================================================================
@@ -66,6 +78,8 @@ export interface Category {
 export interface ProductImage {
   /** The unique numeric identifier for the image record. */
   id: number;
+  /** The raw image identifier/path from Cloudinary. */
+  image: string;
   /** The absolute URL to the image file. */
   image_url: string;
   /** Descriptive text for the image (for accessibility and SEO). */
@@ -75,95 +89,120 @@ export interface ProductImage {
 }
 
 /**
+ * Represents a product brand.
+ */
+export interface Brand {
+  /** The unique numeric identifier for the brand. */
+  id: number;
+  /** The display name of the brand. */
+  name: string;
+  /** A URL-friendly identifier for the brand. */
+  slug: string;
+}
+
+/**
  * Represents the most detailed structure of a Product, including vendor info and stock.
  * Suitable for vendor dashboards or internal use.
  * Adjust based on your specific ProductSerializer in DRF.
  */
 export interface Product {
-  /** The unique numeric identifier for the product. */
   id: number;
-  /**
-   * Details of the vendor who owns the product.
-   * // NOTE: API Handling: API might return only vendor ID (number). Frontend needs to check type.
-   */
-  vendor: User | number; // Or a specific VendorInfo type
-  /** The main title or name of the product. */
+
+  /** The vendor ID (assumed to be always a number) */
+  vendor: number;
+
+  /** Product title (used as name) */
   title: string;
-  /** A URL-friendly identifier for the product. */
+
+  /** Slug for SEO */
   slug: string;
-  /** A detailed description of the product (may contain HTML). */
+
+  /** Full HTML/Markdown description */
   description: string;
-  /**
-   * The category the product belongs to. Can be null if uncategorized.
-   * // NOTE: API Handling: API might return only category ID (number). Frontend needs to check type.
-   */
-  category: Category | number | null;
-  /**
-   * The selling price of the product. Returned as a string by DRF DecimalField.
-   */
-  price: string;
-  /** The discounted price, if applicable. */
-  sale_price?: string | null;
-  /** The current stock level available for the product. */
+
+  /** Stock Keeping Unit */
+  sku: string | null;
+
+  /** Standard and sale pricing */
+  price: number; // Original/regular price
+  sale_price?: number | null; // Discounted price (if available)
+  current_price: number; // The price customers should pay (industry standard)
+  effective_price: number; // Backward compatibility alias
+
+  /** Inventory level */
   stock: number;
-  /** An array of images associated with the product. */
-  images: ProductImage[];
-  /** Indicates whether affiliate tracking is enabled for this product. */
+
+  /** Affiliate-related fields */
   affiliate_enabled: boolean;
-  /** The commission rate for affiliates (e.g., 0.10 for 10%). Optional, null if not set or not enabled. */
   affiliate_commission_rate?: number | null;
-  /** ISO 8601 timestamp string indicating when the product was created. */
+
+  /** Physical dimensions */
+  weight?: number | null;
+  length?: number | null;
+  width?: number | null;
+  height?: number | null;
+
+  /** Category info (read-only) */
+  category: {
+    id: number;
+    name: string;
+    slug: string;
+    image_url: string | null;
+  } | null;
+
+  /** Brand info (read-only) */
+  brand: {
+    id: number;
+    name: string;
+    slug: string;
+  } | null;
+
+  /** Product images (read-only) */
+  images: {
+    id: number;
+    image: string;
+    image_url: string;
+    alt_text: string;
+    order: number;
+  }[];
+
+  /** Optional sizes and colors */
+  sizes?: string[];
+  colors?: string[];
+
+  /** Tags assigned to product */
+  tags: string[];
+
+  /** Read-only timestamps */
   created_at: string;
-  /** ISO 8601 timestamp string indicating when the product was last updated. */
   updated_at: string;
-  is_active?: boolean; // If products can be deactivated
-  // average_rating?: number | null;
+
+  /** Active status */
+  is_active: boolean;
+
+  /** Average review rating */
+  avg_rating: number;
+
+  /** Total number of reviews */
+  reviews_count: number;
 }
 
+
 /**
- * Represents a simplified view of a Product, suitable for public listings
- * where sensitive data like exact stock or full vendor details might be omitted.
+ * Represents a product review.
  */
-export interface PublicProduct {
-  /** The unique numeric identifier for the product. */
+export interface Review {
   id: number;
-  /** The main title or name of the product. */
+  product: number; // product id
+  user: number | { id: number; name: string };
+  rating: number;
   title: string;
-  /** A URL-friendly identifier for the product. */
-  slug: string;
-  /** Short description or excerpt (optional). */
-  short_description?: string;
-  /** The category the product belongs to (simplified view or null). */
-  category: Pick<Category, 'id' | 'name' | 'slug'> | null; // Only essential category info
-  /** The selling price of the product. */
-  price: string;
-  /** An array of images associated with the product. */
-  images: ProductImage[];
-  /** ISO 8601 timestamp string indicating when the product was created (optional). */
-  created_at?: string;
-  // Omit fields like: vendor, stock (maybe replace with in_stock: boolean), affiliate_enabled, full description
+  comment: string;
+  created_at: string;
+  updated_at: string;
+  is_verified_purchase: boolean;
 }
 
-/**
- * Represents the data structure expected for a product detail page API response.
- * Includes fields often hidden in list views, like stock and full description.
- */
-export interface ProductDetail extends PublicProduct { // Extends PublicProduct for base fields
-  /** The full description of the product. */
-  description: string;
-  /** The current stock level available for the product. */
-  stock: number;
-  /** Indicates whether affiliate tracking is enabled for this product. */
-  affiliate_enabled: boolean; // Often relevant on detail page
-  /**
-   * Details of the vendor (might be simplified or full User).
-   * // NOTE: API Handling: API might return only vendor ID (number). Frontend needs to check type.
-   */
-  vendor: Pick<User, 'id' | 'username' | 'name'> | number; // Example: Simplified vendor view
-  /** ISO 8601 timestamp string indicating when the product was last updated. */
-  updated_at: string;
-  // Add other fields specific to the detail view API response if needed
-}
 
 // ============================================================================
 // Cart Related Types
@@ -171,13 +210,44 @@ export interface ProductDetail extends PublicProduct { // Extends PublicProduct 
 
 /**
  * Represents an item stored in the user's active shopping cart.
- * Crucially includes detailed product info like stock.
+ * Includes variant info and denormalized fields for order creation.
  */
 export interface CartItem {
+  /** Unique identifier for the cart item (product + variant) */
+  id: string; // e.g., `${product_id}-${size ?? ''}-${color ?? ''}`
   /** The full product details, ensuring stock is available for validation. */
-  product: ProductDetail; // Use ProductDetail to ensure 'stock' is present
+  product: Product;
   /** The quantity of this product currently in the cart. */
   quantity: number;
+  /** Price at the time of adding to cart (for order creation) */
+  price: number;
+  /** Product title (denormalized) */
+  name: string;
+  /** Main image URL */
+  image?: string;
+  /** Variant: size */
+  size?: string;
+  /** Variant: color */
+  color?: string;
+  /** SKU (optional) */
+  sku?: string | null;
+}
+
+/**
+ * Represents the payload for adding an item to the cart from the client-side.
+ * This is a transient type used before an item is formally added to the cart state.
+ */
+export interface AddToCartPayload {
+  product_id: number;
+  name: string;
+  slug: string;
+  price: number;
+  image: string;
+  stock: number;
+  category: string;
+  size?: string;
+  color?: string;
+  sku?: string | null;
 }
 
 // ============================================================================
@@ -210,7 +280,7 @@ export interface OrderItem {
    * Reference to the product. Often simplified in order history.
    * // NOTE: API Handling: API might return only product ID (number) or null if product deleted.
    */
-  product: Pick<Product, 'id' | 'slug' | 'title' | 'images'> | number | null;
+  product: Pick<Product, 'id' | 'slug' | 'title' | 'images' | 'current_price'> | number | null;
   /** The quantity of the product ordered. */
   quantity: number;
   /** The price per unit *at the time the order was placed*. */
@@ -258,6 +328,30 @@ export interface Order {
   updated_at: string;
   /** Optional tracking code for shipped orders. */
   tracking_code?: string | null;
+}
+
+export interface VendorOrderItem {
+    id: number;
+    product_title: string;
+    quantity: number;
+    price: string;
+    item_total: string;
+    product_sku?: string | null;
+    product_image_url?: string | null;
+}
+
+export interface VendorOrder {
+    id: number;
+    created_at: string;
+    status: string;
+    shipping_address: string;
+    phone_number: string;
+    payment_method: string;
+    customer_id: number | null;
+    customer_name?: string | null;
+    items: VendorOrderItem[];
+    vendor_total_amount: string;
+    // Add billing_address, notes here if needed
 }
 
 // ============================================================================

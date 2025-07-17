@@ -3,16 +3,44 @@
 from rest_framework import serializers
 from django.db import transaction, models
 from django.contrib.auth import get_user_model
-from .models import Category, Product, ProductImage, Brand # <-- Import Brand
+from .models import Category, Product, ProductImage, Brand, Size, Color # <-- Import Brand, Size, Color
 from django.core.files.uploadedfile import InMemoryUploadedFile
 from taggit.serializers import (TagListSerializerField, TaggitSerializer) # <-- Import Taggit serializers
+from django.db.models import Avg
 
 User = get_user_model()
 
 class CategorySerializer(serializers.ModelSerializer):
+    image_url = serializers.SerializerMethodField()
+    children = serializers.SerializerMethodField()
+    parent = serializers.SerializerMethodField()
+    is_parent = serializers.ReadOnlyField()
+    is_child = serializers.ReadOnlyField()
+
     class Meta:
         model = Category
-        fields = ['id', 'name', 'slug']
+        fields = ['id', 'name', 'slug', 'image_url', 'parent', 'children', 'is_parent', 'is_child']
+
+    def get_image_url(self, obj):
+        # CloudinaryField provides a `url` attribute
+        if obj.image and hasattr(obj.image, 'url'):
+            return obj.image.url
+        return None
+
+    def get_children(self, obj):
+        """Return nested children categories"""
+        children = obj.children.all()
+        return CategorySerializer(children, many=True, context=self.context).data
+
+    def get_parent(self, obj):
+        """Return parent category info"""
+        if obj.parent:
+            return {
+                'id': obj.parent.id,
+                'name': obj.parent.name,
+                'slug': obj.parent.slug
+            }
+        return None
 
 # --- NEW: Brand Serializer ---
 class BrandSerializer(serializers.ModelSerializer):
@@ -53,13 +81,37 @@ class ProductSerializer(TaggitSerializer, serializers.ModelSerializer): # <-- In
 
     # Tags field
     tags = TagListSerializerField(required=False) # <-- Add Tags field
+    avg_rating = serializers.SerializerMethodField()
+    reviews_count = serializers.SerializerMethodField()
+    current_price = serializers.SerializerMethodField() # <-- Add current price field (industry standard)
+    effective_price = serializers.SerializerMethodField()
+
+    # Add SerializerMethodField for colors and sizes to return names instead of IDs
+    colors = serializers.SerializerMethodField()
+    sizes = serializers.SerializerMethodField()
+
+    # Add write-only fields for colors and sizes that accept IDs
+    colors_ids = serializers.PrimaryKeyRelatedField(
+        queryset=Color.objects.all(), 
+        source='colors', 
+        write_only=True, 
+        required=False, 
+        many=True
+    )
+    sizes_ids = serializers.PrimaryKeyRelatedField(
+        queryset=Size.objects.all(), 
+        source='sizes', 
+        write_only=True, 
+        required=False, 
+        many=True
+    )
 
     class Meta:
         model = Product
         fields = [
-            'id', 'vendor', 'title', 'description',
+            'id', 'vendor', 'title', 'slug', 'description',
             'sku', # <-- Add sku
-            'price', 'sale_price', # <-- Add sale_price
+            'price', 'sale_price', 'current_price', 'effective_price', # <-- Add current_price (industry standard)
             'stock', 'is_active', 'affiliate_enabled',
             'weight', 'length', 'width', 'height', # <-- Add physical attributes
             'category', 'category_id',
@@ -68,11 +120,42 @@ class ProductSerializer(TaggitSerializer, serializers.ModelSerializer): # <-- In
             'tags', # <-- Add tags
             'created_at', 'updated_at', # <-- Add missing comma
             'affiliate_commission_rate', # <-- Add commission rate
+            'sizes', 'sizes_ids',
+            'colors', 'colors_ids',
+            'avg_rating',      
+            'reviews_count',   
         ]
         read_only_fields = [
             'id', 'vendor', 'created_at', 'updated_at',
-            'images', 'category', 'brand',
+            'images', 'category', 'brand', 'slug',
         ]
+
+    def get_colors(self, obj):
+        """Return color names instead of IDs"""
+        return [color.name for color in obj.colors.all()]
+
+    def get_sizes(self, obj):
+        """Return size names instead of IDs"""
+        return [size.name for size in obj.sizes.all()]
+
+    def get_avg_rating(self, obj):
+        # The 'or 0' handles cases where there are no reviews
+        return obj.reviews.aggregate(avg=Avg('rating'))['avg'] or 0
+
+    # Method to get the number of reviews
+    def get_reviews_count(self, obj):
+        return obj.reviews.count()
+
+    # Method to get the current price (sale price if available, otherwise regular price)
+    def get_current_price(self, obj):
+        """Returns the price customers should pay (industry standard naming)"""
+        return obj.current_price
+    
+    # Method to get the effective price (sale price if available, otherwise regular price)
+    def get_effective_price(self, obj):
+        """Backward compatibility method"""
+        return obj.effective_price
+
 
     def _create_product_images(self, product_instance, image_files, starting_order=0):
         # ... (keep existing helper function as is) ...
@@ -114,6 +197,8 @@ class ProductSerializer(TaggitSerializer, serializers.ModelSerializer): # <-- In
         category_id = validated_data.pop('category_id', None) # Already handled, keep
         brand_id = validated_data.pop('brand_id', None) # <-- Handle brand_id
         tags = validated_data.pop('tags', None) # <-- Handle tags
+        sizes = validated_data.pop('sizes_ids', None) # <-- Handle sizes
+        colors = validated_data.pop('colors_ids', None) # <-- Handle colors
 
         # Get image files
         image_files = self.context['request'].FILES.getlist('new_images')
@@ -152,6 +237,16 @@ class ProductSerializer(TaggitSerializer, serializers.ModelSerializer): # <-- In
                     product.tags.set(tags) # Use set() for TaggableManager
                     print(f"Set tags for product {product.id}: {tags}")
 
+                # Handle sizes after product creation
+                if sizes is not None:
+                    product.sizes.set(sizes) # Use set() for many-to-many
+                    print(f"Set sizes for product {product.id}: {sizes}")
+
+                # Handle colors after product creation
+                if colors is not None:
+                    product.colors.set(colors) # Use set() for many-to-many
+                    print(f"Set colors for product {product.id}: {colors}")
+
                 # Handle images (keep existing logic)
                 if image_files:
                      print("Calling _create_product_images...")
@@ -181,6 +276,8 @@ class ProductSerializer(TaggitSerializer, serializers.ModelSerializer): # <-- In
 
         # Pop tags before super().update()
         tags = validated_data.pop('tags', None)
+        sizes = validated_data.pop('sizes_ids', None) # <-- Handle sizes
+        colors = validated_data.pop('colors_ids', None) # <-- Handle colors
 
         # Handle Category and Brand Update (similar logic)
         category_id_sentinel = object()
@@ -272,6 +369,16 @@ class ProductSerializer(TaggitSerializer, serializers.ModelSerializer): # <-- In
                     instance.tags.set(tags) # Use set() for TaggableManager
                     print(f"Updated tags for product {instance.id}: {tags}")
 
+                # 5. Update Sizes after instance is saved
+                if sizes is not None:
+                    instance.sizes.set(sizes) # Use set() for many-to-many
+                    print(f"Updated sizes for product {instance.id}: {sizes}")
+
+                # 6. Update Colors after instance is saved
+                if colors is not None:
+                    instance.colors.set(colors) # Use set() for many-to-many
+                    print(f"Updated colors for product {instance.id}: {colors}")
+
         except Exception as e:
             print(f"--- ERROR in ProductSerializer.update Transaction: {e} ---")
             import traceback
@@ -281,3 +388,15 @@ class ProductSerializer(TaggitSerializer, serializers.ModelSerializer): # <-- In
         print(f"--- Finished ProductSerializer.update for Product ID: {instance.id} ---")
         instance.refresh_from_db()
         return instance
+    
+    
+
+from .models import Review
+
+class ReviewSerializer(serializers.ModelSerializer):
+    user = serializers.StringRelatedField(read_only=True)  # or a nested serializer
+
+    class Meta:
+        model = Review
+        fields = ['id', 'product', 'user', 'rating', 'title', 'comment', 'created_at', 'updated_at', 'is_verified_purchase']
+        read_only_fields = ['id', 'user', 'created_at', 'updated_at']

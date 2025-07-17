@@ -13,7 +13,7 @@ import React, {
 } from 'react'; // ReactNode is already imported, no change needed here.
 import { useRouter, useSearchParams } from 'next/navigation';
 import api from '@/utils/axios'; // Your configured axios instance
-import { User } from '@/types/api'; // Import the shared User type
+import { User } from '@/types/'; // Import the shared User type
 import axios, { AxiosError } from 'axios';
 
 interface AuthContextType {
@@ -94,13 +94,13 @@ const parseApiError = (error: unknown): string => {
 // --- Helper Function: Determine Redirect Path ---
 const determineRedirectPath = (role: string | undefined): string => {
     switch (role?.toLowerCase()) { // Use lowercase for case-insensitivity
-      case 'admin': return '/dashboard/admin';
-      case 'vendor': return '/dashboard/vendor';
-      case 'affiliate': return '/dashboard/affiliate'; // Assuming this path exists
-      case 'customer': return '/dashboard/customer';
+      case 'admin': return '/account/admin';
+      case 'vendor': return '/account/vendor';
+      case 'affiliate': return '/account/affiliate'; // Assuming this path exists
+      case 'customer': return '/account/customer';
       default:
         console.warn('AuthProvider: Unknown user role for redirection:', role);
-        return '/dashboard/customer'; // Sensible default
+        return '/account/customer'; // Sensible default
     }
 };
 
@@ -261,7 +261,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setAuthHeader(null); // Clears header and tokens from localStorage
     setError(null);
     // Redirect to login page after logout
-    router.push('/login');
+            router.push('/sign-in');
   }, [router, setAuthHeader]); // Added dependencies
 
   // --- Clear Error ---

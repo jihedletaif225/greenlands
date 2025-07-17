@@ -16,18 +16,19 @@ const AffiliateTracker = () => {
 
     useEffect(() => {
         const refCode = searchParams.get('ref');
+        const existingCode = Cookies.get(AFFILIATE_COOKIE_NAME);
 
-        if (refCode) {
-            // For the cookie to be sent with cross-origin API requests (e.g., from
-            // localhost:3000 to localhost:8000), it must have SameSite='None'.
-            // Browsers require cookies with SameSite='None' to also have the Secure attribute.
+        if (refCode && !existingCode) {
+            // Only set the cookie if it does not already exist (first click wins)
             Cookies.set(AFFILIATE_COOKIE_NAME, refCode, {
                 expires: 30, // 30 days
                 path: '/',
                 sameSite: 'None',
                 secure: true, // Modern browsers often allow this for localhost as well
             });
+            // TODO: Add click tracking API call here for analytics
         }
+        // If you want last-click wins, change the condition to always set the cookie
     }, [searchParams]); // Effect runs when search params change
 
     return null; // This component does not render any UI

@@ -1,5 +1,5 @@
 
-// src/components/dashboard/Sidebar.tsx
+// src/components/account/Sidebar.tsx
 'use client';
 
 import React from 'react';
@@ -17,8 +17,8 @@ import {
 } from 'react-icons/lu';
 
 const navLinks = [
-  { href: '/dashboard', label: 'Overview', icon: LuLayoutDashboard },
-  { href: '/dashboard/products', label: 'My Products', icon: LuPackage },
+  { href: '/account', label: 'Overview', icon: LuLayoutDashboard },
+  { href: '/account/products', label: 'My Products', icon: LuPackage },
   // Add role-based links later dynamically
 ];
 
@@ -27,12 +27,12 @@ const Sidebar: React.FC = () => {
   const { logout, user } = useAuth();
 
   const isActive = (href: string) =>
-    href === '/dashboard' ? pathname === href : pathname.startsWith(href);
+    href === '/account' ? pathname === href : pathname.startsWith(href);
 
   return (
     <aside className="w-64 min-h-screen bg-gray-800 text-gray-100 flex flex-col">
       <div className="p-5 border-b border-gray-700">
-        <Link href="/dashboard" className="text-xl font-bold hover:text-white">
+        <Link href="/account" className="text-xl font-bold hover:text-white">
           Vendor Panel
         </Link>
         {user && (
