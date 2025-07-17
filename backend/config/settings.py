@@ -161,6 +161,8 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/5.1/howto/static-files/
 STATIC_URL = 'static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'  # Added for production static file collection
+STATICFILES_STORAGE = 'django.contrib.staticfiles.storage.StaticFilesStorage'  # Use default static files storage
+# TIP: For production, consider using WhiteNoise or a CDN to serve static files efficiently.
 # Media files (User-uploaded content) - Configured for Cloudinary
 DEFAULT_FILE_STORAGE = 'cloudinary_storage.storage.MediaCloudinaryStorage' # <<< CHANGE THIS
 MEDIA_URL = '/media/' # This is often just a placeholder when using Cloudinary directly
