@@ -88,6 +88,7 @@ MIDDLEWARE = [
     # that can generate responses such as Django's CommonMiddleware or WhiteNoiseMiddleware.
     'corsheaders.middleware.CorsMiddleware',
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',  # Added for static file serving in production
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -159,8 +160,10 @@ USE_TZ = True
 
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/5.1/howto/static-files/
-STATIC_URL = 'static/'
+STATIC_URL = '/static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'  # Added for production static file collection
+STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'  # Use WhiteNoise for static files in production
+# TIP: For production, consider using WhiteNoise or a CDN to serve static files efficiently.
 # Media files (User-uploaded content) - Configured for Cloudinary
 DEFAULT_FILE_STORAGE = 'cloudinary_storage.storage.MediaCloudinaryStorage' # <<< CHANGE THIS
 MEDIA_URL = '/media/' # This is often just a placeholder when using Cloudinary directly
