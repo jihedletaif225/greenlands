@@ -9,7 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger } from '../ui/select'
 
 import { SelectValue } from '@radix-ui/react-select'
 import { usePathname, useRouter } from '@/i18n/routing'
-import { i18n } from '../../../i18n-config'
+// import { i18n } from '../../../i18n-config'
 
 export default function Footer() {
   const router = useRouter()

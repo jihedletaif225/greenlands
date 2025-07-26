@@ -15,7 +15,7 @@ import {
 import { TrashIcon } from 'lucide-react'
 import useCartStore from '@/hooks/use-cart-store'
 import ProductPrice from './product/product-price'
-import { getDirection } from '../../../i18n-config'
+// import { getDirection } from '../../../i18n-config'
 
 export default function CartSidebar() {
   const {
