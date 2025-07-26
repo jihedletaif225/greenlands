@@ -1,7 +1,4 @@
-/**
- * Centralized hook for price calculations and display
- * This ensures consistent price handling across the entire application
- */
+// src/hooks/use-price.ts
 
 import { useMemo } from 'react';
 import { Product } from '@/types';
@@ -15,6 +12,37 @@ export interface PriceInfo {
   displayPrice: number;
 }
 
+// =================================================================
+// 1. A new helper function for pure calculation (no hooks)
+// =================================================================
+function calculateOrderItemPrice(item: any): PriceInfo {
+  const lockedPrice = parseFloat(item.price);
+  let currentPrice = lockedPrice;
+  let originalPrice = null;
+  let hasDiscount = false;
+  let discountPercentage = 0;
+
+  if (item.product && typeof item.product === 'object') {
+    if (item.product.current_price !== undefined) {
+      currentPrice = parseFloat(item.product.current_price);
+      originalPrice = parseFloat(item.product.price);
+      hasDiscount = currentPrice < originalPrice;
+      if (hasDiscount) {
+        discountPercentage = Math.round(((originalPrice - currentPrice) / originalPrice) * 100);
+      }
+    }
+  }
+
+  return {
+    currentPrice,
+    originalPrice,
+    hasDiscount,
+    discountPercentage,
+    displayPrice: currentPrice,
+  };
+}
+
+// Original usePrice hook remains the same
 export function usePrice(product: Product): PriceInfo {
   return useMemo(() => {
     const currentPrice = getCurrentPrice(product);
@@ -31,42 +59,22 @@ export function usePrice(product: Product): PriceInfo {
   }, [product]);
 }
 
+// =================================================================
+// 2. This hook now uses the helper function
+// =================================================================
 export function useOrderItemPrice(item: any): PriceInfo {
-  return useMemo(() => {
-    // For order items, we need to handle both the locked price and current price
-    const lockedPrice = parseFloat(item.price);
-    let currentPrice = lockedPrice;
-    let originalPrice = null;
-    let hasDiscount = false;
-    let discountPercentage = 0;
-    
-    // If we have product data with current_price, use that for display
-    if (item.product && typeof item.product === 'object') {
-      if (item.product.current_price !== undefined) {
-        currentPrice = parseFloat(item.product.current_price);
-        originalPrice = parseFloat(item.product.price);
-        hasDiscount = currentPrice < originalPrice;
-        if (hasDiscount) {
-          discountPercentage = Math.round(((originalPrice - currentPrice) / originalPrice) * 100);
-        }
-      }
-    }
-    
-    return {
-      currentPrice,
-      originalPrice,
-      hasDiscount,
-      discountPercentage,
-      displayPrice: currentPrice,
-    };
-  }, [item]);
+  return useMemo(() => calculateOrderItemPrice(item), [item]);
 }
 
+// =================================================================
+// 3. This hook is now fixed and calls the helper function inside the loop
+// =================================================================
 export function useOrderItemsTotal(items: any[]): number {
   return useMemo(() => {
     return items.reduce((total, item) => {
-      const priceInfo = useOrderItemPrice(item);
+      // We now call the regular function, not the hook
+      const priceInfo = calculateOrderItemPrice(item);
       return total + (priceInfo.displayPrice * item.quantity);
     }, 0);
   }, [items]);
-} 
+}

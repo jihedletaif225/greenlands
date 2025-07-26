@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import SeparatorWithOr from '@/components/shared/separator-or';
 import { BRAND_CONFIG } from '@/lib/constants';
 import SignInForm from './signin-form';
-import { GoogleSignInForm } from './google-signin-form';
+// import { GoogleSignInForm } from './google-signin-form';
 
 export const metadata: Metadata = {
   title: 'Sign In',
