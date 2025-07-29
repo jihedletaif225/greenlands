@@ -7,7 +7,7 @@ import { useParams } from 'next/navigation'; // Import useParams
 import RoleProtected from '@/components/auth/RoleProtected'; // Assuming protection is needed
 import ProductForm from '@/components/vendor/ProductForm'; // Import the form
 import { Container, Title, Paper } from '@mantine/core'; // Example UI imports
-import GlobalLoadingSpinner from '@/components/GlobalLoadingSpinner'; // Optional loader
+// import GlobalLoadingSpinner from '@/components/GlobalLoadingSpinner'; // Optional loader
 
 export default function EditProductPage() {
   const params = useParams(); // Hook to get route parameters

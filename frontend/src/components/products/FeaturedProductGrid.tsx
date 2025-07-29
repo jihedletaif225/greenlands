@@ -3,9 +3,9 @@
 'use client'; // <-- Mark this as a Client Component
 
 import React from 'react';
-import { Container, Title, SimpleGrid, Text, Space } from '@mantine/core';
+import { Container, Title, SimpleGrid, Text } from '@mantine/core';
 import ProductCard from '@/components/products/ProductCard'; // Assuming ProductCard is here or imported correctly
-import { Product } from '@/types/api'; // Import the new Product type
+import { Product } from '@/types'; // Import the new Product type
 
 interface FeaturedProductGridProps {
   products: Product[]; // Use the new Product type

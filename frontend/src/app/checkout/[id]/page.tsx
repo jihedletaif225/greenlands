@@ -83,7 +83,7 @@ function OrderConfirmationContent({ orderId }: { orderId: string }) {
             }
         };
         fetchOrder();
-    }, [orderId]);
+    }, [orderId, isLoadingAuth]);
 
     // --- Render Logic ---
     if (isLoading || isLoadingAuth) return <OrderConfirmationLoading />;

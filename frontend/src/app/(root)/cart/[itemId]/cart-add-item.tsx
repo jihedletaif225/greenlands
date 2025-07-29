@@ -8,15 +8,16 @@ import { CheckCircle2Icon } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import useSettingStore from '@/hooks/use-setting-store'
+// import useSettingStore from '@/hooks/use-setting-store'
 import useCartStore from '@/hooks/use-cart-store'
+import { SHIPPING_CONFIG } from '@/lib/constants'
 
 export default function CartAddItem({ itemId }: { itemId: string }) {
-  const {
-    setting: {
-      common: { freeShippingMinPrice },
-    },
-  } = useSettingStore()
+  // const {
+  //   setting: {
+  //     common: { freeShippingMinPrice },
+  //   },
+  // } = useSettingStore()
   const { items } = useCartStore()
   const item = items.find((x) => x.id === itemId)
 
@@ -48,11 +49,11 @@ export default function CartAddItem({ itemId }: { itemId: string }) {
               </h3>
               <p className='text-sm'>
                 <span className='font-bold'> Color: </span>{' '}
-                {item.variants.color ?? '-'}
+                {item.color ?? '-'}
               </p>
               <p className='text-sm'>
                 <span className='font-bold'> Size: </span>{' '}
-                {item.variants.size ?? '-'}
+                {item.size ?? '-'}
               </p>
             </div>
           </CardContent>
@@ -61,12 +62,12 @@ export default function CartAddItem({ itemId }: { itemId: string }) {
           <CardContent className='p-4 h-full'>
             <div className='grid grid-cols-1 lg:grid-cols-2 gap-4'>
               <div className='flex justify-center items-center'>
-                {itemsPrice < freeShippingMinPrice ? (
+                {itemsPrice < SHIPPING_CONFIG.FREE_SHIPPING_MIN_PRICE ? (
                   <div className='text-center '>
                     Add{' '}
                     <span className='text-green-700'>
                       <ProductPrice
-                        price={freeShippingMinPrice - itemsPrice}
+                        price={SHIPPING_CONFIG.FREE_SHIPPING_MIN_PRICE - itemsPrice}
                         plain
                       />
                     </span>{' '}

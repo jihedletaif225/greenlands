@@ -40,6 +40,7 @@ import useCartStore from '@/hooks/use-cart-store'
 import useSettingStore from '@/hooks/use-setting-store'
 import ProductPrice from '@/components/shared/product/product-price'
 import { SHIPPING_CONFIG } from '@/lib/constants'
+import axios, { AxiosError } from 'axios'
 
 const shippingAddressDefaultValues =
   process.env.NODE_ENV === 'development'
@@ -119,43 +120,51 @@ const CheckoutForm = () => {
     useState<boolean>(false)
 
   const handlePlaceOrder = async () => {
-    const res = await createOrder({
-      items: items.map(item => ({
-        product_id: item.product.id,
-        name: item.name,
-        slug: item.product.slug,
-        price: item.price,
-        image: item.image,
-        category: item.product.category?.name || '',
-        stock: item.product.stock || 0,
-        quantity: item.quantity,
-        color: item.color,
-        size: item.size,
-        sku: item.sku,
-      })),
-      shippingAddress,
-      expectedDeliveryDate: calculateFutureDate(
-        availableDeliveryDates[deliveryDateIndex!].daysToDeliver
-      ),
-      deliveryDateIndex,
-      paymentMethod,
-      itemsPrice,
-      shippingPrice,
-      taxPrice,
-      totalPrice,
-    })
-    if (!res.success) {
-      toast({
-        description: res.message,
-        variant: 'destructive',
+    try {
+      const order = await createOrder({
+        items: items.map(item => ({
+          product_id: item.product.id,
+          name: item.name,
+          slug: item.product.slug,
+          price: item.price,
+          image: item.image,
+          category: item.product.category?.name || '',
+          stock: item.product.stock || 0,
+          quantity: item.quantity,
+          color: item.color,
+          size: item.size,
+          sku: item.sku,
+        })),
+        shippingAddress,
+        expectedDeliveryDate: calculateFutureDate(
+          availableDeliveryDates[deliveryDateIndex!].daysToDeliver
+        ),
+        deliveryDateIndex,
+        paymentMethod,
+        itemsPrice,
+        shippingPrice,
+        taxPrice,
+        totalPrice,
       })
-    } else {
+
       toast({
-        description: res.message,
+        description: 'Order placed successfully',
         variant: 'default',
       })
       clearCart()
-      router.push(`/checkout/${res.data?.orderId}`)
+      router.push(`/checkout/${order.id}`)
+    } catch (error: unknown) {
+      let errorMessage = 'Failed to place order. Please try again.';
+      
+      if (axios.isAxiosError(error)) {
+        const axiosError = error as AxiosError<{detail?: string}>;
+        errorMessage = axiosError.response?.data?.detail || errorMessage;
+      }
+      
+      toast({
+        description: errorMessage,
+        variant: 'destructive',
+      })
     }
   }
   const handleSelectPaymentMethod = () => {
@@ -485,7 +494,7 @@ const CheckoutForm = () => {
                       value={paymentMethod}
                       onValueChange={(value) => setPaymentMethod(value)}
                     >
-                      {availablePaymentMethods.map((pm) => (
+                      {availablePaymentMethods.map((pm: { name: string }) => (
                         <div key={pm.name} className='flex items-center py-1 '>
                           <RadioGroupItem
                             value={pm.name}
@@ -587,7 +596,7 @@ const CheckoutForm = () => {
                           <div key={_index} className='flex gap-4 py-2'>
                             <div className='relative w-16 h-16'>
                               <Image
-                                src={item.image}
+                                src={item.image ?? '/placeholder.png'}
                                 alt={item.name}
                                 fill
                                 sizes='20vw'
@@ -646,15 +655,15 @@ const CheckoutForm = () => {
                               value={
                                 availableDeliveryDates[deliveryDateIndex!].name
                               }
-                              onValueChange={(value) =>
-                                setDeliveryDateIndex(
-                                  availableDeliveryDates.findIndex(
-                                    (address) => address.name === value
-                                  )!
-                                )
-                              }
+                              // onValueChange={(value) =>
+                              //   setDeliveryDateIndex(
+                              //     availableDeliveryDates.findIndex(
+                              //       (address) => address.name === value
+                              //     )!
+                              //   )
+                              // }
                             >
-                              {availableDeliveryDates.map((dd) => (
+                              {/* {availableDeliveryDates.map((dd) => (
                                 <div key={dd.name} className='flex'>
                                   <RadioGroupItem
                                     value={dd.name}
@@ -686,7 +695,7 @@ const CheckoutForm = () => {
                                     </div>
                                   </Label>
                                 </div>
-                              ))}
+                              ))} */}
                             </RadioGroup>
                           </ul>
                         </div>

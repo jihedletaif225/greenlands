@@ -4,7 +4,7 @@
 import React from 'react';
 import { Container, Title, SimpleGrid, Text } from '@mantine/core';
 import ProductCard from '@/components/products/ProductCard';
-import { Product } from '@/types/api';
+import { Product } from '@/types';
 
 interface ProductShowcaseProps {
   products: Product[];

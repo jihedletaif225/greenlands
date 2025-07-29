@@ -15,7 +15,7 @@ const AffiliateTracker = () => {
     const searchParams = useSearchParams();
 
     useEffect(() => {
-        const refCode = searchParams.get('ref');
+        const refCode = searchParams?.get('ref');
         const existingCode = Cookies.get(AFFILIATE_COOKIE_NAME);
 
         if (refCode && !existingCode) {

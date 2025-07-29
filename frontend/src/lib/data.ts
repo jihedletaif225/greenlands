@@ -11,9 +11,7 @@ export interface ICarousel {
   isPublished: boolean;
 }
 export type Data = {
-//   settings: ISettingInput[]
-//   webPages: IWebPageInput[]
-//   users: IUserInput[]
+  users: IUserInput[]
   products: unknown[]
   reviews: {
     title: string
@@ -31,6 +29,13 @@ export type Data = {
     buttonCaption: string
     isPublished: boolean
   }[]
+  webPages: {
+    title: string
+    slug: string
+    content: string
+    isPublished: boolean
+  }[]
+  settings: any[] // Add this line to allow the settings property
 }
 
 interface IAddress {
@@ -1298,9 +1303,9 @@ We also provide helpful resources such as order tracking, product guides, and FA
       href: '/page/help',
     },
   ],
-  
-  
-  
+
+
+
 
   settings: [
     {
@@ -1313,8 +1318,7 @@ We also provide helpful resources such as order tracking, product guides, and FA
       },
       site: {
         name: 'NxtAmzn',
-        description:
-          'NxtAmzn is a sample Ecommerce website built with Next.js, Tailwind CSS, and MongoDB.',
+        description: 'NxtAmzn is a sample Ecommerce website built with Next.js, Tailwind CSS, and MongoDB.',
         keywords: 'Next Ecommerce, Next.js, Tailwind CSS, MongoDB',
         url: 'https://next-mongo-ecommerce-final.vercel.app',
         logo: '/icons/logo.svg',
@@ -1345,9 +1349,9 @@ We also provide helpful resources such as order tracking, product guides, and FA
           url: '/search?category=wrist-watches',
         },
       ],
-     
     },
   ],
+  carousels: []
 }
 
 export default data

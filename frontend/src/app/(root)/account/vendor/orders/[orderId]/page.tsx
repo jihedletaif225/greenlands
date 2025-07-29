@@ -3,6 +3,8 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import axios, { AxiosError } from 'axios';
+import { formatAddress } from '@/utils/formatters';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image'; // Import next/image
@@ -21,7 +23,8 @@ import { formatCurrency as formatCurrencyUtil } from '@/utils/currency';
 import type { VendorOrder } from '@/types/'; // Types are imported
 
 export default function VendorOrderDetailPage() {
-    const params = useParams();
+    // `useParams()` may return `null` if this component is rendered outside of a dynamic route.
+    const params = useParams<{ orderId?: string }>() ?? null;
     const router = useRouter();
     const { user, isLoading } = useAuth();
     const { currentCurrency } = useLanguage();
@@ -29,7 +32,8 @@ export default function VendorOrderDetailPage() {
     const [dataLoading, setDataLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
 
-    const orderId = typeof params.orderId === 'string' ? params.orderId : null;
+    // Safely access the dynamic segment – will be `null` if params is `null` or `orderId` is missing.
+    const orderId = params?.orderId ?? null;
 
     useEffect(() => {
         // ... (fetch logic remains the same) ...
@@ -49,12 +53,19 @@ export default function VendorOrderDetailPage() {
             try {
                 const response = await api.get<VendorOrder>(`/my/orders/${orderId}/`);
                 setOrder(response.data);
-            } catch (err: any) {
+            } catch (err) {
                 console.error(`Error fetching order details for ID ${orderId}:`, err);
-                if (err.response?.status === 404) {
-                    setError(`Order #${orderId} not found or you do not have permission to view it.`);
+                
+                if (axios.isAxiosError(err)) {
+                    const axiosError = err as AxiosError<{detail?: string}>;
+                    
+                    if (axiosError.response?.status === 404) {
+                        setError(`Order #${orderId} not found or you do not have permission to view it.`);
+                    } else {
+                        setError(axiosError.response?.data?.detail || "Failed to fetch order details. Please try again.");
+                    }
                 } else {
-                    setError(err.response?.data?.detail || "Failed to fetch order details. Please try again.");
+                    setError("Failed to fetch order details. Please try again.");
                 }
             } finally {
                 setDataLoading(false);
@@ -153,7 +164,7 @@ export default function VendorOrderDetailPage() {
                 <CardContent className="grid gap-4 md:grid-cols-2">
                     <div>
                         <h3 className="font-semibold mb-2">Shipping Information</h3>
-                        <p className="text-sm text-muted-foreground">{order.shipping_address}</p>
+                        <p className="text-sm text-muted-foreground whitespace-pre-line">{formatAddress(order.shipping_address)}</p>
                         <p className="text-sm text-muted-foreground mt-1">Phone: {order.phone_number}</p>
                     </div>
                     <div>

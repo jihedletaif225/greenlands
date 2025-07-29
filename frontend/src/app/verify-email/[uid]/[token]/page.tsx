@@ -8,7 +8,7 @@ import axios, { AxiosError } from 'axios';
 import Link from 'next/link';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { CheckCircle, XCircle, Loader2 } from 'lucide-react';
+import { CheckCircle, XCircle } from 'lucide-react';
 import GlobalLoadingSpinner from '@/components/GlobalLoadingSpinner';
 import { BRAND_CONFIG } from '@/lib/constants';
 
@@ -45,13 +45,13 @@ const parseApiError = (err: unknown): string => {
 
 // --- Component ---
 export default function VerifyEmailPage() {
-    const params = useParams();
+    // Safely obtain route parameters; fallback to empty object if useParams() returns null
+    const { uid, token } = (useParams() ?? {}) as { uid?: string; token?: string };
     const router = useRouter();
     const [status, setStatus] = useState<'pending' | 'success' | 'error'>('pending');
     const [message, setMessage] = useState('Verifying your account...');
 
-    const uid = typeof params.uid === 'string' ? params.uid : null;
-    const token = typeof params.token === 'string' ? params.token : null;
+
 
     // --- Set document title dynamically ---
     useEffect(() => {

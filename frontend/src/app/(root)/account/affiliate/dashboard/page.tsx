@@ -40,6 +40,16 @@ interface PaymentMethod {
     created_at: string;
 }
 
+interface Referral {
+    id: number;
+    product_title?: string | null;
+    referred_user_username?: string | null;
+    order_id?: number | null;
+    commission_amount: string;
+    status: 'PENDING' | 'APPROVED' | 'PAID' | 'REJECTED' | 'COMPLETED';
+    created_at: string;
+}
+
 interface AffiliateStats {
     affiliate_code: string;
     referral_link_base: string;

@@ -16,7 +16,8 @@ type RoleProtectedProps = {
 export default function RoleProtected({ allowedRoles, children }: RoleProtectedProps) {
   const { user, isLoading, isAuthenticated } = useAuth();
   const router = useRouter();
-  const pathname = usePathname();
+  // Ensure pathname is always a string (usePathname can return null in typing)
+  const pathname = usePathname() ?? '';
   const [isClientMounted, setIsClientMounted] = useState(false);
   const redirectInitiatedRef = useRef(false);
 

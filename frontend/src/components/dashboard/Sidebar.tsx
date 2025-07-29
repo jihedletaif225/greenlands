@@ -23,7 +23,7 @@ const navLinks = [
 ];
 
 const Sidebar: React.FC = () => {
-  const pathname = usePathname();
+  const pathname = usePathname() ?? '';
   const { logout, user } = useAuth();
 
   const isActive = (href: string) =>

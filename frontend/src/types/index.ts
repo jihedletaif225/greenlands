@@ -330,29 +330,46 @@ export interface Order {
   tracking_code?: string | null;
 }
 
-export interface VendorOrderItem {
-    id: number;
-    product_title: string;
-    quantity: number;
-    price: string;
-    item_total: string;
-    product_sku?: string | null;
-    product_image_url?: string | null;
-}
+// --------------------------------------------------------------------------
+// Vendor-specific order projections (derived from the canonical Order model)
+// --------------------------------------------------------------------------
 
-export interface VendorOrder {
-    id: number;
-    created_at: string;
-    status: string;
-    shipping_address: string;
-    phone_number: string;
-    payment_method: string;
-    customer_id: number | null;
-    customer_name?: string | null;
-    items: VendorOrderItem[];
-    vendor_total_amount: string;
-    // Add billing_address, notes here if needed
-}
+/**
+ * A trimmed order-item view sent to vendors. It reuses the canonical `OrderItem`
+ * fields and merely augments them with vendor-only extras.
+ */
+export type VendorOrderItem = Pick<OrderItem,
+  | 'id'
+  | 'product_title'
+  | 'quantity'
+  | 'price'
+  | 'item_total'
+> & {
+  /** SKU at the time of purchase */
+  product_sku?: string | null;
+  /** Thumbnail or main image URL */
+  product_image_url?: string | null;
+};
+
+/**
+ * A vendor-facing view of an order. It is *derived* from the canonical `Order`
+ * type to stay DRY and automatically inherit future API changes.
+ */
+export type VendorOrder = Pick<Order,
+  | 'id'
+  | 'created_at'
+  | 'status'
+  | 'shipping_address'
+  | 'phone_number'
+  | 'payment_method'
+> & {
+  customer_id: number | null;
+  customer_name?: string | null;
+  /** The vendor's earnings for this order */
+  vendor_total_amount: string;
+  /** Items that belong to this vendor */
+  items: VendorOrderItem[];
+};
 
 // ============================================================================
 // Affiliate Related Types
@@ -438,6 +455,24 @@ export interface OrderCreateResponse {
 
 
 // ============================================================================
+// Checkout / Shipping Types
+// ============================================================================
+
+/**
+ * Represents a shipping address entered during checkout. Field names match the
+ * checkout form and `ShippingAddressSchema` (camelCase) used across the app.
+ */
+export interface ShippingAddress {
+  fullName: string;
+  street: string;
+  city: string;
+  province: string;
+  postalCode: string;
+  phone: string;
+  country: string;
+}
+
+// ============================================================================
 // Utility Types
 // ============================================================================
 
@@ -454,4 +489,43 @@ export interface PaginatedResponse<T> {
   previous: string | null;
   /** An array of items for the current page. */
   results: T[];
+}
+
+// ============================================================================
+// Settings Types (Client-side site settings, currencies, etc.)
+// ============================================================================
+
+/**
+ * Represents a currency available on the site (client-side subset of backend Setting model).
+ */
+export interface SiteCurrency {
+  /** Display name, e.g. "US Dollar" */
+  name: string;
+  /** ISO 4217 currency code, e.g. "USD" */
+  code: string;
+  /** Conversion rate against the store base currency (1.0 = base). */
+  convertRate: number;
+  /** Currency symbol, e.g. "$" */
+  symbol: string;
+}
+
+/**
+ * Shape of the client-side Settings object stored in Zustand. This is a *subset* of the
+ * full backend Setting schema – include only what the frontend currently consumes.
+ */
+export interface ClientSetting {
+  /** Currently selected currency code (e.g. "USD"). */
+  currency: string;
+  /** Default currency configured by the store owner. */
+  defaultCurrency: string;
+  /** List of currencies the shopper can switch to. */
+  availableCurrencies: SiteCurrency[];
+  /** Optional page size (number of list items). */
+  common?: {
+    pageSize?: number;
+    freeShippingMinPrice?: number;
+  };
+  /** Any additional dynamic properties coming from the backend that we do not explicitly model yet. */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  [key: string]: any;
 }

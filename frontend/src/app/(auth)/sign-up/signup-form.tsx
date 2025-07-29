@@ -18,6 +18,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import api from '@/utils/axios';
+import { isAxiosError } from 'axios';
 import { API_ENDPOINTS } from '@/lib/constants';
 
 const signUpSchema = z.object({
@@ -75,25 +76,30 @@ export default function SignUpForm() {
     } catch (err: unknown) {
       console.error("Registration failed:", err);
       let errorMessage = "Registration failed. Please try again.";
-      
-      if (err.response?.data) {
-        const responseData = err.response.data;
-        const fieldErrors = Object.entries(responseData)
-          .filter(([key, value]) => key !== 'detail' && key !== 'message' && Array.isArray(value) && value.length > 0)
-          .map(([key, value]) =>
-            `${key.charAt(0).toUpperCase() + key.slice(1)}: ${Array.isArray(value) ? value.join(', ') : value}`);
 
-        if (fieldErrors.length > 0) {
-          errorMessage = fieldErrors.join('; ');
-        } else if (responseData.detail) {
-          errorMessage = responseData.detail;
-        } else if (responseData.message) {
-          errorMessage = responseData.message;
-        } else if (typeof responseData === 'string') {
-          errorMessage = responseData;
+      if (isAxiosError(err)) {
+        const responseData = err.response?.data;
+
+        if (responseData) {
+          const fieldErrors = Object.entries(responseData)
+            .filter(([key, value]) => key !== 'detail' && key !== 'message' && Array.isArray(value) && value.length > 0)
+            .map(([key, value]) =>
+              `${key.charAt(0).toUpperCase() + key.slice(1)}: ${Array.isArray(value) ? value.join(', ') : value}`);
+
+          if (fieldErrors.length > 0) {
+            errorMessage = fieldErrors.join('; ');
+          } else if (responseData.detail) {
+            errorMessage = responseData.detail;
+          } else if (responseData.message) {
+            errorMessage = responseData.message;
+          } else if (typeof responseData === 'string') {
+            errorMessage = responseData;
+          }
+        } else if (err.request) {
+          errorMessage = "Could not connect to the server. Please check your connection.";
         }
-      } else if (err.request) {
-        errorMessage = "Could not connect to the server. Please check your connection.";
+      } else if (err instanceof Error) {
+        errorMessage = err.message;
       }
       
       setError(errorMessage);

@@ -1,6 +1,6 @@
 /* eslint-disable no-unused-vars */
 
-import data from '@/lib/data'
+// import data from '@/lib/data'
 import { ClientSetting, SiteCurrency } from '@/types'
 import { create } from 'zustand'
 
@@ -13,8 +13,8 @@ interface SettingState {
 
 const useSettingStore = create<SettingState>((set, get) => ({
   setting: {
-    ...data.settings[0],
-    currency: data.settings[0].defaultCurrency,
+    // ...data.settings[0],
+    // currency: data.settings[0].defaultCurrency,
   } as ClientSetting,
   setSetting: (newSetting: ClientSetting) => {
     set({
@@ -28,7 +28,8 @@ const useSettingStore = create<SettingState>((set, get) => ({
     return (
       get().setting.availableCurrencies.find(
         (c) => c.code === get().setting.currency
-      ) || data.settings[0].availableCurrencies[0]
+      )
+      || get().setting.availableCurrencies[0]
     )
   },
   setCurrency: async (currency: string) => {

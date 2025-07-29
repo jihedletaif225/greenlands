@@ -1,3 +1,5 @@
+'use client' // Keep this if it's a client component
+
 import { cn } from '@/lib/utils'
 import Link from 'next/link'
 import React from 'react'
@@ -15,7 +17,9 @@ import {
 import { TrashIcon } from 'lucide-react'
 import useCartStore from '@/hooks/use-cart-store'
 import ProductPrice from './product/product-price'
-// import { getDirection } from '../../../i18n-config'
+// import { getDirection } from '../../../i18n-config' // Remove or comment out this line
+// import useSettingStore from '@/hooks/use-setting-store' // This is already commented out, good!
+import { SHIPPING_CONFIG } from '@/lib/constants'
 
 export default function CartSidebar() {
   const {
@@ -23,30 +27,31 @@ export default function CartSidebar() {
     updateItem,
     removeItem,
   } = useCartStore()
-  const {
-    setting: {
-      common: { freeShippingMinPrice },
-    },
-  } = useSettingStore()
 
   const itemsPrice = items.reduce((sum, item) => sum + item.price * item.quantity, 0)
+  const freeShippingMinPrice = SHIPPING_CONFIG.FREE_SHIPPING_MIN_PRICE
+
+  // Decide on a default direction for now (e.g., assuming LTR for most cases)
+  // If you need RTL for testing, you can hardcode 'rtl'
+  const isRtl = false; // Set to true if you want to temporarily see RTL styling, otherwise false
 
   return (
     <div className='w-32 overflow-y-auto'>
       <div
-        className={`w-32 fixed  h-full ${
-          getDirection(locale) === 'rtl' ? 'border-r' : 'border-l'
-        }`}
+        className={cn( // Using cn for cleaner class conditional logic
+          'w-32 fixed h-full',
+          isRtl ? 'border-r' : 'border-l' // Simplified logic
+        )}
       >
         <div className='p-2 h-full flex flex-col gap-2 justify-center items-center'>
           <div className='text-center space-y-2'>
-            <div> {t('Cart.Subtotal')}</div>
+            <div> Subtotal {/* Replaced {t('Cart.Subtotal')} */}</div>
             <div className='font-bold '>
               <ProductPrice price={itemsPrice} plain />
             </div>
             {itemsPrice > freeShippingMinPrice && (
               <div className=' text-center text-xs'>
-                {t('Cart.Your order qualifies for FREE Shipping')}
+                Your order qualifies for FREE Shipping {/* Replaced {t('Cart.Your order qualifies for FREE Shipping')} */}
               </div>
             )}
 
@@ -57,7 +62,7 @@ export default function CartSidebar() {
               )}
               href='/cart'
             >
-              {t('Cart.Go to Cart')}
+              Go to Cart {/* Replaced {t('Cart.Go to Cart')} */}
             </Link>
             <Separator className='mt-3' />
           </div>

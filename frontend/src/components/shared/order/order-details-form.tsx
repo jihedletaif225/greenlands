@@ -14,6 +14,7 @@ import {
 } from '@/components/ui/table'
 import { Order } from '@/lib/actions/order.actions'
 import { cn, formatDateTime } from '@/lib/utils'
+import { formatAddress } from '@/utils/formatters'
 import { buttonVariants } from '@/components/ui/button'
 import ProductPrice from '../product/product-price'
 import ActionButton from '../action-button'
@@ -36,7 +37,7 @@ export default function OrderDetailsForm({
         <Card>
           <CardContent className='p-4 gap-4'>
             <h2 className='text-xl pb-4'>Shipping Address</h2>
-            <p>{order.shipping_address}</p>
+            <p className="whitespace-pre-line">{formatAddress(order.shipping_address)}</p>
 
             {isDelivered ? (
               <Badge>

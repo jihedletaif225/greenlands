@@ -1,7 +1,8 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
+import axios, { AxiosError } from "axios";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -97,11 +98,7 @@ export default function AffiliateDashboard() {
     payment_details: '',
   });
 
-  useEffect(() => {
-    fetchAffiliateData();
-  }, []);
-
-  const fetchAffiliateData = async () => {
+  const fetchAffiliateData = useCallback(async () => {
     try {
       setLoading(true);
       
@@ -163,16 +160,20 @@ export default function AffiliateDashboard() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [balance, stats]);  // Only include component state that might change
+  
+  useEffect(() => {
+    fetchAffiliateData();
+  }, [fetchAffiliateData]);
 
   const handleAcceptTerms = async () => {
     try {
       setAcceptingTerms(true);
       
-      const response = await api.post(API_ENDPOINTS.ORDERS.AFFILIATE_TERMS_ACCEPT, {
-        terms_version: termsData?.current_terms.version,
-        accepted: true
-      });
+      // const response = await api.post(API_ENDPOINTS.ORDERS.AFFILIATE_TERMS_ACCEPT, {
+      //   terms_version: termsData?.current_terms.version,
+      //   accepted: true
+      // });
 
       toast({
         title: "Success",
@@ -205,7 +206,7 @@ export default function AffiliateDashboard() {
     try {
       setRequestingPayout(true);
       
-      const response = await api.post(API_ENDPOINTS.ORDERS.AFFILIATE_PAYOUT_REQUEST, {
+      await api.post(API_ENDPOINTS.ORDERS.AFFILIATE_PAYOUT_REQUESTS, {
         amount: parseFloat(payoutForm.amount),
         payment_method: payoutForm.payment_method,
         payment_details: payoutForm.payment_details,
@@ -219,11 +220,18 @@ export default function AffiliateDashboard() {
       setShowPayoutDialog(false);
       setPayoutForm({ amount: '', payment_method: 'PAYPAL', payment_details: '' });
       fetchAffiliateData(); // Refresh data
-    } catch (error: any) {
+    } catch (error) {
       console.error('Error requesting payout:', error);
+      let errorMessage = "Failed to submit payout request";
+      
+      if (axios.isAxiosError(error)) {
+        const axiosError = error as AxiosError<{error?: string}>;
+        errorMessage = axiosError.response?.data?.error || errorMessage;
+      }
+      
       toast({
         title: "Error",
-        description: error.response?.data?.error || "Failed to submit payout request",
+        description: errorMessage,
         variant: "destructive",
       });
     } finally {

@@ -3,13 +3,14 @@
 'use client';
 
 import React, { useState, useEffect, useMemo } from 'react';
+import axios, { AxiosError } from 'axios';
 import api from '@/utils/axios'; // Your configured Axios instance
 import { useAuth } from '@/contexts/AuthContext';
 import RoleProtected from '@/components/auth/RoleProtected';
 import GlobalLoadingSpinner from '@/components/GlobalLoadingSpinner';
 import Link from 'next/link';
 import Image from 'next/image';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent} from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Alert, AlertDescription } from '@/components/ui/alert';
@@ -119,10 +120,18 @@ export default function VendorDashboard() {
                 setProducts(productsResponse.data || []);
                 setStats(statsResponse.data); // Assuming API returns the object directly
 
-            } catch (err: any) {
+            } catch (err) {
                 console.error("Failed to fetch vendor dashboard data:", err);
                 // Set a general error or handle specific errors if needed
-                const errorMsg = err.response?.data?.detail || err.message || "Could not load dashboard data.";
+                let errorMsg = "Could not load dashboard data.";
+                
+                if (axios.isAxiosError(err)) {
+                    const axiosError = err as AxiosError<{detail?: string}>;
+                    errorMsg = axiosError.response?.data?.detail || errorMsg;
+                } else if (err instanceof Error) {
+                    errorMsg = err.message || errorMsg;
+                }
+                
                 // Apply error to both sections for simplicity, or handle separately
                 setProductError(errorMsg);
                 setStatsError(errorMsg);

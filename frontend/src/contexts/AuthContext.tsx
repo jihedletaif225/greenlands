@@ -10,6 +10,7 @@ import React, {
   useMemo,
   useRef,
   ReactNode, // Import ReactNode
+  Suspense,
 } from 'react'; // ReactNode is already imported, no change needed here.
 import { useRouter, useSearchParams } from 'next/navigation';
 import api from '@/utils/axios'; // Your configured axios instance
@@ -105,10 +106,10 @@ const determineRedirectPath = (role: string | undefined): string => {
 };
 
 // --- Context Creation ---
- export const AuthContext = createContext<AuthContextType | undefined>(undefined);
+export const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-// --- Auth Provider Component ---
-export function AuthProvider({ children }: { children: ReactNode }) {
+// --- Client Auth Provider Component (with useSearchParams) ---
+function ClientAuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true); // Start loading initially
   const [error, setError] = useState<string | null>(null);
@@ -219,9 +220,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (finalUserData) {
         success = true;
         redirectPath = determineRedirectPath(finalUserData.role);
-        const nextPath = searchParams.get('next');
-        if (nextPath && nextPath.startsWith('/')) {
-          redirectPath = nextPath;
+        // Safely access searchParams
+        if (searchParams) {
+          const nextPath = searchParams.get('next');
+          if (nextPath && nextPath.startsWith('/')) {
+            redirectPath = nextPath;
+          }
         }
         console.log('AuthProvider: Login successful, user data obtained:', finalUserData);
       } else {
@@ -282,6 +286,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   // --- Render Provider ---
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+}
+
+// --- Auth Provider Component with Suspense ---
+export function AuthProvider({ children }: { children: ReactNode }) {
+  return (
+    <Suspense fallback={<div>Loading authentication...</div>}>
+      <ClientAuthProvider>{children}</ClientAuthProvider>
+    </Suspense>
+  );
 }
 
 // --- Custom Hook for Consuming Context ---

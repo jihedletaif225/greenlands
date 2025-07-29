@@ -1,6 +1,8 @@
+
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useCallback } from 'react'
+import axios, { AxiosError } from 'axios'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -64,7 +66,7 @@ export default function AddressesPage() {
   })
 
   // Fetch addresses
-  const fetchAddresses = async () => {
+  const fetchAddresses = useCallback(async () => {
     if (!user) return
     
     try {
@@ -72,19 +74,19 @@ export default function AddressesPage() {
       const response = await api.get(API_ENDPOINTS.USERS.ADDRESSES(user.id))
       setAddresses(response.data)
       setError(null)
-    } catch (error: any) {
+    } catch (error) {
       console.error('Failed to fetch addresses:', error)
       setError('Failed to load addresses. Please try again.')
     } finally {
       setIsLoadingAddresses(false)
     }
-  }
+  }, [user])
 
   useEffect(() => {
     if (!isLoading && user) {
       fetchAddresses()
     }
-  }, [user, isLoading])
+  }, [user, isLoading, fetchAddresses])
 
   // Reset form
   const resetForm = () => {
@@ -151,9 +153,14 @@ export default function AddressesPage() {
       setIsDialogOpen(false)
       resetForm()
       fetchAddresses() // Refresh the list
-    } catch (error: any) {
+    } catch (error) {
       console.error('Failed to save address:', error)
-      const errorMessage = error.response?.data?.detail || 'Failed to save address. Please try again.'
+      let errorMessage = 'Failed to save address. Please try again.'
+      
+      if (axios.isAxiosError(error)) {
+        const axiosError = error as AxiosError<{detail?: string}>
+        errorMessage = axiosError.response?.data?.detail || errorMessage
+      }
       toast({
         title: 'Error',
         description: errorMessage,
@@ -175,9 +182,14 @@ export default function AddressesPage() {
         description: 'Your address has been deleted successfully.',
       })
       fetchAddresses() // Refresh the list
-    } catch (error: any) {
+    } catch (error) {
       console.error('Failed to delete address:', error)
-      const errorMessage = error.response?.data?.detail || 'Failed to delete address. Please try again.'
+      let errorMessage = 'Failed to delete address. Please try again.'
+      
+      if (axios.isAxiosError(error)) {
+        const axiosError = error as AxiosError<{detail?: string}>
+        errorMessage = axiosError.response?.data?.detail || errorMessage
+      }
       toast({
         title: 'Error',
         description: errorMessage,
@@ -442,4 +454,4 @@ export default function AddressesPage() {
       </div>
     </div>
   )
-} 
+}

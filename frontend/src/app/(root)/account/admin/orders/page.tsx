@@ -232,7 +232,7 @@ export default function AdminOrdersPage() {
                 </ActionIcon>
             </Table.Td>
         </Table.Tr>
-    )), [orders]); // Dependency: orders array
+    )), [orders, formatCurrencyWithContext]); // Dependencies: orders array and formatCurrencyWithContext function
 
     // --- Main Render ---
     return (

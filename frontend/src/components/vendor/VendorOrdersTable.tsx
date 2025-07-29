@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button'; // This will work after running
 import { format } from 'date-fns';
 import type { VendorOrder } from '@/types/'; // <-- Import the new VendorOrder type
 import { useLanguage } from '@/contexts/LanguageContext';
+import { formatAddress } from '@/utils/formatters';
 import { formatCurrency as formatCurrencyUtil } from '@/utils/currency';
 
 interface VendorOrdersTableProps {
@@ -50,8 +51,8 @@ export default function VendorOrdersTable({ orders }: VendorOrdersTableProps) {
                         <TableCell>{order.status}</TableCell>
                         <TableCell>{order.customer_id ?? 'N/A'}</TableCell>
                         <TableCell>{order.phone_number}</TableCell>
-                        <TableCell className="max-w-[200px] truncate" title={order.shipping_address ?? undefined}>
-                            {order.shipping_address}
+                        <TableCell className="max-w-[200px] truncate" title={formatAddress(order.shipping_address)}>
+                            {formatAddress(order.shipping_address)}
                         </TableCell>
                         <TableCell className="text-right">
                             {formatCurrency(order.vendor_total_amount)}

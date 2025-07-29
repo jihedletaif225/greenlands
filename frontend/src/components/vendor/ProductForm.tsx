@@ -5,6 +5,7 @@
 import React, { useState, useEffect, useCallback, ChangeEvent, FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import api from '@/utils/axios'; // Your configured Axios instance
+import axios, { AxiosError } from 'axios';
 import { notifications } from '@mantine/notifications'; // For success/error messages
 import {
     TextInput,
@@ -181,9 +182,16 @@ export default function ProductForm({ mode, productId, initialData }: ProductFor
             // Use vendor-specific endpoint that accepts ID lookup
             const response = await api.get<ProductApiResponseData>(`/vendors/my/products/${id}/`);
             populateFormData(response.data);
-        } catch (err: any) {
+        } catch (err: unknown) {
             console.error("Failed to fetch product data:", err);
-            setError(err.response?.data?.detail || "Could not load product data.");
+            let errorMessage = "Could not load product data.";
+            
+            if (axios.isAxiosError(err)) {
+                const axiosError = err as AxiosError<{detail?: string}>;
+                errorMessage = axiosError.response?.data?.detail || errorMessage;
+            }
+            
+            setError(errorMessage);
             // Consider redirecting back or disabling form on critical fetch error
         } finally {
             setIsLoading(false);
@@ -441,9 +449,18 @@ export default function ProductForm({ mode, productId, initialData }: ProductFor
                  router.push('/account/vendor'); // Navigate to the list page
             }
 
-        } catch (err: any) {
-            console.error('API Error:', err.response?.data || err.message);
-            const errorData = err.response?.data;
+        } catch (err: unknown) {
+            let errorData: any = null;
+            let errorMessage = err instanceof Error ? err.message : 'An unknown error occurred';
+            
+            if (axios.isAxiosError(err)) {
+                const axiosError = err as AxiosError<any>;
+                errorData = axiosError.response?.data;
+                console.error('API Error:', errorData || errorMessage);
+            } else {
+                console.error('API Error:', errorMessage);
+            }
+            
             const generalError = errorData?.detail || `Failed to ${isEditMode ? 'update' : 'create'} product. Please check the details and try again.`;
             let fieldErrors: ProductFormErrors = {};
 

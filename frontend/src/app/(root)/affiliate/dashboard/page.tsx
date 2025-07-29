@@ -4,6 +4,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import api from '@/utils/axios';
+import axios, { AxiosError } from 'axios';
 import { toast } from 'sonner';
 import { formatCurrency } from '@/utils/currency';
 import { formatDate } from '@/utils/formatters';
@@ -87,11 +88,19 @@ export default function AffiliateDashboardPage() {
             setStats(response.data);
         } catch (err: unknown) {
             console.error("Error fetching affiliate dashboard:", err);
-            const errorMessage = (err as any)?.response?.data?.detail || 'Failed to load dashboard data.';
-            setError(errorMessage);
-            if ((err as any)?.response?.status === 404 && errorMessage.includes('Affiliate code not found')) {
-                setError("Your affiliate account is not yet fully active. Please contact support if this persists.");
+            let errorMessage = 'Failed to load dashboard data.';
+            
+            if (axios.isAxiosError(err)) {
+                const axiosError = err as AxiosError<{detail?: string}>;
+                errorMessage = axiosError.response?.data?.detail || errorMessage;
+                
+                if (axiosError.response?.status === 404 && errorMessage.includes('Affiliate code not found')) {
+                    setError("Your affiliate account is not yet fully active. Please contact support if this persists.");
+                    return;
+                }
             }
+            
+            setError(errorMessage);
         } finally {
             setIsLoading(false);
         }
@@ -149,7 +158,14 @@ export default function AffiliateDashboardPage() {
             fetchDashboardData(); // Refresh data
         } catch (error: unknown) {
             console.error('Error requesting payout:', error);
-            toast.error((error as any)?.response?.data?.error || "Failed to submit payout request");
+            let errorMessage = "Failed to submit payout request";
+            
+            if (axios.isAxiosError(error)) {
+                const axiosError = error as AxiosError<{error?: string}>;
+                errorMessage = axiosError.response?.data?.error || errorMessage;
+            }
+            
+            toast.error(errorMessage);
         } finally {
             setRequestingPayout(false);
         }
