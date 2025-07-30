@@ -1,9 +1,8 @@
 
+
 // src/app/checkout/page.tsx
 'use client';
 
-import PhoneInput, { isValidPhoneNumber } from 'react-phone-number-input';
-import 'react-phone-number-input/style.css';
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
@@ -13,13 +12,8 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { formatCurrency as formatCurrencyUtil } from '@/utils/currency';
 import api from '@/utils/axios';
-import { SHIPPING_CONFIG } from '@/lib/constants';
-import { FiShoppingCart, FiCreditCard, FiLoader, FiAlertCircle, FiArrowLeft,FiMapPin, FiUser, FiCheck } from 'react-icons/fi';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import {  FiAlertCircle, FiArrowLeft } from 'react-icons/fi';
+
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import {
     ProductImage,
@@ -27,6 +21,10 @@ import {
 } from '@/types';
 import type { OrderCreatePayload, OrderCreateResponse } from '@/types/';
 import GlobalLoadingSpinner from '@/components/GlobalLoadingSpinner';
+import OrderSummary from './order-summary';
+import CheckoutForm from './checkout-form';
+import dynamic from 'next/dynamic'; // 👈 Import dynamic
+
 
 // --- Constants ---
 const PLACEHOLDER_IMAGE_PATH = '/images/placeholder.png';
@@ -66,7 +64,7 @@ export default function CheckoutPage() {
     const [province, setProvince] = useState('');
     const [country, setCountry] = useState('');
     const [postalCode, setPostalCode] = useState('');
-    const [phoneNumber, setPhoneNumber] = useState('');
+    const [phoneNumber, setPhoneNumber] = useState<string | undefined>('');
     const [useShippingForBilling, setUseShippingForBilling] = useState(true);
     const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('COD');
     const [isLoading, setIsLoading] = useState(false);
@@ -135,16 +133,11 @@ export default function CheckoutPage() {
             setError('Postal code is required.');
             return;
         }
-        
-        const trimmedPhoneNumber = phoneNumber ? phoneNumber.trim() : '';
-        if (!trimmedPhoneNumber) {
-            setError('Phone number is required.');
-            return;
-        }
-        if (!isValidPhoneNumber(trimmedPhoneNumber)) {
-            setError('Please enter a valid phone number for the selected country.');
-            return;
-        }
+        // ADD THIS NEW BLOCK
+        if (!phoneNumber || phoneNumber.length !== 12) { // A valid Tunisian number like +21621234567 has 12 chars
+        setError('A valid 8-digit phone number is required.');
+        return;
+}
         
         if (items.length === 0) {
             setError('Your cart is empty.');
@@ -176,7 +169,7 @@ export default function CheckoutPage() {
             shipping_address: shippingAddress,
             billing_address: billingAddress,
             payment_method: paymentMethod,
-            phone_number: phoneNumber.trim(), 
+            phone_number: phoneNumber, 
         };
 
         console.log("Sending order payload:", JSON.stringify(orderPayload, null, 2));
@@ -310,357 +303,48 @@ export default function CheckoutPage() {
                 )}
 
                 <form onSubmit={handlePlaceOrder} className="grid grid-cols-1 lg:grid-cols-3 gap-8 max-w-7xl mx-auto">
-                    {/* Main Content */}
-                    <div className="lg:col-span-2 space-y-6">
-                        {/* Shipping Information */}
-                        <Card className="overflow-hidden border-border">
-                            <CardHeader className="px-6 py-4 border-b border-border bg-muted">
-                                <div className="flex items-center">
-                                    <div className="flex-shrink-0 w-8 h-8 bg-primary/10 rounded-full flex items-center justify-center">
-                                        <FiMapPin className="h-4 w-4 text-primary" />
-                                    </div>
-                                    <CardTitle className="ml-3 text-lg font-semibold text-foreground">Shipping Information</CardTitle>
-                                </div>
-                            </CardHeader>
-                            <CardContent className="p-6 space-y-6">
-                                {/* Full Name */}
-                                <div>
-                                    <Label htmlFor="fullName" className="text-sm font-medium text-foreground">
-                                        Full Name <span className="text-destructive">*</span>
-                                    </Label>
-                                    <Input
-                                        id="fullName"
-                                        type="text"
-                                        placeholder="Enter your full name"
-                                        value={fullName}
-                                        onChange={(e) => setFullName(e.target.value)}
-                                        required
-                                        disabled={isLoading}
-                                        className="mt-2 bg-background border-border text-foreground"
-                                    />
-                                </div>
-
-                                {/* Street Address */}
-                                <div>
-                                    <Label htmlFor="street" className="text-sm font-medium text-foreground">
-                                        Street Address <span className="text-destructive">*</span>
-                                    </Label>
-                                    <Input
-                                        id="street"
-                                        type="text"
-                                        placeholder="Enter your street address"
-                                        value={street}
-                                        onChange={(e) => setStreet(e.target.value)}
-                                        required
-                                        disabled={isLoading}
-                                        className="mt-2 bg-background border-border text-foreground"
-                                    />
-                                </div>
-
-                                {/* City, Province, Country Row */}
-                                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                                    <div>
-                                        <Label htmlFor="city" className="text-sm font-medium text-foreground">
-                                            City <span className="text-destructive">*</span>
-                                        </Label>
-                                        <Input
-                                            id="city"
-                                            type="text"
-                                            placeholder="Enter city"
-                                            value={city}
-                                            onChange={(e) => setCity(e.target.value)}
-                                            required
-                                            disabled={isLoading}
-                                            className="mt-2 bg-background border-border text-foreground"
-                                        />
-                                    </div>
-                                    <div>
-                                        <Label htmlFor="province" className="text-sm font-medium text-foreground">
-                                            Province/State <span className="text-destructive">*</span>
-                                        </Label>
-                                        <Input
-                                            id="province"
-                                            type="text"
-                                            placeholder="Enter province/state"
-                                            value={province}
-                                            onChange={(e) => setProvince(e.target.value)}
-                                            required
-                                            disabled={isLoading}
-                                            className="mt-2 bg-background border-border text-foreground"
-                                        />
-                                    </div>
-                                    <div>
-                                        <Label htmlFor="country" className="text-sm font-medium text-foreground">
-                                            Country <span className="text-destructive">*</span>
-                                        </Label>
-                                        <Input
-                                            id="country"
-                                            type="text"
-                                            placeholder="Enter country"
-                                            value={country}
-                                            onChange={(e) => setCountry(e.target.value)}
-                                            required
-                                            disabled={isLoading}
-                                            className="mt-2 bg-background border-border text-foreground"
-                                        />
-                                    </div>
-                                </div>
-
-                                {/* Postal Code and Phone Number Row */}
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                    <div>
-                                        <Label htmlFor="postalCode" className="text-sm font-medium text-foreground">
-                                            Postal Code <span className="text-destructive">*</span>
-                                        </Label>
-                                        <Input
-                                            id="postalCode"
-                                            type="text"
-                                            placeholder="Enter postal code"
-                                            value={postalCode}
-                                            onChange={(e) => setPostalCode(e.target.value)}
-                                            required
-                                            disabled={isLoading}
-                                            className="mt-2 bg-background border-border text-foreground"
-                                        />
-                                    </div>
-                                    <div>
-                                        <Label htmlFor="phoneNumberInput" className="text-sm font-medium text-foreground">
-                                            Phone Number <span className="text-destructive">*</span>
-                                        </Label>
-                                        <PhoneInput
-                                            id="phoneNumberInput"
-                                            placeholder="Enter phone number"
-                                            value={phoneNumber}
-                                            onChange={(value) => setPhoneNumber(value || '')}
-                                            international
-                                            countryCallingCodeEditable={false}
-                                            defaultCountry="TN"
-                                            className="phone-input-container mt-2"
-                                            disabled={isLoading}
-                                        />
-                                        <p className="mt-2 text-xs text-muted-foreground">Needed for delivery confirmation</p>
-                                    </div>
-                                </div>
-                            </CardContent>
-                        </Card>
-
-                        {/* Billing Information */}
-                        <Card className="overflow-hidden border-border">
-                            <CardHeader className="px-6 py-4 border-b border-border bg-muted">
-                                <div className="flex items-center">
-                                    <div className="flex-shrink-0 w-8 h-8 bg-primary/10 rounded-full flex items-center justify-center">
-                                        <FiUser className="h-4 w-4 text-primary" />
-                                    </div>
-                                    <CardTitle className="ml-3 text-lg font-semibold text-foreground">Billing Information</CardTitle>
-                                </div>
-                            </CardHeader>
-                            <CardContent className="p-6">
-                                <div className="flex items-start mb-4">
-                                    <input
-                                        id="useShippingForBilling"
-                                        name="useShippingForBilling"
-                                        type="checkbox"
-                                        className="h-4 w-4 text-primary focus:ring-primary border-border rounded mt-1"
-                                        checked={useShippingForBilling}
-                                        onChange={(e) => setUseShippingForBilling(e.target.checked)}
-                                        disabled={isLoading}
-                                    />
-                                    <Label htmlFor="useShippingForBilling" className="ml-3 text-sm text-foreground">
-                                        Billing address is the same as shipping address
-                                    </Label>
-                                </div>
-
-                                {!useShippingForBilling && (
-                                    <div className="space-y-4">
-                                        <p className="text-sm text-muted-foreground">Billing address fields would go here if different from shipping</p>
-                                    </div>
-                                )}
-                            </CardContent>
-                        </Card>
-
-                        {/* Payment Method */}
-                        <Card className="overflow-hidden border-border">
-                            <CardHeader className="px-6 py-4 border-b border-border bg-muted">
-                                <div className="flex items-center">
-                                    <div className="flex-shrink-0 w-8 h-8 bg-primary/10 rounded-full flex items-center justify-center">
-                                        <FiCreditCard className="h-4 w-4 text-primary" />
-                                    </div>
-                                    <CardTitle className="ml-3 text-lg font-semibold text-foreground">Payment Method</CardTitle>
-                                </div>
-                            </CardHeader>
-                            <CardContent className="p-6">
-                                <RadioGroup
-                                    value={paymentMethod}
-                                    onValueChange={(value) => setPaymentMethod(value as PaymentMethod)}
-                                    className="space-y-4"
-                                >
-                                    {/* <div 
-                                        className={`relative p-4 border-2 rounded-lg cursor-pointer transition-all duration-200 ${
-                                            paymentMethod === 'STRIPE' 
-                                                ? 'border-primary bg-primary/5 ring-2 ring-primary/20' 
-                                                : 'border-border hover:border-muted-foreground hover:bg-muted'
-                                        }`}
-                                        onClick={() => !isLoading && setPaymentMethod('STRIPE')}
-                                    >
-                                        <div className="flex items-center">
-                                            <RadioGroupItem
-                                                value="STRIPE"
-                                                id="stripe"
-                                                className="h-4 w-4 text-primary focus:ring-primary border-border"
-                                                disabled={isLoading}
-                                            />
-                                            <Label htmlFor="stripe" className="ml-3 flex items-center cursor-pointer">
-                                                <FiCreditCard className="h-5 w-5 mr-2 text-muted-foreground" />
-                                                <span className="font-medium text-foreground">Pay securely with Credit Card (via Stripe)</span>
-                                            </Label>
-                                        </div>
-                                        {paymentMethod === 'STRIPE' && (
-                                            <div className="absolute top-2 right-2">
-                                                <FiCheck className="h-5 w-5 text-primary" />
-                                            </div>
-                                        )}
-                                    </div> */}
-
-                                    <div 
-                                        className={`relative p-4 border-2 rounded-lg cursor-pointer transition-all duration-200 ${
-                                            paymentMethod === 'COD' 
-                                                ? 'border-primary bg-primary/5 ring-2 ring-primary/20' 
-                                                : 'border-border hover:border-muted-foreground hover:bg-muted'
-                                        }`}
-                                        onClick={() => !isLoading && setPaymentMethod('COD')}
-                                    >
-                                        <div className="flex items-center">
-                                            <RadioGroupItem
-                                                value="COD"
-                                                id="cod"
-                                                className="h-4 w-4 text-primary focus:ring-primary border-border"
-                                                disabled={isLoading}
-                                            />
-                                            <Label htmlFor="cod" className="ml-3 flex items-center cursor-pointer">
-                                                <FiShoppingCart className="h-5 w-5 mr-2 text-muted-foreground" />
-                                                <span className="font-medium text-foreground">Cash on Delivery</span>
-                                            </Label>
-                                        </div>
-                                        {paymentMethod === 'COD' && (
-                                            <div className="absolute top-2 right-2">
-                                                <FiCheck className="h-5 w-5 text-primary" />
-                                            </div>
-                                        )}
-                                    </div>
-                                </RadioGroup>
-                            </CardContent>
-                        </Card>
-                    </div>
+                   
+                <CheckoutForm 
+                    formState={{ 
+                    fullName, 
+                    street, 
+                    city, 
+                    province, 
+                    country, 
+                    postalCode, 
+                    phoneNumber: phoneNumber ?? '',
+                    useShippingForBilling,
+                    paymentMethod
+                    }}
+                    setFormState={{
+                    setFullName,
+                    setStreet,
+                    setCity,
+                    setProvince,
+                    setCountry,
+                    setPostalCode,
+                    setPhoneNumber,
+                    setUseShippingForBilling,
+                    setPaymentMethod
+                    }}
+                    isLoading={isLoading}
+                />
 
                     {/* Order Summary Sidebar */}
-                    <div className="lg:col-span-1">
-                        <Card className="sticky top-8 border-border">
-                            <CardHeader className="px-6 py-4 border-b border-border bg-muted">
-                                <CardTitle className="text-lg font-semibold text-foreground">Order Summary</CardTitle>
-                            </CardHeader>
-                            <CardContent className="p-6">
-                                {/* Cart Items */}
-                                <div className="space-y-4 mb-6 max-h-64 overflow-y-auto">
-                                    {items.map(({ product, quantity }) => {
-                                        const itemHasStockIssue = quantity > product.stock;
-                                        return (
-                                            <div key={product.id} className={`flex items-center space-x-3 p-3 rounded-lg ${itemHasStockIssue ? 'bg-yellow-50 border border-yellow-200' : 'bg-muted'}`}>
-                                                <div className="flex-shrink-0 w-16 h-16 relative rounded-lg border border-border overflow-hidden bg-background">
-                                                    <Image
-                                                        src={getImageUrl(product.images)}
-                                                        alt={product.title}
-                                                        fill 
-                                                        sizes="64px" 
-                                                        className="object-contain p-1"
-                                                        onError={(e) => { e.currentTarget.src = PLACEHOLDER_IMAGE_PATH; }}
-                                                    />
-                                                </div>
-                                                <div className="flex-1 min-w-0">
-                                                    <p className={`text-sm font-medium text-foreground truncate ${itemHasStockIssue ? 'text-yellow-900' : ''}`}>
-                                                        {product.title}
-                                                    </p>
-                                                    <p className="text-xs text-muted-foreground">Qty: {quantity}</p>
-                                                    {itemHasStockIssue && (
-                                                        <p className="text-xs font-medium text-destructive">
-                                                            Only {product.stock} in stock
-                                                        </p>
-                                                    )}
-                                                </div>
-                                                <div className="text-sm font-semibold text-foreground">
-                                                    {formatCurrency(product.current_price * quantity)}
-                                                </div>
-                                            </div>
-                                        );
-                                    })}
-                                </div>
-
-                                {/* Totals */}
-                                <div className="border-t border-border pt-4 space-y-3">
-                                    <div className="flex justify-between text-sm text-muted-foreground">
-                                        <span>Subtotal</span>
-                                        <span>{formatCurrency(totalPrice)}</span>
-                                    </div>
-                                    <div className="flex justify-between text-sm text-muted-foreground">
-                                        <span>Shipping</span>
-                                        <span className={totalPrice >= SHIPPING_CONFIG.FREE_SHIPPING_MIN_PRICE ? "text-green-600 font-medium" : "text-muted-foreground"}>
-                                            {totalPrice >= SHIPPING_CONFIG.FREE_SHIPPING_MIN_PRICE ? "FREE" : "Calculated later"}
-                                        </span>
-                                    </div>
-                                    <div className="flex justify-between text-sm text-muted-foreground">
-                                        <span>Taxes</span>
-                                        <span className="text-muted-foreground">Calculated later</span>
-                                    </div>
-                                    <div className="flex justify-between text-lg font-bold text-foreground pt-3 border-t border-border">
-                                        <span>Order Total</span>
-                                        <span>{formatCurrency(totalPrice)}</span>
-                                    </div>
-                                </div>
-
-                                {/* Place Order Button */}
-                                <div className="mt-6">
-                                    <Button
-                                        type="submit"
-                                        disabled={
-                                            isLoading ||
-                                            items.length === 0 ||
-                                            hasStockIssue ||
-                                            (!!error && error.toLowerCase().includes('stock'))
-                                        }
-                                        className="w-full bg-primary text-primary-foreground hover:bg-primary/90"
-                                        size="lg"
-                                    >
-                                        {isLoading ? (
-                                            <div className="flex items-center justify-center">
-                                                <FiLoader className="animate-spin h-5 w-5 mr-2" />
-                                                Processing...
-                                            </div>
-                                        ) : (
-                                            paymentMethod === 'STRIPE' ? 'Place Order & Proceed to Payment' : 'Place Order (Cash on Delivery)'
-                                        )}
-                                    </Button>
-                                    
-                                    {hasStockIssue && !isLoading && (
-                                        <p className="mt-2 text-xs text-center text-destructive">Cannot proceed due to stock issues</p>
-                                    )}
-                                </div>
-
-                                {/* Return to Cart */}
-                                <div className="mt-4 text-center">
-                                    <Link 
-                                        href="/cart" 
-                                        className="text-sm text-primary hover:text-primary/80 font-medium transition-colors"
-                                    >
-                                        Return to Cart
-                                    </Link>
-                                </div>
-                            </CardContent>
-                        </Card>
-                    </div>
+                    <OrderSummary
+                        items={items}
+                        totalPrice={totalPrice}
+                        formatCurrency={formatCurrency}
+                        hasStockIssue={hasStockIssue}
+                        isLoading={isLoading}
+                        paymentMethod={paymentMethod}
+                        error={error}
+                    />
                 </form>
             </div>
 
             {/* Global Styles */}
-            <style jsx global>{`
+            {/* <style jsx global>{`
                 .PhoneInputInput {
                     width: 100%;
                     padding: 0.75rem 1rem;
@@ -684,7 +368,7 @@ export default function CheckoutPage() {
                     background-color: hsl(var(--muted));
                     cursor: not-allowed;
                 }
-            `}</style>
+            `}</style> */}
         </div>
     );
 }

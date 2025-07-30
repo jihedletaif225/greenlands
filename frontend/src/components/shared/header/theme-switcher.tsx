@@ -1,7 +1,7 @@
 'use client'
 
 import { ChevronDownIcon, Moon, Sun } from 'lucide-react'
-import { useMantineColorScheme } from '@mantine/core'
+import { useTheme } from 'next-themes'
 import * as React from 'react'
 import {
   DropdownMenu,
@@ -17,44 +17,39 @@ import useColorStore from '@/hooks/use-color-store'
 import useIsMounted from '@/hooks/use-is-mounted'
 
 export default function ThemeSwitcher() {
-  const { colorScheme, toggleColorScheme } = useMantineColorScheme()
-  const { availableColors, color, setColor } = useColorStore(colorScheme)
-  const isMounted = useIsMounted()
+  const { theme, setTheme } = useTheme()
+  const { availableColors, color, setColor } = useColorStore(theme)
   
   const changeTheme = (value: string) => {
-    if (value === 'dark' && colorScheme !== 'dark') {
-      toggleColorScheme()
-    } else if (value === 'light' && colorScheme !== 'light') {
-      toggleColorScheme()
-    }
+    setTheme(value)
   }
-  
+  const isMounted = useIsMounted()
   return (
     <DropdownMenu>
       <DropdownMenuTrigger className='header-button h-[41px]'>
-        {colorScheme === 'dark' && isMounted ? (
+        {theme === 'dark' && isMounted ? (
           <div className='flex items-center gap-1'>
-            <Moon className='h-4 w-4' /> Dark <ChevronDownIcon />
+            <Moon className='h-4 w-4' /> {'Dark'} <ChevronDownIcon />
           </div>
         ) : (
           <div className='flex items-center gap-1'>
-            <Sun className='h-4 w-4' /> Light <ChevronDownIcon />
+            <Sun className='h-4 w-4' /> {'Light'} <ChevronDownIcon />
           </div>
         )}
       </DropdownMenuTrigger>
       <DropdownMenuContent className='w-56'>
         <DropdownMenuLabel>Theme</DropdownMenuLabel>
 
-        <DropdownMenuRadioGroup value={colorScheme} onValueChange={changeTheme}>
+        <DropdownMenuRadioGroup value={theme} onValueChange={changeTheme}>
           <DropdownMenuRadioItem value='dark'>
-            <Moon className='h-4 w-4 mr-1' /> Dark
+            <Moon className='h-4 w-4 mr-1' /> {'Dark'}
           </DropdownMenuRadioItem>
           <DropdownMenuRadioItem value='light'>
-            <Sun className='h-4 w-4 mr-1' /> Light
+            <Sun className='h-4 w-4 mr-1' /> {'Light'}
           </DropdownMenuRadioItem>
         </DropdownMenuRadioGroup>
         <DropdownMenuSeparator />
-        <DropdownMenuLabel>Color</DropdownMenuLabel>
+        <DropdownMenuLabel>{'Color'}</DropdownMenuLabel>
 
         <DropdownMenuRadioGroup
           value={color.name}

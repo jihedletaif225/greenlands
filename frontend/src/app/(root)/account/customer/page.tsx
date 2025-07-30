@@ -1,8 +1,16 @@
-import BrowsingHistoryList from '@/components/shared/browsing-history-list'
+'use client'
+
+import React from 'react'
+import Link from 'next/link'
 import { Card, CardContent } from '@/components/ui/card'
 import { Home, PackageCheckIcon, User } from 'lucide-react'
-import Link from 'next/link'
-import React from 'react'
+import dynamic from 'next/dynamic'
+
+// Lazy load BrowsingHistoryList, disable SSR to avoid loading it during server render
+const BrowsingHistoryList = dynamic(() => import('@/components/shared/browsing-history-list'), {
+  loading: () => <p>Loading browsing history...</p>,
+  ssr: false,
+})
 
 const PAGE_TITLE = 'Your Account'
 
@@ -10,6 +18,7 @@ export default function AccountPage() {
   return (
     <div>
       <h1 className='h1-bold py-4'>{PAGE_TITLE}</h1>
+
       <div className='grid md:grid-cols-3 gap-4 items-stretch'>
         <Card>
           <Link href='/account/customer/orders'>
@@ -59,8 +68,9 @@ export default function AccountPage() {
           </Link>
         </Card>
       </div>
+
+      {/* Lazy loaded browsing history */}
       <BrowsingHistoryList className='mt-16' />
     </div>
   )
 }
- 

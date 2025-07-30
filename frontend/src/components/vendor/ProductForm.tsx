@@ -449,18 +449,9 @@ export default function ProductForm({ mode, productId, initialData }: ProductFor
                  router.push('/account/vendor'); // Navigate to the list page
             }
 
-        } catch (err: unknown) {
-            let errorData: any = null;
-            let errorMessage = err instanceof Error ? err.message : 'An unknown error occurred';
-            
-            if (axios.isAxiosError(err)) {
-                const axiosError = err as AxiosError<any>;
-                errorData = axiosError.response?.data;
-                console.error('API Error:', errorData || errorMessage);
-            } else {
-                console.error('API Error:', errorMessage);
-            }
-            
+        } catch (err: any) {
+            console.error('API Error:', err.response?.data || err.message);
+            const errorData = err.response?.data;
             const generalError = errorData?.detail || `Failed to ${isEditMode ? 'update' : 'create'} product. Please check the details and try again.`;
             let fieldErrors: ProductFormErrors = {};
 

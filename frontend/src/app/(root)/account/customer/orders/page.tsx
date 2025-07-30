@@ -2,9 +2,23 @@
 
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
+import dynamic from 'next/dynamic'
 import { useAuth } from '@/contexts/AuthContext'
 
-import Pagination from '@/components/shared/pagination'
+// Lazy load heavy or non-critical components
+const Pagination = dynamic(() => import('@/components/shared/pagination'), {
+  loading: () => <span>Loading...</span>,
+})
+
+const ProductPrice = dynamic(() => import('@/components/shared/product/product-price'), {
+  loading: () => <span>...</span>,
+})
+
+const BrowsingHistoryList = dynamic(() => import('@/components/shared/browsing-history-list'), {
+  loading: () => <p>Loading browsing history...</p>,
+  ssr: false,
+})
+
 import {
   Table,
   TableBody,
@@ -13,10 +27,9 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
+
 import { getOrders, Order } from '@/lib/actions/order.actions'
 import { formatDateTime } from '@/lib/utils'
-import BrowsingHistoryList from '@/components/shared/browsing-history-list'
-import ProductPrice from '@/components/shared/product/product-price'
 
 const PAGE_TITLE = 'Your Orders'
 
@@ -28,6 +41,7 @@ export default function OrdersPage(props: {
   const [page, setPage] = useState(1)
   const [loading, setLoading] = useState(true)
 
+  // Resolve URL params for pagination
   useEffect(() => {
     const resolveParams = async () => {
       const params = await props.searchParams
@@ -36,10 +50,11 @@ export default function OrdersPage(props: {
     resolveParams()
   }, [props.searchParams])
 
+  // Fetch orders after user is authenticated
   useEffect(() => {
     const fetchOrders = async () => {
       if (!user || isLoading) return
-      
+
       setLoading(true)
       try {
         const ordersData = await getOrders({ page, limit: 10 })
@@ -55,6 +70,7 @@ export default function OrdersPage(props: {
     fetchOrders()
   }, [user, isLoading, page])
 
+  // Loading state for authentication
   if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
@@ -66,6 +82,7 @@ export default function OrdersPage(props: {
     )
   }
 
+  // Not signed in
   if (!user) {
     return (
       <div className="flex items-center justify-center min-h-screen">
@@ -78,16 +95,17 @@ export default function OrdersPage(props: {
       </div>
     )
   }
-  
+
+  // Orders Page UI
   return (
     <div>
-      <div className='flex gap-2'>
-        <Link href='/account/customer'>Your Account</Link>
+      <div className="flex gap-2">
+        <Link href="/account/customer">Your Account</Link>
         <span>›</span>
         <span>{PAGE_TITLE}</span>
       </div>
-      <h1 className='h1-bold pt-4'>{PAGE_TITLE}</h1>
-      <div className='overflow-x-auto'>
+      <h1 className="h1-bold pt-4">{PAGE_TITLE}</h1>
+      <div className="overflow-x-auto">
         <Table>
           <TableHeader>
             <TableRow>
@@ -102,7 +120,7 @@ export default function OrdersPage(props: {
           <TableBody>
             {loading ? (
               <TableRow>
-                <TableCell colSpan={6} className='text-center py-8'>
+                <TableCell colSpan={6} className="text-center py-8">
                   <div className="text-center">
                     <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4"></div>
                     <p className="text-muted-foreground">Loading orders...</p>
@@ -111,45 +129,48 @@ export default function OrdersPage(props: {
               </TableRow>
             ) : orders.data.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={6} className=''>
+                <TableCell colSpan={6}>
                   You have no orders.
                 </TableCell>
               </TableRow>
             ) : (
               orders.data.map((order: Order) => (
                 <TableRow key={order.id}>
-                <TableCell>
+                  <TableCell>
                     <Link href={`/account/customer/orders/${order.id}`}>
                       #{order.id}
-                  </Link>
-                </TableCell>
-                <TableCell>
+                    </Link>
+                  </TableCell>
+                  <TableCell>
                     {formatDateTime(new Date(order.created_at)).dateTime}
-                </TableCell>
-                <TableCell>
+                  </TableCell>
+                  <TableCell>
                     <ProductPrice price={order.total_amount} plain />
-                </TableCell>
-                <TableCell>
+                  </TableCell>
+                  <TableCell>
                     {['PAID', 'DELIVERED'].includes(order.status) ? 'Yes' : 'No'}
-                </TableCell>
-                <TableCell>
+                  </TableCell>
+                  <TableCell>
                     {order.status === 'DELIVERED' ? 'Yes' : 'No'}
-                </TableCell>
-                <TableCell>
+                  </TableCell>
+                  <TableCell>
                     <Link href={`/account/customer/orders/${order.id}`}>
-                    <span className='px-2'>Details</span>
-                  </Link>
-                </TableCell>
-              </TableRow>
+                      <span className="px-2">Details</span>
+                    </Link>
+                  </TableCell>
+                </TableRow>
               ))
             )}
           </TableBody>
         </Table>
+
         {orders.totalPages > 1 && (
           <Pagination page={page} totalPages={orders.totalPages} />
         )}
       </div>
-      <BrowsingHistoryList className='mt-16' />
+
+      {/* Lazy loaded component */}
+      <BrowsingHistoryList className="mt-16" />
     </div>
   )
 }

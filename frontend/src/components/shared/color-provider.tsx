@@ -1,25 +1,32 @@
 'use client'
 
 import * as React from 'react'
-import { useMantineColorScheme } from '@mantine/core'
+import { ThemeProvider as NextThemesProvider, useTheme } from 'next-themes'
 import useColorStore from '@/hooks/use-color-store'
+
+// This internal component can safely use the `useTheme` hook because it will
+// always be rendered as a child of `NextThemesProvider`.
+function ColorUpdater() {
+  const { theme = 'light' } = useTheme()
+  const { color, updateCssVariables } = useColorStore(theme)
+
+  React.useEffect(() => {
+    updateCssVariables()
+    // The `theme` dependency is implicitly handled by `useColorStore(theme)`,
+    // which will provide a new `color` object on theme change, triggering the effect.
+  }, [color, updateCssVariables])
+
+  return null // This component only exists for its side-effects.
+}
 
 export function ColorProvider({
   children,
-}: {
-  children: React.ReactNode
-}) {
-  const { colorScheme } = useMantineColorScheme()
-  const { color, updateCssVariables } = useColorStore(colorScheme)
-  
-  React.useEffect(() => {
-    // Add a small delay to ensure the DOM is ready
-    const timer = setTimeout(() => {
-    updateCssVariables()
-    }, 100)
-
-    return () => clearTimeout(timer)
-  }, [colorScheme, color, updateCssVariables])
-
-  return <>{children}</>
+  ...props
+}: React.ComponentProps<typeof NextThemesProvider>) {
+  return (
+    <NextThemesProvider {...props}>
+      <ColorUpdater />
+      {children}
+    </NextThemesProvider>
+  )
 }

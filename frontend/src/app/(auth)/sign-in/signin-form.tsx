@@ -19,7 +19,11 @@ const signInSchema = z.object({
 
 type SignInFormData = z.infer<typeof signInSchema>;
 
-export default function SignInForm() {
+interface SignInFormProps {
+  nextPath?: string;
+}
+
+export default function SignInForm({ nextPath }: SignInFormProps) {
   const auth = useAuth();
   const [isLoading, setIsLoading] = useState(false);
 
@@ -44,7 +48,8 @@ export default function SignInForm() {
       auth.clearAuthError();
     }
 
-    const success = await auth.login(values.username, values.password);
+    // Pass nextPath to login
+    const success = await auth.login(values.username, values.password, nextPath);
 
     setIsLoading(false);
 
@@ -109,4 +114,4 @@ export default function SignInForm() {
       </form>
     </div>
   );
-} 
+}

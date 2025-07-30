@@ -75,11 +75,14 @@ export default function AdminOrdersPage() {
     const { currentCurrency } = useLanguage();
 
     // Helper function for currency formatting with current currency
-    const formatCurrencyWithContext = (amount: string | number): string => {
-        const numericAmount = typeof amount === 'string' ? parseFloat(amount) : amount;
-        if (isNaN(numericAmount)) return 'N/A';
-        return formatCurrency(numericAmount, currentCurrency);
-    };
+  const formatCurrencyWithContext = useCallback(
+        (amount: string | number): string => {
+            const numericAmount = typeof amount === 'string' ? parseFloat(amount) : amount;
+            if (isNaN(numericAmount)) return 'N/A';
+            return formatCurrency(numericAmount, currentCurrency);
+        },
+        [currentCurrency] // Dependency: only recreate if currentCurrency changes
+    );
 
     // --- State ---
     const [orders, setOrders] = useState<Order[]>([]);

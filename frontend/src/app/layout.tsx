@@ -19,7 +19,8 @@ import { LanguageProvider } from "@/contexts/LanguageContext";
 // Layout Components
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/footer";
-import AppInitializer from "@/components/AppInitializer";
+import { ColorProvider } from "@/components/shared/color-provider";
+// import AppInitializer from "@/components/AppInitializer";
 import AffiliateTracker from "@/components/AffiliateTracker";
 
 
@@ -72,32 +73,37 @@ export default function RootLayout({
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link rel="dns-prefetch" href="//res.cloudinary.com" />
         <link rel="dns-prefetch" href="//flagcdn.com" />
-        
 
-        
         {/* Preload critical images */}
         <link rel="preload" href="/icons/logo.svg" as="image" type="image/svg+xml" />
       </head>
       <body className={`${inter.className} bg-gray-50 text-gray-900`}>
-        <MantineProvider defaultColorScheme="light">
-          <Notifications position="top-right" zIndex={1000} />
-          <SonnerToaster richColors position="top-right" /> {/* For Sonner toasts */}
-          <LanguageProvider>
-          <AuthProvider>
-              <Suspense fallback={null}>
-                <AffiliateTracker />
-                <RoutePrefetcher routes={criticalRoutes} />
-              </Suspense>
-              <AppInitializer>
-                <div className='flex flex-col min-h-screen'>
-                  <Header />
-                  <main className='flex-1 flex flex-col p-4'>{children}</main>
-                  <Footer />
-                </div>
-              </AppInitializer>
-          </AuthProvider>
-          </LanguageProvider>
-        </MantineProvider>
+        <ColorProvider
+          attribute="class"
+          // defaultTheme="systeem"
+          enableSystem
+          disableTransitionOnChange
+        >
+          <MantineProvider defaultColorScheme="light">
+            <Notifications position="top-right" zIndex={1000} />
+            <SonnerToaster richColors position="top-right" /> {/* For Sonner toasts */}
+            <LanguageProvider>
+              <AuthProvider>
+                <Suspense fallback={null}>
+                  <AffiliateTracker />
+                  <RoutePrefetcher routes={criticalRoutes} />
+                </Suspense>
+                {/* <AppInitializer> */}
+                  <div className='flex flex-col min-h-screen'>
+                    <Header />
+                    <main className='flex-1 flex flex-col p-4'>{children}</main>
+                    <Footer />
+                  </div>
+                {/* </AppInitializer> */}
+              </AuthProvider>
+            </LanguageProvider>
+          </MantineProvider>
+        </ColorProvider>
       </body>
     </html>
   );
