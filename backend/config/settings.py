@@ -62,6 +62,7 @@ INSTALLED_APPS = [
     'taggit', 
     'corsheaders', # Needs to be high up
     'rest_framework',
+    'django_filters',
     'rest_framework_simplejwt',
     'rest_framework_simplejwt.token_blacklist',
 
