@@ -43,7 +43,7 @@ SECRET_KEY = env('SECRET_KEY')
 DEBUG = env('DEBUG')
 
 # Reads ALLOWED_HOSTS from .env as a list (comma-separated), provides default for local dev
-ALLOWED_HOSTS = env.list('ALLOWED_HOSTS', default=['localhost', '127.0.0.1', '192.168.1.19'])
+ALLOWED_HOSTS = env.list('ALLOWED_HOSTS', default=['localhost', '127.0.0.1'])
 # EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
 # config/settings.py
 
@@ -221,13 +221,7 @@ SIMPLE_JWT = {
 }
 
 # CORS Settings (more secure than CORS_ALLOW_ALL_ORIGINS)
-CORS_ALLOWED_ORIGINS = [
-    "http://localhost:3000",    # Your Next.js frontend
-    "http://127.0.0.1:3000",
-    "http://192.168.1.19:3000", # For local network access
-    "https://your-frontend-domain.vercel.app",  # Replace with your actual Vercel domain
-]
-# This is crucial for allowing the browser to send cookies (for auth and affiliate tracking)
+CORS_ALLOWED_ORIGINS = env.list("CORS_ALLOWED_ORIGINS", default=["http://localhost:3000"])
 CORS_ALLOW_CREDENTIALS = True
 
 # Stripe Settings

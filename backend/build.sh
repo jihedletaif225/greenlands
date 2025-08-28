@@ -1,8 +1,13 @@
 #!/usr/bin/env bash
-# exit on error
 set -o errexit
 
 pip install -r requirements.txt
 
+echo ">>> Running collectstatic..."
 python manage.py collectstatic --no-input
-python manage.py migrate 
+
+echo ">>> Contents of staticfiles after collectstatic:"
+ls -R staticfiles/
+
+echo ">>> Running migrations..."
+python manage.py migrate
