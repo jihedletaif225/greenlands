@@ -133,6 +133,7 @@ a.highlight-link:hover {
 .text-popover-foreground { color: hsl(var(--popover-foreground)); }
 .bg-primary { background-color: hsl(var(--primary)); }
 .text-primary-foreground { color: hsl(var(--primary-foreground)); }
+.border-primary { border-color: hsl(var(--primary)); }
 .bg-secondary { background-color: hsl(var(--secondary)); }
 .text-secondary-foreground { color: hsl(var(--secondary-foreground)); }
 .bg-muted { background-color: hsl(var(--muted)); }

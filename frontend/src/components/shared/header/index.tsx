@@ -47,7 +47,7 @@
 //               key={menu.href}
 //               className='header-button !p-2 '
 //             >
-//               {menu.name}
+//              {t('Header.' + menu.name)}
 //             </Link>
 //           ))}
 //         </div>

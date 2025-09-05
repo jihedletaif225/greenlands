@@ -10,6 +10,7 @@ import {
 } from '@/components/ui/select'
 import useCartStore from '@/hooks/use-cart-store'
 import { AddToCartPayload, Product } from '@/types'
+import { useTranslations } from 'next-intl'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { toast } from 'sonner'
@@ -66,7 +67,7 @@ export default function AddToCart({
       }
     }
   }
-
+ const t = useTranslations()
   return minimal ? (
     
     <Button
@@ -75,7 +76,7 @@ export default function AddToCart({
       
       disabled={stock === 0}
     >
-      {stock === 0 ? 'Out of Stock' : 'Add to Cart'}
+      {stock === 0 ? t('Product.Out of Stock') : t('Product.Add to Cart')}
     </Button>
   ) : (
     <div className='w-full space-y-2'>
@@ -85,7 +86,7 @@ export default function AddToCart({
         disabled={stock === 0}
       >
         <SelectTrigger className=''>
-          <SelectValue>Quantity: {quantity}</SelectValue>
+          <SelectValue> {t('Product.Quantity')}: {quantity}</SelectValue>
         </SelectTrigger>
         <SelectContent position='popper'>
           {Array.from({ length: product.stock }, (_, i) => (
@@ -102,7 +103,7 @@ export default function AddToCart({
         disabled={stock === 0}
         onClick={() => handleAddToCart(quantity)}
       >
-        {stock === 0 ? 'Out of Stock' : 'Add to Cart'}
+        {stock === 0 ? t('Product.Out of Stock') : t('Product.Add to Cart')}
       </Button>
       <Button
         variant='secondary'
@@ -110,7 +111,7 @@ export default function AddToCart({
         onClick={() => handleBuyNow(quantity)}
         className='w-full rounded-full '
       >
-        Buy Now
+        {t('Product.Buy Now')}
       </Button>
     </div>
   )

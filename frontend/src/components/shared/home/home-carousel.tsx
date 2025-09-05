@@ -13,6 +13,7 @@ import {
 import Link from 'next/link'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
+import { useTranslations } from 'next-intl'
 
 interface ICarousel {
   title: string
@@ -25,7 +26,7 @@ export function HomeCarousel({ items }: { items: ICarousel[] }) {
   const plugin = React.useRef(
     Autoplay({ delay: 3000, stopOnInteraction: true })
   )
-
+  const t = useTranslations('Home')
   return (
     <Carousel
       dir='ltr'
@@ -33,8 +34,9 @@ export function HomeCarousel({ items }: { items: ICarousel[] }) {
       className='w-full mx-auto '
       onMouseEnter={plugin.current.stop}
       onMouseLeave={plugin.current.reset}
+      suppressHydrationWarning 
     >
-      <CarouselContent>
+      <CarouselContent suppressHydrationWarning >
         {items.map((item) => (
           <CarouselItem key={item.title}>
             <Link href={item.url}>
@@ -54,9 +56,9 @@ export function HomeCarousel({ items }: { items: ICarousel[] }) {
                       'text-xl md:text-6xl font-bold mb-4 text-primary  '
                     )}
                   >
-                    {item.title}
+                     {t(`${item.title}`)}
                   </h2>
-                  <Button className='hidden md:block'>{item.buttonCaption}</Button>
+                  <Button className='hidden md:block'>{t(`${item.buttonCaption}`)}</Button>
                 </div>
               </div>
             </Link>

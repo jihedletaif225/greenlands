@@ -2,6 +2,7 @@
 import { cn, round2 } from '@/lib/utils'
 import { useLanguage } from '@/contexts/LanguageContext'
 import { getCurrencySymbol } from '@/utils/currency'
+import { useTranslations } from 'next-intl'
 
 
 const ProductPrice = ({
@@ -21,6 +22,7 @@ const ProductPrice = ({
 }) => {
   const { currentCurrency } = useLanguage()
   const currencySymbol = getCurrencySymbol(currentCurrency)
+  const t = useTranslations()
   
   // Safely convert potential string prices to numbers for calculation
   const numericPrice = typeof price === 'string' ? parseFloat(price) : price
@@ -64,10 +66,10 @@ const ProductPrice = ({
     <div className='space-y-2'>
       <div className='flex justify-center items-center gap-2'>
         <span className='bg-red-700 rounded-sm p-1 text-white text-sm font-semibold'>
-          {discountPercent}% Off
+          {discountPercent}% {t('Product.Off')}
         </span>
         <span className='text-red-700 text-xs font-bold'>
-          Limited time deal
+          {t('Product.Limited time deal')}
         </span>
       </div>
       <div
@@ -79,7 +81,7 @@ const ProductPrice = ({
           <span className='text-xs align-super'>{floatValue || '00'}</span>
         </div>
         <div className='text-muted-foreground text-xs py-2'>
-          Was:{' '}
+          {t('Product.Was')}:{' '}
           <span className='line-through'>{formatCurrency(originalPrice)}</span>
         </div>
       </div>
@@ -95,7 +97,7 @@ const ProductPrice = ({
         </div>
       </div>
       <div className='text-muted-foreground text-xs py-2'>
-        List price:{' '}
+        {t('Product.List price')}:{' '}
         <span className='line-through'>{formatCurrency(originalPrice)}</span>
       </div>
     </div>

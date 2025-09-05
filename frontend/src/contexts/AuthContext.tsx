@@ -10,10 +10,9 @@ import React, {
   useMemo,
   useRef,
   ReactNode,
-
 } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
-import api from '@/utils/axios';
+import { useRouter } from 'next/navigation';
+import api, { setNavigateToSignIn } from '@/utils/axios';
 import { User } from '@/types';
 import axios from 'axios';
 
@@ -46,8 +45,15 @@ const REFRESH_TOKEN_KEY = 'refresh_token';
 
 const parseApiError = (error: unknown): string => {
   let errorMessage = 'An unexpected error occurred. Please try again.';
+  let isExpectedError = false; // Flag to prevent logging expected errors
 
   if (axios.isAxiosError<ApiErrorData>(error)) {
+    // Check for expected, non-critical errors that shouldn't pollute the console.
+    // A 401 from the login endpoint is an expected failure (invalid credentials).
+    if (error.config?.url === '/auth/token/' && error.response?.status === 401) {
+      isExpectedError = true;
+    }
+
     const data = error.response?.data;
     if (data) {
       if (typeof data === 'string' && data.trim()) {
@@ -66,8 +72,9 @@ const parseApiError = (error: unknown): string => {
     errorMessage = error.message;
   }
 
-  if (process.env.NODE_ENV === 'development') {
-    console.error("API Error:", error);
+  // Only log unexpected errors in development to avoid cluttering the console.
+  if (process.env.NODE_ENV === 'development' && !isExpectedError) {
+    console.error('API Error:', error);
   }
 
   return errorMessage;
@@ -85,20 +92,36 @@ const determineRedirectPath = (role: string | undefined): string => {
   }
 };
 
-export const AuthContext = createContext<AuthContextType | undefined>(undefined);
+const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 function ClientAuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [isInitialized, setIsInitialized] = useState(false);
   const router = useRouter();
-  // const searchParams = useSearchParams();
   const isMounted = useRef(true);
 
-  const clearAuthTokens = () => {
-    localStorage.removeItem(ACCESS_TOKEN_KEY);
-    localStorage.removeItem(REFRESH_TOKEN_KEY);
-  };
+  // Set up navigation callback for axios interceptor
+  useEffect(() => {
+    setNavigateToSignIn(() => {
+      if (isMounted.current) {
+        router.push('/sign-in');
+      }
+    });
+  }, [router]);
+
+  const clearAuthTokens = useCallback(() => {
+    if (typeof window !== 'undefined') {
+      try {
+        localStorage.removeItem(ACCESS_TOKEN_KEY);
+        localStorage.removeItem(REFRESH_TOKEN_KEY);
+        localStorage.removeItem('user');
+      } catch (error) {
+        console.warn('Failed to clear auth tokens from localStorage:', error);
+      }
+    }
+  }, []);
 
   const fetchUserData = useCallback(async (): Promise<User | null> => {
     try {
@@ -114,44 +137,52 @@ function ClientAuthProvider({ children }: { children: ReactNode }) {
     isMounted.current = true;
 
     const initializeAuth = async () => {
-  const accessToken = localStorage.getItem(ACCESS_TOKEN_KEY);
-  const storedUser = localStorage.getItem('user');
-  let finalUser: User | null = null;
-
-  try {
-    if (accessToken && storedUser) {
-      finalUser = JSON.parse(storedUser);
-    }
-
-    if (accessToken && !finalUser) {
-      finalUser = await fetchUserData();
-      if (!finalUser) {
-        clearAuthTokens();
-        localStorage.removeItem('user');
-      } else {
-        localStorage.setItem('user', JSON.stringify(finalUser));
+      // Only run on client-side to prevent SSR issues
+      if (typeof window === 'undefined') {
+        setIsLoading(false);
+        setIsInitialized(true);
+        return;
       }
-    }
-  } catch (initError) {
-    console.error("AuthProvider: Error during initialization", initError);
-    clearAuthTokens();
-    localStorage.removeItem('user');
-    finalUser = null;
-  } finally {
-    if (isMounted.current) {
-      setUser(finalUser);
-      setIsLoading(false);
-    }
-  }
-};
 
+      let accessToken: string | null = null;
+      let storedUser: string | null = null;
+      let finalUser: User | null = null;
+
+      try {
+        accessToken = localStorage.getItem(ACCESS_TOKEN_KEY);
+        storedUser = localStorage.getItem('user');
+
+        if (accessToken && storedUser) {
+          finalUser = JSON.parse(storedUser);
+        }
+
+        if (accessToken && !finalUser) {
+          finalUser = await fetchUserData();
+          if (!finalUser) {
+            clearAuthTokens();
+          } else {
+            localStorage.setItem('user', JSON.stringify(finalUser));
+          }
+        }
+      } catch (initError) {
+        console.error("AuthProvider: Error during initialization", initError);
+        clearAuthTokens();
+        finalUser = null;
+      } finally {
+        if (isMounted.current) {
+          setUser(finalUser);
+          setIsLoading(false);
+          setIsInitialized(true);
+        }
+      }
+    };
 
     initializeAuth();
 
     return () => {
       isMounted.current = false;
     };
-  }, [fetchUserData]);
+  }, [fetchUserData, clearAuthTokens]);
 
   const login = useCallback(
   async (username: string, password: string, nextPath?: string): Promise<boolean> => {
@@ -165,16 +196,28 @@ function ClientAuthProvider({ children }: { children: ReactNode }) {
       const tokenResponse = await api.post<TokenResponse>('/auth/token/', { username, password });
       const { access, refresh, user: userFromToken } = tokenResponse.data;
 
-      // Save tokens in localStorage
-      localStorage.setItem(ACCESS_TOKEN_KEY, access);
-      localStorage.setItem(REFRESH_TOKEN_KEY, refresh);
+      // Save tokens in localStorage (only on client-side)
+      if (typeof window !== 'undefined') {
+        try {
+          localStorage.setItem(ACCESS_TOKEN_KEY, access);
+          localStorage.setItem(REFRESH_TOKEN_KEY, refresh);
+        } catch (error) {
+          console.warn('Failed to save tokens to localStorage:', error);
+        }
+      }
 
       // Get user data
       finalUserData = userFromToken || await fetchUserData();
 
       if (finalUserData) {
-        // Cache user in localStorage
-        localStorage.setItem('user', JSON.stringify(finalUserData));
+        // Cache user in localStorage (only on client-side)
+        if (typeof window !== 'undefined') {
+          try {
+            localStorage.setItem('user', JSON.stringify(finalUserData));
+          } catch (error) {
+            console.warn('Failed to save user to localStorage:', error);
+          }
+        }
         success = true;
 
         // Determine redirect path
@@ -190,7 +233,6 @@ function ClientAuthProvider({ children }: { children: ReactNode }) {
     } catch (err) {
       setError(parseApiError(err));
       clearAuthTokens();
-      localStorage.removeItem('user');
       finalUserData = null;
       success = false;
     } finally {
@@ -206,16 +248,15 @@ function ClientAuthProvider({ children }: { children: ReactNode }) {
 
     return success;
   },
-  [fetchUserData, router]
+  [fetchUserData, router, clearAuthTokens]
 );
 
   const logout = useCallback(() => {
     setUser(null);
     clearAuthTokens();
-    localStorage.removeItem('user'); 
     setError(null);
     router.push('/sign-in');
-  }, [router]);
+  }, [router, clearAuthTokens]);
 
   const clearAuthError = useCallback(() => {
     setError(null);
@@ -224,12 +265,12 @@ function ClientAuthProvider({ children }: { children: ReactNode }) {
   const value = useMemo(() => ({
     user,
     isAuthenticated: !!user,
-    isLoading,
+    isLoading: isLoading || !isInitialized, // Include initialization state
     error,
     login,
     logout,
     clearAuthError,
-  }), [user, isLoading, error, login, logout, clearAuthError]);
+  }), [user, isLoading, isInitialized, error, login, logout, clearAuthError]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

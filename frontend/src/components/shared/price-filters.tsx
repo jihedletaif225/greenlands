@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useLanguage } from '@/contexts/LanguageContext'
 import { getCurrencySymbol } from '@/utils/currency'
 import { getFilterUrl } from '@/lib/utils'
+import { useTranslations } from 'next-intl'
 
 interface PriceFiltersProps {
   currentPrice: string
@@ -28,10 +29,10 @@ export default function PriceFilters({ currentPrice, params }: PriceFiltersProps
       value: '51-1000',
     },
   ]
-
+  const t = useTranslations();
   return (
     <div>
-      <div className='font-bold'>Price</div>
+      <div className='font-bold'>{t('Search.Price')}</div>
       <ul>
         <li>
           <Link

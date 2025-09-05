@@ -9,6 +9,7 @@ import {
 import { getFilterUrl } from '@/lib/utils'
 import { useRouter } from 'next/navigation'
 import React from 'react'
+import { useTranslations } from 'next-intl'
 
 export default function ProductSortSelector({
   sortOrders,
@@ -27,6 +28,7 @@ export default function ProductSortSelector({
   }
 }) {
   const router = useRouter()
+  const t = useTranslations('Product')
   return (
     <Select
       onValueChange={(v) => {
@@ -36,7 +38,7 @@ export default function ProductSortSelector({
     >
       <SelectTrigger>
         <SelectValue>
-          Sort By: {sortOrders.find((s) => s.value === sort)!.name}
+          {t('Sort By')}: {sortOrders.find((s) => s.value === sort)!.name}
         </SelectValue>
       </SelectTrigger>
 

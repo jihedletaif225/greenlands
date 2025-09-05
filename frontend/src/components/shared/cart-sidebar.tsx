@@ -17,7 +17,8 @@ import {
 import { TrashIcon } from 'lucide-react'
 import useCartStore from '@/hooks/use-cart-store'
 import ProductPrice from './product/product-price'
-// import { getDirection } from '../../../i18n-config' // Remove or comment out this line
+import { getDirection } from '@/i18n-config'
+import { useLocale, useTranslations } from 'next-intl'
 // import useSettingStore from '@/hooks/use-setting-store' // This is already commented out, good!
 import { SHIPPING_CONFIG } from '@/lib/constants'
 
@@ -33,25 +34,26 @@ export default function CartSidebar() {
 
   // Decide on a default direction for now (e.g., assuming LTR for most cases)
   // If you need RTL for testing, you can hardcode 'rtl'
-  const isRtl = false; // Set to true if you want to temporarily see RTL styling, otherwise false
-
+  // Set to true if you want to temporarily see RTL styling, otherwise false
+const t = useTranslations()
+ const locale = useLocale()
   return (
     <div className='w-32 overflow-y-auto'>
       <div
         className={cn( // Using cn for cleaner class conditional logic
           'w-32 fixed h-full',
-          isRtl ? 'border-r' : 'border-l' // Simplified logic
+          getDirection(locale) === 'rtl' ? 'border-r' : 'border-l' // Simplified logic
         )}
       >
         <div className='p-2 h-full flex flex-col gap-2 justify-center items-center'>
           <div className='text-center space-y-2'>
-            <div> Subtotal {/* Replaced {t('Cart.Subtotal')} */}</div>
+            <div> {t('Cart.Subtotal')} </div>
             <div className='font-bold '>
               <ProductPrice price={itemsPrice} plain />
             </div>
             {itemsPrice > freeShippingMinPrice && (
               <div className=' text-center text-xs'>
-                Your order qualifies for FREE Shipping {/* Replaced {t('Cart.Your order qualifies for FREE Shipping')} */}
+                 {t('Cart.Your order qualifies for FREE Shipping')}
               </div>
             )}
 
@@ -62,7 +64,7 @@ export default function CartSidebar() {
               )}
               href='/cart'
             >
-              Go to Cart {/* Replaced {t('Cart.Go to Cart')} */}
+              {t('Cart.Go to Cart')} {/* Replaced {t('Cart.Go to Cart')} */}
             </Link>
             <Separator className='mt-3' />
           </div>

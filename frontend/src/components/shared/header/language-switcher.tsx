@@ -1,7 +1,102 @@
-'use client'
+// 'use client'
 
-import * as React from 'react'
-import Image from 'next/image'
+// import * as React from 'react'
+// import Image from 'next/image'
+// import {
+//   DropdownMenu,
+//   DropdownMenuContent,
+//   DropdownMenuLabel,
+//   DropdownMenuSeparator,
+//   DropdownMenuTrigger,
+//   DropdownMenuItem,
+// } from '@/components/ui/dropdown-menu'
+
+// import { useLanguage } from '@/contexts/LanguageContext'
+
+// export default function LanguageSwitcher() {
+//   const { currentLanguage, currentCurrency, setLanguage, setCurrency } = useLanguage()
+
+//   const languages = [
+//     { code: 'EN', name: 'English', flag: 'us' },
+//     { code: 'FR', name: 'French', flag: 'fr' },
+//     { code: 'ES', name: 'Spanish', flag: 'es' },
+//     { code: 'AR', name: 'العربية', flag: 'tn' },
+//   ]
+
+//   const currencies = [
+//     { code: 'USD', name: 'US Dollar', symbol: '$' },
+//     { code: 'EUR', name: 'Euro', symbol: '€' },
+//     { code: 'GBP', name: 'British Pound', symbol: '£' },
+//     { code: 'TND', name: 'Dinar Tunisien', symbol: 'DT' },
+//   ]
+
+//   const currentLanguageData = languages.find((l) => l.code === currentLanguage)
+
+//   return (
+//     <DropdownMenu>
+//       <DropdownMenuTrigger className="flex items-center px-2 h-[40px] text-white border border-transparent hover:border-orange-400 hover:shadow-sm transition rounded-sm cursor-pointer">
+//         <Image
+//           src={`https://flagcdn.com/w40/${currentLanguageData?.flag || 'us'}.png`}
+//           alt={currentLanguageData?.name || 'flag'}
+//           width={20}
+//           height={12}
+//           className="mr-1 object-cover"
+//         />
+//         <span className="text-xs font-medium">{currentLanguage}</span>
+//       </DropdownMenuTrigger>
+
+//       <DropdownMenuContent className="w-60 shadow-lg border border-gray-200 bg-white z-50">
+//         <DropdownMenuLabel className="text-sm font-semibold text-gray-700 px-2 py-1">Language</DropdownMenuLabel>
+//         {languages.map((language) => (
+//           <DropdownMenuItem
+//             key={language.code}
+//             onClick={() => setLanguage(language.code)}
+//             className="hover:bg-gray-100 px-2 py-1 cursor-pointer flex justify-between items-center w-full"
+//           >
+//             <div className="flex items-center gap-2 text-sm">
+//               <Image
+//                 src={`https://flagcdn.com/w40/${language.flag}.png`}
+//                 alt={language.name}
+//                 width={20}
+//                 height={12}
+//                 className="object-cover"
+//               />
+//               <span>{language.name}</span>
+//             </div>
+//             {currentLanguage === language.code && (
+//               <span className="text-xs text-gray-500">●</span>
+//             )}
+//           </DropdownMenuItem>
+//         ))}
+
+//         <DropdownMenuSeparator />
+
+//         <DropdownMenuLabel className="text-sm font-semibold text-gray-700 px-2 py-1">Currency</DropdownMenuLabel>
+//         {currencies.map((currency) => (
+//           <DropdownMenuItem
+//             key={currency.code}
+//             onClick={() => setCurrency(currency.code)}
+//             className="hover:bg-gray-100 px-2 py-1 cursor-pointer flex justify-between items-center w-full"
+//           >
+//             <div className="flex items-center gap-2 text-sm">
+//               <span className="text-base">{currency.symbol}</span>
+//               <span>{currency.code} - {currency.name}</span>
+//             </div>
+//             {currentCurrency === currency.code && (
+//               <span className="text-xs text-gray-500">●</span>
+//             )}
+//           </DropdownMenuItem>
+//         ))}
+//       </DropdownMenuContent>
+//     </DropdownMenu>
+//   )
+// }
+
+
+'use client';
+
+import * as React from 'react';
+import Image from 'next/image';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -9,28 +104,36 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
   DropdownMenuItem,
-} from '@/components/ui/dropdown-menu'
+} from '@/components/ui/dropdown-menu';
 
-import { useLanguage } from '@/contexts/LanguageContext'
+// Import from next-intl/navigation
+import { useLocale } from 'next-intl'; // Correct import for useLocale
+import { usePathname, Link } from '@/i18n/navigation'; // Your existing imports
 
 export default function LanguageSwitcher() {
-  const { currentLanguage, currentCurrency, setLanguage, setCurrency } = useLanguage()
+  const currentLocale = useLocale();
+  const pathname = usePathname();
 
   const languages = [
-    { code: 'EN', name: 'English', flag: 'us' },
-    { code: 'FR', name: 'French', flag: 'fr' },
-    { code: 'ES', name: 'Spanish', flag: 'es' },
-    { code: 'AR', name: 'العربية', flag: 'tn' },
-  ]
+    { code: 'en', name: 'English', flag: 'us' },
+    { code: 'fr', name: 'French', flag: 'fr' },
+    { code: 'es', name: 'Spanish', flag: 'es' },
+    { code: 'ar', name: 'العربية', flag: 'tn' },
+  ];
 
+  // Assuming you still want to handle currency separately
+  const currentCurrency = 'USD'; // Replace with a context or state
   const currencies = [
     { code: 'USD', name: 'US Dollar', symbol: '$' },
     { code: 'EUR', name: 'Euro', symbol: '€' },
     { code: 'GBP', name: 'British Pound', symbol: '£' },
     { code: 'TND', name: 'Dinar Tunisien', symbol: 'DT' },
-  ]
+  ];
+  const setCurrency = (code: string) => {
+    // Implement your currency change logic here
+  };
 
-  const currentLanguageData = languages.find((l) => l.code === currentLanguage)
+  const currentLanguageData = languages.find((l) => l.code === currentLocale);
 
   return (
     <DropdownMenu>
@@ -42,7 +145,7 @@ export default function LanguageSwitcher() {
           height={12}
           className="mr-1 object-cover"
         />
-        <span className="text-xs font-medium">{currentLanguage}</span>
+        <span className="text-xs font-medium">{currentLanguageData?.code.toUpperCase()}</span>
       </DropdownMenuTrigger>
 
       <DropdownMenuContent className="w-60 shadow-lg border border-gray-200 bg-white z-50">
@@ -50,22 +153,27 @@ export default function LanguageSwitcher() {
         {languages.map((language) => (
           <DropdownMenuItem
             key={language.code}
-            onClick={() => setLanguage(language.code)}
-            className="hover:bg-gray-100 px-2 py-1 cursor-pointer flex justify-between items-center w-full"
+            asChild // This is important to allow the Link to be the child and handle navigation
           >
-            <div className="flex items-center gap-2 text-sm">
-              <Image
-                src={`https://flagcdn.com/w40/${language.flag}.png`}
-                alt={language.name}
-                width={20}
-                height={12}
-                className="object-cover"
-              />
-              <span>{language.name}</span>
-            </div>
-            {currentLanguage === language.code && (
-              <span className="text-xs text-gray-500">●</span>
-            )}
+            <Link
+              href={pathname}
+              locale={language.code}
+              className="hover:bg-gray-100 px-2 py-1 cursor-pointer flex justify-between items-center w-full"
+            >
+              <div className="flex items-center gap-2 text-sm">
+                <Image
+                  src={`https://flagcdn.com/w40/${language.flag}.png`}
+                  alt={language.name}
+                  width={20}
+                  height={12}
+                  className="object-cover"
+                />
+                <span>{language.name}</span>
+              </div>
+              {currentLocale === language.code && (
+                <span className="text-xs text-gray-500">●</span>
+              )}
+            </Link>
           </DropdownMenuItem>
         ))}
 
@@ -89,5 +197,5 @@ export default function LanguageSwitcher() {
         ))}
       </DropdownMenuContent>
     </DropdownMenu>
-  )
+  );
 }

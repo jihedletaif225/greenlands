@@ -187,7 +187,7 @@ const availableColors = [
 ]
 const initialState: ColorState = {
   availableColors,
-  defaultColor: availableColors[0].name,
+  defaultColor: availableColors[1].name, // Set Green as default instead of Gold
   userColor: undefined,
 }
 export const colorStore = create<ColorState>()(

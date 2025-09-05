@@ -226,6 +226,26 @@ export default function SignUpForm() {
             <p className="text-sm text-destructive">{form.formState.errors.role.message}</p>
           )}
         </div>
+        {/* Legal Text Section - Replaces the checkbox */}
+          <div className="a-row a-spacing-top-medium a-size-small pt-2 text-xs text-muted-foreground">
+            By creating an account, you agree to Greenland&apos;s{' '}
+            <a href="/terms" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">
+              Conditions of Use & Sale
+            </a>
+            . Please see our{' '}
+            <a href="/privacy" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">
+              Privacy Notice
+            </a>
+            , our{' '}
+            <a href="/cookies" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">
+              Cookies Notice
+            </a>{' '}
+            and our{' '}
+            <a href="/ads" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">
+              Interest-Based Ads Notice
+            </a>
+            .
+          </div>
 
         <Button 
           type="submit" 

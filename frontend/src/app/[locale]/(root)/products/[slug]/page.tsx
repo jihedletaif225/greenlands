@@ -16,16 +16,21 @@ import { Separator } from '@/components/ui/separator'
 import BrowsingHistoryList from '@/components/shared/browsing-history-list'
 import ProductSlider from '@/components/shared/product/product-slider'
 import { ProductImage } from '@/types';
+import { getTranslations } from 'next-intl/server'
+
 
 export async function generateMetadata({
   params,
 }: {
   params: Promise<{ slug: string }>
 }) {
+  const t = await getTranslations()
   const { slug } = await params
+ 
+
   const product =  await getProductBySlug(slug)
   if (!product) {
-    return { title: 'Product not found' }
+    return { title: t('Product.Product not found') }
   }
   return { title: product.title }
 }
@@ -43,7 +48,8 @@ export default async function ProductDetails({
   params: Promise<{ slug: string }>
   searchParams: Promise<{ color?: string; size?: string }>
 }) {
-  const { color, size } = await searchParams
+ 
+  const { color = '', size = '' } = await searchParams
   const { slug } = await params
 
   const product = await getProductBySlug(slug)
@@ -63,6 +69,7 @@ export default async function ProductDetails({
   const hasRelatedProducts = relatedProducts && 
     Array.isArray(relatedProducts) && 
     relatedProducts.length >= 2;
+    const t = await getTranslations()
 
   return (
     <div>
@@ -104,8 +111,8 @@ export default async function ProductDetails({
               {(product.sizes?.length || product.colors?.length) ? (
                 <SelectVariant
                   product={product}
-                  size={size || product.sizes?.[0] || ''}
-                  color={color || product.colors?.[0] || ''}
+                  size={size }
+                  color={color }
                 />
               ) : null}
             </div>
@@ -114,7 +121,7 @@ export default async function ProductDetails({
             {product.description && (
               <div className='flex flex-col gap-2'>
                 <p className='p-bold-20 text-grey-600'>
-                  Description:
+                  {t('Product.Description')}
                 </p>
                 <p className='p-medium-16 lg:p-regular-18'>
                   {product.description}
@@ -133,7 +140,9 @@ export default async function ProductDetails({
                 {/* Only show stock warning if stock is low */}
                 {typeof product.stock === 'number' && product.stock > 0 && product.stock <= 3 && (
                   <div className='text-destructive font-bold'>
-                    Only {product.stock} left in stock - order soon
+                   {t('Product.Only X left in stock - order soon', {
+                      count: product.stock,
+                    })}
                   </div>
                 )}
                 
@@ -141,11 +150,11 @@ export default async function ProductDetails({
                 {typeof product.stock === 'number' && (
                   product.stock > 0 ? (
                     <div className='text-green-700 text-xl'>
-                      In Stock
+                      {t('Product.In Stock')}
                     </div>
                   ) : (
                     <div className='text-destructive text-xl'>
-                      Out of Stock
+                      {t('Product.Out of Stock')}
                     </div>
                   )
                 )}
@@ -153,13 +162,14 @@ export default async function ProductDetails({
                 {/* Only show add to cart if stock is available */}
                 {typeof product.stock === 'number' && product.stock !== 0 && (
                   <div className='flex justify-center items-center'>
-                    <AddToCart
-                      product={product}
-                      variants={{
-                        size: size || product.sizes?.[0],
-                        color: color || product.colors?.[0],
-                      }}
-                    />
+                   <AddToCart
+                    product={product}
+                    variants={{
+                    size: size || product.sizes?.[0],
+                    color: color || product.colors?.[0],
+                  }}
+/>
+
                   </div>
                 )}
               </CardContent>
@@ -171,7 +181,7 @@ export default async function ProductDetails({
       {/* Only show reviews section if reviews are implemented */}
       {/* <section className='mt-10'>
         <h2 className='h2-bold mb-2' id='reviews'>
-          Customer Reviews
+           {t('Product.Customer Reviews')}
         </h2>
         {product && product.id ? (
           <ReviewList product={product} />
@@ -187,7 +197,9 @@ export default async function ProductDetails({
         <section className='mt-10'>
           <ProductSlider
             products={relatedProducts}
-            title={`Best Sellers in ${typeof product.category === 'object' && product.category !== null ? product.category.name : 'Related Items'}`}
+            title={t('Product.Best Sellers in', {
+              name: typeof product.category === 'object' && product.category !== null ? product.category.name : 'Related Items',
+            })}
           />
         </section>
       )}

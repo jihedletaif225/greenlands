@@ -1,5 +1,6 @@
-export const dynamic = "force-static";
-// src/app/page.tsx
+// export const dynamic = "force-dynamic";
+export const revalidate = 3600;
+// src/app/[locale]/page.tsx
 import BrowsingHistoryList from '@/components/shared/browsing-history-list'
 import { HomeCard } from '@/components/shared/home/home-card';
 import { HomeCarousel } from '@/components/shared/home/home-carousel';
@@ -13,8 +14,12 @@ import {
 
 import { carousels } from '@/lib/data';
 
+import {setRequestLocale} from 'next-intl/server';
+import { getTranslations } from 'next-intl/server';
+
 // Server Component for Home Page
 export default async function HomePage() {
+  const t = await getTranslations('Home');
   // Fetch all data in parallel
   const [
     todaysDeals,
@@ -41,8 +46,8 @@ export default async function HomePage() {
   // Structure the data for the HomeCard component
   const cards = [
     {
-      title: 'Categories to explore',
-      link: { text: 'See More', href: '/search' },
+      title: t('Categories to explore'),
+      link: { text: t('See More'), href: '/search' },
       items: categories.map((category) => ({
         name: category.name, // display name
         slug: category.slug, // ensure slug is available
@@ -51,21 +56,22 @@ export default async function HomePage() {
       })),
     },
     {
-      title: 'Explore New Arrivals',
+      title: t('Explore New Arrivals'),
       items: newArrivals,
-      link: { text: 'View All', href: '/search?tag=new-arrival' },
+      link: { text: t('View All'), href: '/search?tag=new-arrival' },
     },
     {
-      title: 'Discover Best Sellers',
+      title: t('Discover Best Sellers'),
       items: bestSellers,
-      link: { text: 'View All', href: '/search?tag=best-seller' },
+      link: { text: t('View All'), href: '/search?tag=best-seller' },
     },
     {
-      title: 'Featured Products',
+      title: t('Featured Products'),
       items: featureds,
-      link: { text: 'Shop Now', href: '/search?tag=featured' },
+      link: { text: t('Shop Now'), href: '/search?tag=featured' },
     },
   ];
+
 
   return (
     <>
@@ -74,13 +80,13 @@ export default async function HomePage() {
         <HomeCard cards={cards} />
          <Card className='w-full rounded-none'>
           <CardContent className='p-4 items-center gap-3'>
-            <ProductSlider title={"Today's Deals"} products={todaysDeals} />
+            <ProductSlider title={t("Today's Deals")} products={todaysDeals} />
           </CardContent>
         </Card>
         <Card className='w-full rounded-none'>
           <CardContent className='p-4 items-center gap-3'>
             <ProductSlider
-              title={'Best Sellers'}
+              title={t('Best Selling Products')}
               products={bestSellingProducts}
               hideDetails
             />

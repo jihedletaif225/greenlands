@@ -19,6 +19,8 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 
+import { useTranslations } from 'next-intl'
+
 export default function CartPage() {
   const {
     items,
@@ -28,6 +30,7 @@ export default function CartPage() {
   const router = useRouter();
   const itemsPrice = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
 
+ const t = useTranslations()
   return (
     <div>
       <div className='grid grid-cols-1 md:grid-cols-4  md:gap-4'>
@@ -35,7 +38,7 @@ export default function CartPage() {
           <Card className='col-span-4 rounded-none'>
             <CardHeader className='text-3xl'>
               {/* Removed t('Cart.Your Shopping Cart is empty') */}
-              Your Shopping Cart is empty
+              {t('Cart.Your Shopping Cart is empty')}
             </CardHeader>
             <CardContent>
               {/* Removed t.rich('Cart.Continue shopping on', ...) */}
@@ -48,12 +51,11 @@ export default function CartPage() {
               <Card className='rounded-none'>
                 <CardHeader className='text-3xl pb-0'>
                   {/* Removed t('Cart.Shopping Cart') */}
-                  Shopping Cart
+                  {t('Cart.Shopping Cart')}
                 </CardHeader>
                 <CardContent className='p-4'>
                   <div className='flex justify-end border-b mb-4'>
-                    {/* Removed t('Cart.Price') */}
-                    Price
+                    {t('Cart.Price')}
                   </div>
 
                   {items.map((item) => (
@@ -112,8 +114,7 @@ export default function CartPage() {
                           >
                             <SelectTrigger className='w-auto'>
                               <SelectValue>
-                                {/* Removed t('Cart.Quantity') */}
-                                Quantity: {item.quantity}
+                                {t('Cart.Quantity')}: {item.quantity}
                               </SelectValue>
                             </SelectTrigger>
                             <SelectContent position='popper'>
@@ -139,8 +140,7 @@ export default function CartPage() {
                               sku: item.sku,
                             })}
                           >
-                            {/* Removed t('Cart.Delete') */}
-                            Delete
+                            {t('Cart.Delete')}
                           </Button>
                         </div>
                       </div>
@@ -165,11 +165,9 @@ export default function CartPage() {
                   ))}
 
                   <div className='flex justify-end text-lg my-2'>
-                    {/* Removed t('Cart.Subtotal') */}
-                    Subtotal (
+                    {t('Cart.Subtotal')} (
                     {items.reduce((acc, item) => acc + item.quantity, 0)}{' '}
-                    {/* Removed t('Cart.Items') */}
-                    Items):{' '}
+                    {t('Cart.Items')}):{' '}
                     <span className='font-bold ml-1'>
                       <ProductPrice price={itemsPrice} plain />
                     </span>{' '}
@@ -195,15 +193,15 @@ export default function CartPage() {
                   ) : (
                     <div className='flex-1'>
                       <span className='text-green-700'>
-                        Your order qualifies for FREE Shipping
+                        {t('Cart.Your order qualifies for FREE Shipping')}
                       </span>{' '}
-                      Choose this option at checkout
+                       {t('Cart.Choose this option at checkout')}
                     </div>
                   )}
                   <div className='text-lg'>
-                    Subtotal (
+                    {t('Cart.Subtotal')} (
                     {items.reduce((acc, item) => acc + item.quantity, 0)}{' '}
-                    items):{' '}
+                     {t('Cart.items')}):{' '}
                     <span className='font-bold'>
                       <ProductPrice price={itemsPrice} plain />
                     </span>{' '}
@@ -212,7 +210,7 @@ export default function CartPage() {
                     onClick={() => router.push('/checkout')}
                     className='rounded-full w-full'
                   >
-                    Proceed to Checkout
+                    {t('Cart.Proceed to Checkout')}
                   </Button>
                 </CardContent>
               </Card>

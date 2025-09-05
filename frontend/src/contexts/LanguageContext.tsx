@@ -59,18 +59,18 @@ export function LanguageProvider({ children }: LanguageProviderProps) {
     setCurrentCurrency(currency)
   }
 
-  const isRTL = currentLanguage === 'AR'
+  // const isRTL = currentLanguage === 'AR'
 
-  // Apply RTL direction to document when Arabic is selected
-  useEffect(() => {
-    if (isRTL) {
-      document.documentElement.dir = 'rtl'
-      document.documentElement.lang = 'ar'
-    } else {
-      document.documentElement.dir = 'ltr'
-      document.documentElement.lang = 'en'
-    }
-  }, [isRTL])
+  // // Apply RTL direction to document when Arabic is selected
+  // useEffect(() => {
+  //   if (isRTL) {
+  //     document.documentElement.dir = 'rtl'
+  //     document.documentElement.lang = 'ar'
+  //   } else {
+  //     document.documentElement.dir = 'ltr'
+  //     document.documentElement.lang = 'en'
+  //   }
+  // }, [isRTL])
 
   const value = {
     currentLanguage,
@@ -78,7 +78,7 @@ export function LanguageProvider({ children }: LanguageProviderProps) {
     currencies,
     setLanguage,
     setCurrency,
-    isRTL,
+    isRTL: currentLanguage === 'AR'
   }
 
   return (
@@ -95,3 +95,61 @@ export function useLanguage() {
   }
   return context
 } 
+
+// src/contexts/CurrencyContext.tsx
+// 'use client'
+
+// import React, { createContext, useContext, useState, ReactNode } from 'react';
+
+// interface Currency {
+//   code: string;
+//   name: string;
+//   symbol: string;
+//   symbol_ar?: string;
+// }
+
+// interface CurrencyContextType {
+//   currentCurrency: string;
+//   currencies: Currency[];
+//   setCurrency: (currency: string) => void;
+// }
+
+// const CurrencyContext = createContext<CurrencyContextType | undefined>(undefined);
+
+// interface CurrencyProviderProps {
+//   children: ReactNode;
+// }
+
+// const currencies: Currency[] = [
+//   { code: 'USD', name: 'US Dollar', symbol: '$' },
+//   { code: 'EUR', name: 'Euro', symbol: '€' },
+//   { code: 'TND', name: 'Dinar Tunisien', symbol: 'DT', symbol_ar: 'د.ت' },
+// ];
+
+// export function CurrencyProvider({ children }: CurrencyProviderProps) {
+//   const [currentCurrency, setCurrentCurrency] = useState('TND');
+
+//   const setCurrency = (currency: string) => {
+//     setCurrentCurrency(currency);
+//   };
+
+//   const value = {
+//     currentCurrency,
+//     currencies,
+//     setCurrency,
+//   };
+
+//   return (
+//     <CurrencyContext.Provider value={value}>
+//       {children}
+//     </CurrencyContext.Provider>
+//   );
+// }
+
+// export function useCurrency() {
+//   const context = useContext(CurrencyContext);
+//   if (context === undefined) {
+//     throw new Error('useCurrency must be used within a CurrencyProvider');
+//   }
+//   return context;
+// }

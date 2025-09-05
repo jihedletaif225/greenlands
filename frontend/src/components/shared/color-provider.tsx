@@ -4,6 +4,8 @@ import * as React from 'react'
 import { ThemeProvider as NextThemesProvider, useTheme } from 'next-themes'
 import useColorStore from '@/hooks/use-color-store'
 
+
+
 // This internal component can safely use the `useTheme` hook because it will
 // always be rendered as a child of `NextThemesProvider`.
 function ColorUpdater() {
@@ -19,12 +21,15 @@ function ColorUpdater() {
   return null // This component only exists for its side-effects.
 }
 
+
 export function ColorProvider({
   children,
+
   ...props
 }: React.ComponentProps<typeof NextThemesProvider>) {
   return (
     <NextThemesProvider {...props}>
+
       <ColorUpdater />
       {children}
     </NextThemesProvider>

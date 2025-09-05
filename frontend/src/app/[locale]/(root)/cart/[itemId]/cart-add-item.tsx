@@ -9,6 +9,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 // import useSettingStore from '@/hooks/use-setting-store'
+import { useTranslations } from 'next-intl'
 import useCartStore from '@/hooks/use-cart-store'
 import { SHIPPING_CONFIG } from '@/lib/constants'
 
@@ -21,6 +22,7 @@ export default function CartAddItem({ itemId }: { itemId: string }) {
   const { items } = useCartStore()
   const item = items.find((x) => x.id === itemId)
 
+  const t = useTranslations('Cart')
   if (!item) return notFound()
 
   const itemsPrice = items.reduce((sum, item) => sum + item.price * item.quantity, 0)
@@ -45,14 +47,14 @@ export default function CartAddItem({ itemId }: { itemId: string }) {
             <div>
               <h3 className='text-xl font-bold flex gap-2 my-2'>
                 <CheckCircle2Icon className='h-6 w-6 text-green-700' />
-                Added to cart
+                {t('Added to cart')}
               </h3>
               <p className='text-sm'>
-                <span className='font-bold'> Color: </span>{' '}
+                <span className='font-bold'> {t('Color')}: </span>{' '}
                 {item.color ?? '-'}
               </p>
               <p className='text-sm'>
-                <span className='font-bold'> Size: </span>{' '}
+                <span className='font-bold'> {t('Size')}: </span>{' '}
                 {item.size ?? '-'}
               </p>
             </div>
@@ -64,14 +66,16 @@ export default function CartAddItem({ itemId }: { itemId: string }) {
               <div className='flex justify-center items-center'>
                 {itemsPrice < SHIPPING_CONFIG.FREE_SHIPPING_MIN_PRICE ? (
                   <div className='text-center '>
-                    Add{' '}
+                     {t('Cart.Add')}{' '}
                     <span className='text-green-700'>
                       <ProductPrice
                         price={SHIPPING_CONFIG.FREE_SHIPPING_MIN_PRICE - itemsPrice}
                         plain
                       />
                     </span>{' '}
-                    of eligible items to your order to qualify for FREE Shipping
+                    {t(
+                      'of eligible items to your order to qualify for FREE Shipping'
+                    )}
                   </div>
                 ) : (
                   <div className='flex items-center'>
@@ -103,7 +107,7 @@ export default function CartAddItem({ itemId }: { itemId: string }) {
                     'rounded-full w-full'
                   )}
                 >
-                  Go to Cart
+                {t('Cart.Go to Cart')}
                 </Link>
               </div>
             </div>

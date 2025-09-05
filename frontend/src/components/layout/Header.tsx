@@ -7,9 +7,26 @@ import data from '@/lib/data'
 import Sidebar from '@/components/shared/header/sidebar'
 import { BRAND_CONFIG } from '@/lib/constants'
 
+import { getTranslations } from 'next-intl/server'
+
+
 export default async function Header() {
   const categories = await fetchCategories(); // returns array of { name, slug, ... }
-  
+  const t = await getTranslations('Header')
+
+
+  const headerMenuItems = [
+    { id: 'Today\'s Deal', href: '/search?tag=todays-deal' },
+    { id: 'New Arrivals', href: '/search?tag=new-arrival' },
+    { id: 'Featured Products', href: '/search?tag=featured' },
+    { id: 'Best Sellers', href: '/search?tag=best-seller' },
+    { id: 'Browsing History', href: '/#browsing-history' },
+    { id: 'Your Orders', href: '/account/customer/orders' },
+    { id: 'Affiliate Products', href: '/account/affiliate/products' },
+    { id: 'Customer Service', href: '/page/customer-service' },
+    { id: 'About Us', href: '/page/about-us' },
+    { id: 'Help', href: '/page/help' },
+  ]
   return (
     <header className='bg-black  text-white'>
       <div className='px-2'>
@@ -29,19 +46,19 @@ export default async function Header() {
         </Link>
       </div>
 
-          <div className='hidden md:block flex-1 max-w-xl'>
+          <div className='hidden md:block flex-1 max-w-xl' >
             <Search />
           </div>
           <Menu />
         </div>
-        <div className='md:hidden block py-2'>
+        <div className='md:hidden block py-2' >
           <Search />
         </div>
       </div>
       <div className='flex items-center px-3 mb-[1px]  bg-gray-800'>
         <Sidebar categories={categories.map(c => ({ name: c.name, slug: c.slug }))} />
         <div className='flex items-center flex-wrap gap-3 overflow-hidden   max-h-[42px]'>
-          {data.headerMenus.map((menu) => (
+          {/* {data.headerMenus.map((menu) => (
           <Link
               href={menu.href}
               key={menu.href}
@@ -49,6 +66,15 @@ export default async function Header() {
             >
               {menu.name}
           </Link>
+          ))} */}
+           {headerMenuItems.map((menu) => (
+            <Link
+              href={menu.href}
+              key={menu.href}
+              className='header-button !p-2'
+            >
+              {t(menu.id)}
+            </Link>
           ))}
           </div>
       </div>

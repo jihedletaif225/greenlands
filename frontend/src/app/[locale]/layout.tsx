@@ -1,9 +1,11 @@
 
-// src/app/layout.tsx
+// src/app/[locale]/layout.tsx
 import type { Metadata } from "next";
 import { Suspense } from "react";
+
 import { Inter as FontSans } from "next/font/google";
 import "./globals.css";
+import { getDirection } from '@/i18n-config'
 
 // Mantine
 import { MantineProvider } from "@mantine/core";
@@ -15,6 +17,7 @@ import { Toaster as SonnerToaster } from 'sonner'; // Import Sonner's Toaster
 // Contexts
 import { AuthProvider } from "@/contexts/AuthContext";
 import { LanguageProvider } from "@/contexts/LanguageContext";
+import { getMessages } from 'next-intl/server';
 
 // Layout Components
 import Header from "@/components/layout/Header";
@@ -60,13 +63,34 @@ const criticalRoutes = [
   '/sign-up'
 ]
 
-export default function RootLayout({
-  children,
-}: Readonly<{ 
+import {NextIntlClientProvider, hasLocale} from 'next-intl';
+import {notFound} from 'next/navigation';
+import {routing} from '@/i18n/routing';
+import {setRequestLocale} from 'next-intl/server';
+type Props = {
   children: React.ReactNode;
-}>) {
+  params: {locale: string};
+};
+ 
+export function generateStaticParams() {
+  return routing.locales.map((locale) => ({locale}));
+}
+
+export default async function LocaleLayout({children, params}: Props) {
+
+   const {locale} = await params;
+
+  if (!hasLocale(routing.locales, locale)) {
+    notFound();
+  }
+  setRequestLocale(locale);
+  const messages = await getMessages();
+  // const dir = locale === "ar" ? "rtl" : "ltr";
+
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html  lang={locale}
+      dir={getDirection(locale) === 'rtl' ? 'rtl' : 'ltr'}
+      suppressHydrationWarning >
       <head>
         {/* Preload critical resources */}
         <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -80,7 +104,7 @@ export default function RootLayout({
       <body className={`${inter.className} bg-gray-50 text-gray-900`}>
         <ColorProvider
           attribute="class"
-          // defaultTheme="systeem"
+          // defaultTheme="system"
           enableSystem
           disableTransitionOnChange
         >
@@ -93,13 +117,14 @@ export default function RootLayout({
                   <AffiliateTracker />
                   <RoutePrefetcher routes={criticalRoutes} />
                 </Suspense>
-                {/* <AppInitializer> */}
+                <NextIntlClientProvider locale={locale} messages={messages}>
                   <div className='flex flex-col min-h-screen'>
                     <Header />
                     <main className='flex-1 flex flex-col p-4'>{children}</main>
                     <Footer />
                   </div>
-                {/* </AppInitializer> */}
+                </NextIntlClientProvider>
+               
               </AuthProvider>
             </LanguageProvider>
           </MantineProvider>

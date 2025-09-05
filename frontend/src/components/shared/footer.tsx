@@ -8,14 +8,15 @@ import useSettingStore from '@/hooks/use-setting-store'
 import { Select, SelectContent, SelectItem, SelectTrigger } from '../ui/select'
 
 import { SelectValue } from '@radix-ui/react-select'
+import { useLocale, useTranslations } from 'next-intl'
 // Comment out or remove these lines if you're not using i18n yet
-// import { usePathname, useRouter } from '@/i18n/routing'
-// import { i18n } from '../../../i18n-config'
+ import { usePathname, useRouter } from '@/i18n/navigation'
+import { i18n } from '@/i18n-config'
 
 export default function Footer() {
   // Comment out or remove these lines
-  // const router = useRouter()
-  // const pathname = usePathname()
+  const router = useRouter()
+  const pathname = usePathname()
 
   const {
     setting: { site, availableCurrencies, currency },
@@ -23,10 +24,12 @@ export default function Footer() {
   } = useSettingStore()
 
   // Comment out or remove this line
-  // const { locales } = i18n
+  const { locales } = i18n
 
+  const locale = useLocale()
+  const t = useTranslations()
   return (
-    <footer className='bg-black text-white underline-link'>
+    <footer className='bg-black text-white underline-link' suppressHydrationWarning>
       <div className='w-full'>
         <Button
           variant='ghost'
@@ -34,61 +37,60 @@ export default function Footer() {
           onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
         >
           <ChevronUp className='mr-2 h-4 w-4' />
-          {/* {t('Footer.Back to top')} */}
-          Back to top {/* Replace with static text for now */}
+          {t('Footer.Back to top')}
         </Button>
         <div className='grid grid-cols-1 md:grid-cols-3 gap-6 p-6 max-w-7xl mx-auto'>
           <div>
-            <h3 className='font-bold mb-2'>{/* {t('Footer.Get to Know Us')} */}Get to Know Us</h3>
+            <h3 className='font-bold mb-2'>{t('Footer.Get to Know Us')}</h3>
             <ul className='space-y-2'>
               <li>
-                <Link href='/page/careers'>Careers</Link>
+                <Link href='/page/careers'>{t('Footer.Careers')}</Link>
               </li>
               <li>
-                <Link href='/page/blog'>Blog</Link>
+                <Link href='/page/blog'>{t('Footer.Blog')}</Link>
               </li>
               <li>
                 <Link href='/page/about-us'>
-                  About {site.name} {/* Use site.name directly */}
+                  {t('Footer.About Us', { siteName: site.name })}
                 </Link>
               </li>
             </ul>
           </div>
           <div>
-            <h3 className='font-bold mb-2'>{/* {t('Footer.Make Money with Us')} */}Make Money with Us</h3>
+            <h3 className='font-bold mb-2'>{t('Footer.Make Money with Us')}</h3>
             <ul className='space-y-2'>
               <li>
                 <Link href='/page/sell'>
-                  Sell products on {site.name} {/* Use site.name directly */}
+                  {t('Footer.Sell products on', { siteName: site.name })}
                 </Link>
               </li>
               <li>
                 <Link href='/page/become-affiliate'>
-                  Become an Affiliate
+                  {t('Footer.Become an Affiliate')}
                 </Link>
               </li>
               <li>
                 <Link href='/page/advertise'>
-                  Advertise Your Products
+                  {t('Footer.Advertise Your Products')}
                 </Link>
               </li>
             </ul>
           </div>
           <div>
-            <h3 className='font-bold mb-2'>{/* {t('Footer.Let Us Help You')} */}Let Us Help You</h3>
+            <h3 className='font-bold mb-2'>{t('Footer.Let Us Help You')}</h3>
             <ul className='space-y-2'>
               <li>
                 <Link href='/page/shipping'>
-                  Shipping Rates & Policies
+                  {t('Footer.Shipping Rates & Policies')}
                 </Link>
               </li>
               <li>
                 <Link href='/page/returns-policy'>
-                  Returns & Replacements
+                  {t('Footer.Returns & Replacements')}
                 </Link>
               </li>
               <li>
-                <Link href='/page/help'>Help</Link>
+                <Link href='/page/help'>{t('Footer.Help')}</Link>
               </li>
             </ul>
           </div>
@@ -108,7 +110,7 @@ export default function Footer() {
                 }}
               />{' '}
               {/* This is the language switcher. Comment it out or remove it */}
-              {/*
+              
               <Select
                 value={locale} // 'locale' would also need to be defined
                 onValueChange={(value) => {
@@ -116,7 +118,7 @@ export default function Footer() {
                 }}
               >
                 <SelectTrigger>
-                  <SelectValue placeholder="Select a language" />
+                  <SelectValue placeholder={t('Footer.Select a language')} />
                 </SelectTrigger>
                 <SelectContent>
                   {locales.map((lang, index) => (
@@ -132,7 +134,7 @@ export default function Footer() {
                   ))}
                 </SelectContent>
               </Select>
-              */}
+             
               <Select
                 value={currency}
                 onValueChange={(value) => {
@@ -141,7 +143,7 @@ export default function Footer() {
                 }}
               >
                 <SelectTrigger>
-                  <SelectValue placeholder="Select a currency" /> {/* Static placeholder */}
+                  <SelectValue placeholder={t('Footer.Select a currency')} /> {/* Static placeholder */}
                 </SelectTrigger>
                 <SelectContent>
                   {availableCurrencies
@@ -160,10 +162,10 @@ export default function Footer() {
       <div className='p-4'>
         <div className='flex justify-center gap-3 text-sm'>
           <Link href='/page/conditions-of-use'>
-            Conditions of Use
+            {t('Footer.Conditions of Use')}
           </Link>
-          <Link href='/page/privacy-policy'>Privacy Notice</Link>
-          <Link href='/page/help'>Help</Link>
+          <Link href='/page/privacy-policy'>{t('Footer.Privacy Notice')}</Link>
+          <Link href='/page/help'>{t('Footer.Help')}</Link>
         </div>
         <div className='flex justify-center text-sm'>
           <p> © {site.copyright}</p>

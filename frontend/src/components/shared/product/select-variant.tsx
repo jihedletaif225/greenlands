@@ -1,8 +1,12 @@
+// 'use client'
 import { Button } from '@/components/ui/button'
 import { Product } from '@/types'
 import Link from 'next/link'
+// import { useTranslations } from 'next-intl'
+import { getTranslations } from 'next-intl/server' 
 
-export default function SelectVariant({
+
+export default async function SelectVariant({
   product,
   size,
   color,
@@ -13,12 +17,12 @@ export default function SelectVariant({
 }) {
   const selectedColor = color || product.colors?.[0] || ''
   const selectedSize = size || product.sizes?.[0] || ''
-
+  const t = await getTranslations('Product')
   return (
     <>
       {product.colors && product.colors.length > 0 && (
         <div className='space-x-2 space-y-2'>
-          <div>Color:</div>
+          <div>{t('Color')}:</div>
           {product.colors.map((x: string) => {
             const params: Record<string, string> = { color: x }
             if (selectedSize) params.size = selectedSize
@@ -52,7 +56,7 @@ export default function SelectVariant({
       )}
       {product.sizes && product.sizes.length > 0 && (
         <div className='mt-2 space-x-2 space-y-2'>
-          <div>Size:</div>
+          <div>{t('Size')}:</div>
           {product.sizes.map((x: string) => {
             const params: Record<string, string> = { size: x }
             if (selectedColor) params.color = selectedColor
