@@ -1,4 +1,4 @@
-import { EllipsisVertical } from 'lucide-react'
+import { Menu as MenuIcon } from 'lucide-react'
 import {
   Sheet,
   SheetContent,
@@ -14,29 +14,33 @@ import LanguageSwitcher from './language-switcher'
 
 const Menu = ({ forAdmin = false }: { forAdmin?: boolean }) => {
   return (
-    <div className='flex justify-end'>
-      <nav className='md:flex gap-3 hidden w-full'>
+    <div className='flex items-center gap-2'>
+      {/* Desktop Menu */}
+      <nav className='hidden md:flex items-center gap-4'>
         <LanguageSwitcher />
-        <ThemeSwitcher />
         <UserButton />
-        {forAdmin ? null : <CartButton />}
+        {!forAdmin && <CartButton />}
       </nav>
+
+      {/* Mobile Menu */}
       <nav className='md:hidden'>
         <Sheet>
-          <SheetTrigger className='align-middle header-button'>
-            <EllipsisVertical className='h-6 w-6' />
+          <SheetTrigger className='header-button'>
+            <MenuIcon className='h-6 w-6' />
           </SheetTrigger>
-          <SheetContent className='bg-black text-white  flex flex-col items-start  '>
-            <SheetHeader className='w-full'>
-              <div className='flex items-center justify-between '>
-                <SheetTitle className='  '>{'Header.Site Menu'}</SheetTitle>
-                <SheetDescription></SheetDescription>
-              </div>
+          <SheetContent className='bg-[#0f1111] text-white border-[#232f3e]'>
+            <SheetHeader className='text-left'>
+              <SheetTitle className='text-white text-lg'>Menu</SheetTitle>
+              <SheetDescription className='text-[#cccccc]'>
+                Access your account and preferences
+              </SheetDescription>
             </SheetHeader>
-            <LanguageSwitcher />
-            <ThemeSwitcher />
-            <UserButton />
-            <CartButton />
+            <div className='flex flex-col gap-4 mt-6'>
+              <LanguageSwitcher />
+              <UserButton />
+              {!forAdmin && <CartButton />}
+              <ThemeSwitcher />
+            </div>
           </SheetContent>
         </Sheet>
       </nav>

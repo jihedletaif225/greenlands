@@ -1,47 +1,73 @@
-// src/app/account/admin/orders/page.tsx
 'use client';
 
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import Link from 'next/link';
-import {
-    Container, Title, Text, Table, Pagination, LoadingOverlay, Alert,
-    Group, Select, TextInput, ActionIcon, Anchor, Badge, Box, Tooltip
-} from '@mantine/core';
-import { useDebouncedValue } from '@mantine/hooks';
-import {
-    IconAlertCircle, IconSearch, IconFilter, IconX, IconChevronUp, IconChevronDown, IconSelector, IconEye
-} from '@tabler/icons-react';
-
-// Assuming your Axios instance is correctly configured
 import api from '@/utils/axios';
-import { formatDate } from '@/utils/formatters'; // Assuming you have a date formatter utility
+import { formatDate } from '@/utils/formatters';
 import { formatCurrency } from '@/utils/currency';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { useDebounce } from '@/hooks/use-debounce';
+import { getOrderStatusInfo } from '@/lib/order-status-utils';
+import {
+    AlertCircle, Search, Filter, X, ChevronUp, ChevronDown, ChevronsUpDown, Eye, Package
+} from 'lucide-react';
+
+import {
+    Table,
+    TableBody,
+    TableCell,
+    TableHead,
+    TableHeader,
+    TableRow,
+} from "@/components/ui/table"
+import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from "@/components/ui/select"
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
+import {
+    Pagination,
+    PaginationContent,
+    PaginationItem,
+    PaginationLink,
+    PaginationNext,
+    PaginationPrevious,
+} from "@/components/ui/pagination"
+import {
+    Tooltip,
+    TooltipContent,
+    TooltipProvider,
+    TooltipTrigger,
+} from "@/components/ui/tooltip"
+import { Loader2 } from 'lucide-react';
 
 // --- Constants ---
-const PAGE_SIZE = 15; // Number of orders per page
-const DEBOUNCE_TIME = 300; // Milliseconds for search input debounce
+const PAGE_SIZE = 15;
+const DEBOUNCE_TIME = 300;
 
 // --- Types ---
-// Simplified User type for Order list display
 interface OrderUser {
     id: number;
     username: string;
-    email?: string; // Optional email display
+    email?: string;
 }
 
-// Simplified Order type matching AdminOrderSerializer fields needed for the list
 interface Order {
     id: number;
     user: OrderUser;
-    total_amount: string | number; // Comes as string from DecimalField
-    status: string; // Use the exact status values from your Order model (e.g., 'PENDING', 'PAID')
+    total_amount: string | number;
+    status: string;
     payment_method: string;
-    created_at: string; // ISO date string
-    updated_at: string; // ISO date string
+    created_at: string;
+    updated_at: string;
 }
 
-// Type for the API response structure (assuming DRF pagination)
 interface PaginatedOrdersResponse {
     count: number;
     next: string | null;
@@ -49,24 +75,38 @@ interface PaginatedOrdersResponse {
     results: Order[];
 }
 
-// Type for sorting state
 interface SortState {
-    column: keyof Order | 'user__username' | null; // Allow sorting by nested user username
+    column: keyof Order | 'user__username' | null;
     direction: 'asc' | 'desc';
 }
 
 // --- Helper Functions ---
-// (You might move these to a utils file)
-const getOrderStatusColor = (status: string): string => {
+const getOrderStatusVariant = (status: string): "default" | "secondary" | "destructive" | "outline" => {
+    const statusInfo = getOrderStatusInfo(status);
     switch (status?.toUpperCase()) {
-        case 'PENDING': return 'yellow';
-        case 'PAID': return 'lime';
-        case 'PROCESSING': return 'blue';
-        case 'SHIPPED': return 'cyan';
-        case 'DELIVERED': return 'green';
-        case 'CANCELLED': return 'gray';
-        case 'FAILED': return 'red';
-        default: return 'gray';
+        case 'PENDING': return 'secondary';
+        case 'PAID': return 'default';
+        case 'PROCESSING': return 'secondary';
+        case 'SHIPPED': return 'outline';
+        case 'DELIVERED': return 'default';
+        case 'CANCELLED': return 'secondary';
+        case 'FAILED': return 'destructive';
+        default: return 'outline';
+    }
+};
+
+const getOrderStatusClass = (status: string): string => {
+    const statusInfo = getOrderStatusInfo(status);
+    // Use the utility but keep existing color scheme
+    switch (status?.toUpperCase()) {
+        case 'PENDING': return 'bg-yellow-100 text-yellow-800 hover:bg-yellow-200 border-yellow-200';
+        case 'PAID': return 'bg-lime-100 text-lime-800 hover:bg-lime-200 border-lime-200';
+        case 'PROCESSING': return 'bg-blue-100 text-blue-800 hover:bg-blue-200 border-blue-200';
+        case 'SHIPPED': return 'bg-cyan-100 text-cyan-800 hover:bg-cyan-200 border-cyan-200';
+        case 'DELIVERED': return 'bg-green-100 text-green-800 hover:bg-green-200 border-green-200';
+        case 'CANCELLED': return 'bg-gray-100 text-gray-800 hover:bg-gray-200 border-gray-200';
+        case 'FAILED': return 'bg-red-100 text-red-800 hover:bg-red-200 border-red-200';
+        default: return '';
     }
 };
 
@@ -74,14 +114,13 @@ const getOrderStatusColor = (status: string): string => {
 export default function AdminOrdersPage() {
     const { currentCurrency } = useLanguage();
 
-    // Helper function for currency formatting with current currency
-  const formatCurrencyWithContext = useCallback(
+    const formatCurrencyWithContext = useCallback(
         (amount: string | number): string => {
             const numericAmount = typeof amount === 'string' ? parseFloat(amount) : amount;
             if (isNaN(numericAmount)) return 'N/A';
             return formatCurrency(numericAmount, currentCurrency);
         },
-        [currentCurrency] // Dependency: only recreate if currentCurrency changes
+        [currentCurrency]
     );
 
     // --- State ---
@@ -92,24 +131,21 @@ export default function AdminOrdersPage() {
     const [currentPage, setCurrentPage] = useState(1);
 
     // Filtering State
-    const [statusFilter, setStatusFilter] = useState<string | null>(null); // e.g., 'PENDING'
+    const [statusFilter, setStatusFilter] = useState<string | null>(null);
 
     // Searching State
     const [searchTerm, setSearchTerm] = useState('');
-    const [debouncedSearchTerm] = useDebouncedValue(searchTerm, DEBOUNCE_TIME);
+    const debouncedSearchTerm = useDebounce(searchTerm, DEBOUNCE_TIME);
 
     // Sorting State
     const [sortBy, setSortBy] = useState<SortState>({ column: 'created_at', direction: 'desc' });
 
     // --- Data Fetching ---
-            // --- Data Fetching ---
     const fetchOrders = useCallback(async () => {
         setIsLoading(true);
         setError(null);
 
-        // --- *** ADD THIS SECTION BACK *** ---
-        // Construct query parameters
-        const params = new URLSearchParams(); // <<< DECLARE params HERE
+        const params = new URLSearchParams();
         params.append('page', currentPage.toString());
         params.append('page_size', PAGE_SIZE.toString());
 
@@ -121,18 +157,14 @@ export default function AdminOrdersPage() {
         }
         if (sortBy.column) {
             const prefix = sortBy.direction === 'desc' ? '-' : '';
-            // Ensure the column name sent matches backend expectations (e.g., user__username)
             params.append('ordering', `${prefix}${sortBy.column}`);
         }
-        // --- *** END ADDED SECTION *** ---
 
         try {
-            // Now 'params' exists and is populated before being used here
             const response = await api.get<PaginatedOrdersResponse>('/admin/orders/', {
-                params: params // Explicitly assign the 'params' variable
+                params: params
             });
 
-            // Fallback logic remains the same
             const resultsData = Array.isArray(response.data?.results) ? response.data.results : [];
             setOrders(resultsData);
             setTotalOrders(response.data?.count || 0);
@@ -147,21 +179,17 @@ export default function AdminOrdersPage() {
         } finally {
             setIsLoading(false);
         }
-        // Ensure all dependencies used INSIDE the callback are listed here
     }, [currentPage, statusFilter, debouncedSearchTerm, sortBy]);
 
     // --- Effects ---
-    // Set document title
     useEffect(() => {
         document.title = 'Manage Orders - Admin Dashboard';
     }, []);
 
-    // Fetch orders on initial load and when dependencies change
     useEffect(() => {
         fetchOrders();
-    }, [fetchOrders]); // fetchOrders is memoized by useCallback
+    }, [fetchOrders]);
 
-    // Reset to page 1 when filters or search term change
     useEffect(() => {
         setCurrentPage(1);
     }, [statusFilter, debouncedSearchTerm]);
@@ -172,7 +200,7 @@ export default function AdminOrdersPage() {
     };
 
     const handleStatusFilterChange = (value: string | null) => {
-        setStatusFilter(value);
+        setStatusFilter(value === 'all' ? null : value);
     };
 
     const handleSearchChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -182,14 +210,11 @@ export default function AdminOrdersPage() {
     const clearFilters = () => {
         setStatusFilter(null);
         setSearchTerm('');
-        // Optionally reset sorting too, or keep it
-        // setSortBy({ column: 'created_at', direction: 'desc' });
     };
 
     const handleSort = (column: SortState['column']) => {
         if (!column) return;
         setSortBy(currentSort => {
-            // If sorting the same column, reverse direction, otherwise sort ascending
             const direction = (currentSort.column === column && currentSort.direction === 'asc') ? 'desc' : 'asc';
             return { column, direction };
         });
@@ -198,163 +223,216 @@ export default function AdminOrdersPage() {
     // --- Render Helpers ---
     const renderSortIcon = (column: SortState['column']) => {
         if (sortBy.column !== column) {
-            return <IconSelector size={14} stroke={1.5} />;
+            return <ChevronsUpDown className="ml-2 h-4 w-4" />;
         }
-        return sortBy.direction === 'asc' ? <IconChevronUp size={14} stroke={1.5} /> : <IconChevronDown size={14} stroke={1.5} />;
+        return sortBy.direction === 'asc' ? <ChevronUp className="ml-2 h-4 w-4" /> : <ChevronDown className="ml-2 h-4 w-4" />;
     };
 
-    // Memoize table rows to potentially improve performance if needed, though likely minor here
-    const tableRows = useMemo(() => orders.map((order) => (
-        <Table.Tr key={order.id}>
-            <Table.Td>
-                <Anchor component={Link} href={`/account/admin/orders/${order.id}`} size="sm">
-                    #{order.id}
-                </Anchor>
-            </Table.Td>
-            <Table.Td>
-                <Tooltip label={order.user.email || 'No email'} position="top-start" withArrow>
-                    <Text size="sm">{order.user.username}</Text>
-                </Tooltip>
-            </Table.Td>
-            <Table.Td>
-                <Badge color={getOrderStatusColor(order.status)} variant="light" size="sm">
-                    {order.status}
-                </Badge>
-            </Table.Td>
-            <Table.Td ta="right">{formatCurrencyWithContext(order.total_amount)}</Table.Td>
-            <Table.Td>{formatDate(order.created_at)}</Table.Td>
-            <Table.Td>
-                <ActionIcon
-                    variant="subtle"
-                    color="blue"
-                    component={Link}
-                    href={`/account/admin/orders/${order.id}`}
-                    aria-label={`View details for order ${order.id}`}
-                >
-                    <IconEye size={18} stroke={1.5} />
-                </ActionIcon>
-            </Table.Td>
-        </Table.Tr>
-    )), [orders, formatCurrencyWithContext]); // Dependencies: orders array and formatCurrencyWithContext function
+    const totalPages = Math.ceil(totalOrders / PAGE_SIZE);
 
-    // --- Main Render ---
     return (
-        <Container size="xl" my="xl">
-            <Title order={2} mb="lg">Manage Orders</Title>
+        <div className="container mx-auto py-10 px-4">
+            <div className="mb-8">
+                <h2 className="text-3xl font-bold flex items-center gap-2">
+                    <Package className="h-8 w-8" />
+                    Manage Orders
+                </h2>
+                <p className="text-muted-foreground mt-2">
+                    View and manage customer orders.
+                </p>
+            </div>
 
             {/* Filter and Search Controls */}
-            <Group justify="space-between" mb="lg">
-                <Group>
+            <div className="flex flex-col sm:flex-row gap-4 mb-6 justify-between items-start sm:items-center">
+                <div className="flex gap-2 w-full sm:w-auto">
                     <Select
-                        label="Status"
-                        placeholder="Filter by status"
-                        leftSection={<IconFilter size={16} />}
-                        data={[
-                            // Populate with actual status choices from your Order model
-                            { value: 'PENDING', label: 'Pending' },
-                            { value: 'PAID', label: 'Paid' },
-                            { value: 'PROCESSING', label: 'Processing' },
-                            { value: 'SHIPPED', label: 'Shipped' },
-                            { value: 'DELIVERED', label: 'Delivered' },
-                            { value: 'CANCELLED', label: 'Cancelled' },
-                            { value: 'FAILED', label: 'Failed' },
-                        ]}
-                        value={statusFilter}
-                        onChange={handleStatusFilterChange}
-                        clearable
-                        size="xs"
-                    />
+                        value={statusFilter || "all"}
+                        onValueChange={handleStatusFilterChange}
+                    >
+                        <SelectTrigger className="w-[180px]">
+                            <SelectValue placeholder="Filter by status" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="all">All Statuses</SelectItem>
+                            <SelectItem value="PENDING">Pending</SelectItem>
+                            <SelectItem value="PAID">Paid</SelectItem>
+                            <SelectItem value="PROCESSING">Processing</SelectItem>
+                            <SelectItem value="SHIPPED">Shipped</SelectItem>
+                            <SelectItem value="DELIVERED">Delivered</SelectItem>
+                            <SelectItem value="CANCELLED">Cancelled</SelectItem>
+                            <SelectItem value="FAILED">Failed</SelectItem>
+                        </SelectContent>
+                    </Select>
                     {(statusFilter || searchTerm) && (
-                        <ActionIcon onClick={clearFilters} variant="default" size="lg" aria-label="Clear filters" mt="xl">
-                            <IconX size={18} />
-                        </ActionIcon>
+                        <Button variant="ghost" size="icon" onClick={clearFilters} aria-label="Clear filters">
+                            <X className="h-4 w-4" />
+                        </Button>
                     )}
-                </Group>
-                <TextInput
-                    label="Search"
-                    placeholder="Search ID, user, email, product..."
-                    leftSection={<IconSearch size={16} />}
-                    value={searchTerm}
-                    onChange={handleSearchChange}
-                    size="xs"
-                    style={{ width: '300px' }}
-                />
-            </Group>
+                </div>
+                <div className="relative w-full sm:w-[300px]">
+                    <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
+                    <Input
+                        placeholder="Search ID, user, email..."
+                        value={searchTerm}
+                        onChange={handleSearchChange}
+                        className="pl-8"
+                    />
+                </div>
+            </div>
 
             {/* Loading and Error States */}
-            <Box pos="relative">
-                <LoadingOverlay visible={isLoading} zIndex={1000} overlayProps={{ radius: "sm", blur: 2 }} />
+            <div className="relative min-h-[200px]">
+                {isLoading && (
+                    <div className="absolute inset-0 bg-background/50 flex items-center justify-center z-10">
+                        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+                    </div>
+                )}
 
                 {error && (
-                    <Alert icon={<IconAlertCircle size="1rem" />} title="Error Loading Orders" color="red" mb="lg" withCloseButton onClose={() => setError(null)}>
-                        {error}
+                    <Alert variant="destructive" className="mb-6">
+                        <AlertCircle className="h-4 w-4" />
+                        <AlertTitle>Error Loading Orders</AlertTitle>
+                        <AlertDescription>{error}</AlertDescription>
                     </Alert>
                 )}
 
                 {/* Orders Table */}
                 {!error && (
-                    <>
-                        <Table striped highlightOnHover withTableBorder withColumnBorders verticalSpacing="xs">
-                            <Table.Thead>
-                                <Table.Tr>
-                                    {/* Add onClick handlers for sorting */}
-                                    <Table.Th
+                    <div className="rounded-md border">
+                        <Table>
+                            <TableHeader>
+                                <TableRow>
+                                    <TableHead
+                                        className="cursor-pointer hover:bg-muted/50"
                                         onClick={() => handleSort('id')}
-                                        style={{ cursor: 'pointer' }}
                                     >
-                                        <Group gap="xs" wrap="nowrap">ID {renderSortIcon('id')}</Group>
-                                    </Table.Th>
-                                    <Table.Th
+                                        <div className="flex items-center">ID {renderSortIcon('id')}</div>
+                                    </TableHead>
+                                    <TableHead
+                                        className="cursor-pointer hover:bg-muted/50"
                                         onClick={() => handleSort('user__username')}
-                                        style={{ cursor: 'pointer' }}
                                     >
-                                        <Group gap="xs" wrap="nowrap">Customer {renderSortIcon('user__username')}</Group>
-                                    </Table.Th>
-                                    <Table.Th
+                                        <div className="flex items-center">Customer {renderSortIcon('user__username')}</div>
+                                    </TableHead>
+                                    <TableHead
+                                        className="cursor-pointer hover:bg-muted/50"
                                         onClick={() => handleSort('status')}
-                                        style={{ cursor: 'pointer' }}
                                     >
-                                        <Group gap="xs" wrap="nowrap">Status {renderSortIcon('status')}</Group>
-                                    </Table.Th>
-                                    <Table.Th
-                                        ta="right"
+                                        <div className="flex items-center">Status {renderSortIcon('status')}</div>
+                                    </TableHead>
+                                    <TableHead
+                                        className="cursor-pointer hover:bg-muted/50 text-right"
                                         onClick={() => handleSort('total_amount')}
-                                        style={{ cursor: 'pointer' }}
                                     >
-                                        <Group gap="xs" wrap="nowrap" justify="flex-end">Total {renderSortIcon('total_amount')}</Group>
-                                    </Table.Th>
-                                    <Table.Th
+                                        <div className="flex items-center justify-end">Total {renderSortIcon('total_amount')}</div>
+                                    </TableHead>
+                                    <TableHead
+                                        className="cursor-pointer hover:bg-muted/50"
                                         onClick={() => handleSort('created_at')}
-                                        style={{ cursor: 'pointer' }}
                                     >
-                                        <Group gap="xs" wrap="nowrap">Date Placed {renderSortIcon('created_at')}</Group>
-                                    </Table.Th>
-                                    <Table.Th>Actions</Table.Th>
-                                </Table.Tr>
-                            </Table.Thead>
-                            <Table.Tbody>
-                                {tableRows.length > 0 ? tableRows : (
-                                    <Table.Tr>
-                                        <Table.Td colSpan={6} ta="center">No orders found.</Table.Td>
-                                    </Table.Tr>
+                                        <div className="flex items-center">Date Placed {renderSortIcon('created_at')}</div>
+                                    </TableHead>
+                                    <TableHead>Actions</TableHead>
+                                </TableRow>
+                            </TableHeader>
+                            <TableBody>
+                                {orders.length > 0 ? (
+                                    orders.map((order) => (
+                                        <TableRow key={order.id}>
+                                            <TableCell>
+                                                <Link href={`/account/admin/orders/${order.id}`} className="font-medium hover:underline text-primary">
+                                                    #{order.id}
+                                                </Link>
+                                            </TableCell>
+                                            <TableCell>
+                                                <TooltipProvider>
+                                                    <Tooltip>
+                                                        <TooltipTrigger asChild>
+                                                            <span className="cursor-help">{order.user.username}</span>
+                                                        </TooltipTrigger>
+                                                        <TooltipContent>
+                                                            <p>{order.user.email || 'No email'}</p>
+                                                        </TooltipContent>
+                                                    </Tooltip>
+                                                </TooltipProvider>
+                                            </TableCell>
+                                            <TableCell>
+                                                <Badge
+                                                    variant={getOrderStatusVariant(order.status)}
+                                                    className={getOrderStatusClass(order.status)}
+                                                >
+                                                    {order.status}
+                                                </Badge>
+                                            </TableCell>
+                                            <TableCell className="text-right font-medium">
+                                                {formatCurrencyWithContext(order.total_amount)}
+                                            </TableCell>
+                                            <TableCell>{formatDate(order.created_at)}</TableCell>
+                                            <TableCell>
+                                                <Button variant="ghost" size="icon" asChild>
+                                                    <Link href={`/account/admin/orders/${order.id}`} aria-label={`View details for order ${order.id}`}>
+                                                        <Eye className="h-4 w-4" />
+                                                    </Link>
+                                                </Button>
+                                            </TableCell>
+                                        </TableRow>
+                                    ))
+                                ) : (
+                                    <TableRow>
+                                        <TableCell colSpan={6} className="h-24 text-center">
+                                            No orders found.
+                                        </TableCell>
+                                    </TableRow>
                                 )}
-                            </Table.Tbody>
+                            </TableBody>
                         </Table>
-
-                        {/* Pagination */}
-                        {totalOrders > PAGE_SIZE && (
-                            <Group justify="center" mt="lg">
-                                <Pagination
-                                    total={Math.ceil(totalOrders / PAGE_SIZE)}
-                                    value={currentPage}
-                                    onChange={handlePageChange}
-                                    siblings={1} // Adjust as needed
-                                />
-                            </Group>
-                        )}
-                    </>
+                    </div>
                 )}
-            </Box>
-        </Container>
+
+                {/* Pagination */}
+                {!error && totalPages > 1 && (
+                    <div className="mt-4">
+                        <Pagination>
+                            <PaginationContent>
+                                <PaginationItem>
+                                    <PaginationPrevious
+                                        href="#"
+                                        onClick={(e) => { e.preventDefault(); if (currentPage > 1) handlePageChange(currentPage - 1); }}
+                                        aria-disabled={currentPage === 1}
+                                        className={currentPage === 1 ? "pointer-events-none opacity-50" : ""}
+                                    />
+                                </PaginationItem>
+                                {Array.from({ length: totalPages }).map((_, i) => {
+                                    if (totalPages > 10 && Math.abs(currentPage - (i + 1)) > 2 && i !== 0 && i !== totalPages - 1) {
+                                        if (i === 1 || i === totalPages - 2) return <PaginationItem key={i}><span className="px-2">...</span></PaginationItem>;
+                                        return null;
+                                    }
+
+                                    return (
+                                        <PaginationItem key={i}>
+                                            <PaginationLink
+                                                href="#"
+                                                isActive={currentPage === i + 1}
+                                                onClick={(e) => { e.preventDefault(); handlePageChange(i + 1); }}
+                                            >
+                                                {i + 1}
+                                            </PaginationLink>
+                                        </PaginationItem>
+                                    );
+                                })}
+                                <PaginationItem>
+                                    <PaginationNext
+                                        href="#"
+                                        onClick={(e) => { e.preventDefault(); if (currentPage < totalPages) handlePageChange(currentPage + 1); }}
+                                        aria-disabled={currentPage === totalPages}
+                                        className={currentPage === totalPages ? "pointer-events-none opacity-50" : ""}
+                                    />
+                                </PaginationItem>
+                            </PaginationContent>
+                        </Pagination>
+                    </div>
+                )}
+            </div>
+        </div>
     );
 }

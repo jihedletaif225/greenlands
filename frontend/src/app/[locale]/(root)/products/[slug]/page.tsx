@@ -26,9 +26,9 @@ export async function generateMetadata({
 }) {
   const t = await getTranslations()
   const { slug } = await params
- 
 
-  const product =  await getProductBySlug(slug)
+
+  const product = await getProductBySlug(slug)
   if (!product) {
     return { title: t('Product.Product not found') }
   }
@@ -48,7 +48,7 @@ export default async function ProductDetails({
   params: Promise<{ slug: string }>
   searchParams: Promise<{ color?: string; size?: string }>
 }) {
- 
+
   const { color = '', size = '' } = await searchParams
   const { slug } = await params
 
@@ -60,16 +60,16 @@ export default async function ProductDetails({
 
   const relatedProducts = product.category && typeof product.category !== 'number' && product.category !== null
     ? await getRelatedProductsByCategory({
-        categorySlug: product.category.slug, // Use category slug instead of ID
-        productId: String(product.id),
-      })
+      categorySlug: product.category.slug, // Use category slug instead of ID
+      productId: String(product.id),
+    })
     : null;
 
   // ✅ BEST PRACTICE: Only show if we have meaningful related products (2+ products)
-  const hasRelatedProducts = relatedProducts && 
-    Array.isArray(relatedProducts) && 
+  const hasRelatedProducts = relatedProducts &&
+    Array.isArray(relatedProducts) &&
     relatedProducts.length >= 2;
-    const t = await getTranslations()
+  const t = await getTranslations()
 
   return (
     <div>
@@ -92,18 +92,18 @@ export default async function ProductDetails({
                   {typeof product.category === 'object' && product.category !== null ? `/ ${product.category.name}` : ''}
                 </p>
               ) : null}
-              
-              <h1 className='font-bold text-lg lg:text-xl'>{product.title }</h1>
+
+              <h1 className='font-bold text-lg lg:text-xl'>{product.title}</h1>
 
               <Separator className='bg-gray-300 h-px' />
               <div className='flex flex-col gap-3 sm:flex-row sm:items-center'>
                 <div className='flex gap-3'>
-                                  <ProductPrice
-                  price={product.current_price}
-                  listPrice={product.sale_price ? product.price : undefined}
-                  isDeal={Array.isArray(product.tags) && product.tags.includes('todays-deal')}
-                  forListing={false}
-                />
+                  <ProductPrice
+                    price={product.current_price}
+                    listPrice={product.sale_price ? product.price : undefined}
+                    isDeal={Array.isArray(product.tags) && product.tags.includes('todays-deal')}
+                    forListing={false}
+                  />
                 </div>
               </div>
             </div>
@@ -111,8 +111,8 @@ export default async function ProductDetails({
               {(product.sizes?.length || product.colors?.length) ? (
                 <SelectVariant
                   product={product}
-                  size={size }
-                  color={color }
+                  size={size}
+                  color={color}
                 />
               ) : null}
             </div>
@@ -140,12 +140,12 @@ export default async function ProductDetails({
                 {/* Only show stock warning if stock is low */}
                 {typeof product.stock === 'number' && product.stock > 0 && product.stock <= 3 && (
                   <div className='text-destructive font-bold'>
-                   {t('Product.Only X left in stock - order soon', {
+                    {t('Product.Only X left in stock - order soon', {
                       count: product.stock,
                     })}
                   </div>
                 )}
-                
+
                 {/* Only show stock status if stock is defined */}
                 {typeof product.stock === 'number' && (
                   product.stock > 0 ? (
@@ -162,13 +162,13 @@ export default async function ProductDetails({
                 {/* Only show add to cart if stock is available */}
                 {typeof product.stock === 'number' && product.stock !== 0 && (
                   <div className='flex justify-center items-center'>
-                   <AddToCart
-                    product={product}
-                    variants={{
-                    size: size || product.sizes?.[0],
-                    color: color || product.colors?.[0],
-                  }}
-/>
+                    <AddToCart
+                      product={product}
+                      variants={{
+                        size: size || product.sizes?.[0],
+                        color: color || product.colors?.[0],
+                      }}
+                    />
 
                   </div>
                 )}
@@ -177,7 +177,7 @@ export default async function ProductDetails({
           </div>
         </div>
       </section>
-      
+
       {/* Only show reviews section if reviews are implemented */}
       {/* <section className='mt-10'>
         <h2 className='h2-bold mb-2' id='reviews'>
@@ -191,7 +191,7 @@ export default async function ProductDetails({
           </div>
         )}
       </section> */}
-      
+
       {/* ✅ BEST PRACTICE: Only show related products if we have meaningful recommendations (2+ products) */}
       {hasRelatedProducts && (
         <section className='mt-10'>
@@ -203,7 +203,7 @@ export default async function ProductDetails({
           />
         </section>
       )}
-      
+
       {/* Only show browsing history if there are items */}
       <section>
         <BrowsingHistoryList className='mt-10' />

@@ -1,21 +1,29 @@
-// src/app/checkout/checkout-form.tsx
+'use client'
+
 import React from 'react';
-import 'react-phone-number-input/style.css';
-import { FiMapPin, FiUser, FiCreditCard, FiCheck, FiShoppingCart } from 'react-icons/fi';
-import { 
-  Card, 
-  CardContent, 
-  CardHeader, 
-  CardTitle 
-} from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { 
-  RadioGroup, 
-  RadioGroupItem 
-} from '@/components/ui/radio-group';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { FiMapPin, FiUser, FiCreditCard, FiCheck, FiShoppingCart } from 'react-icons/fi';
 import { PaymentMethod } from '@/types';
 import { TunisianPhoneInput } from '../tunisian-phone-input';
+
+// ✅ TUNISIA GOVERNORATES
+const TUNISIA_GOVERNORATES = [
+  'Ariana', 'Beja', 'Ben Arous', 'Bizerte', 'Gabes', 'Gafsa', 
+  'Jendouba', 'Kairouan', 'Kasserine', 'Kebili', 'Kef', 'Mahdia', 
+  'Manouba', 'Medenine', 'Monastir', 'Nabeul', 'Sfax', 'Sidi Bouzid', 
+  'Siliana', 'Sousse', 'Tataouine', 'Tozeur', 'Tunis', 'Zaghouan'
+];
 
 interface CheckoutFormProps {
   formState: {
@@ -138,18 +146,24 @@ export default function CheckoutForm({
             </div>
             <div>
               <Label htmlFor="province" className="text-sm font-medium text-foreground">
-                Province/State <span className="text-destructive">*</span>
+                Governorate <span className="text-destructive">*</span>
               </Label>
-              <Input
-                id="province"
-                type="text"
-                placeholder="Enter province/state"
+              <Select
                 value={province}
-                onChange={(e) => setProvince(e.target.value)}
-                required
+                onValueChange={setProvince}
                 disabled={isLoading}
-                className="mt-2 bg-background border-border text-foreground"
-              />
+              >
+                <SelectTrigger className="mt-2 bg-background border-border text-foreground">
+                  <SelectValue placeholder="Select governorate" />
+                </SelectTrigger>
+                <SelectContent>
+                  {TUNISIA_GOVERNORATES.map((gov) => (
+                    <SelectItem key={gov} value={gov}>
+                      {gov}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
             <div>
               <Label htmlFor="country" className="text-sm font-medium text-foreground">

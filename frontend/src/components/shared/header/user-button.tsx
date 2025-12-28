@@ -1,106 +1,97 @@
 'use client'
 
-import { ChevronDownIcon } from 'lucide-react'
+import { ChevronDownIcon, UserIcon } from 'lucide-react'
 import Link from 'next/link'
-import { useAuth } from '@/contexts/AuthContext'
+import { useUser } from '@/components/providers/client-user-provider'
 import { useState, useEffect } from 'react'
 import { useTranslations } from 'next-intl'
-import { getDirection } from '@/i18n-config'
-import { useLocale } from 'next-intl'
 
 export default function UserButton() {
-  const { user, logout, isLoading } = useAuth()
+  const { user, signOut } = useUser()
   const [isHovered, setIsHovered] = useState(false)
   const [isMounted, setIsMounted] = useState(false)
+  const t = useTranslations()
 
-  // Prevent hydration mismatch by only showing user state after mount
+  // Prevent hydration mismatch
   useEffect(() => {
     setIsMounted(true)
   }, [])
 
-  const handleSignOut = () => {
-    logout()
-  }
-  
-  const t =  useTranslations()
-  const locale = useLocale()
-  
-  // Show loading state during initial render to prevent hydration mismatch
-  if (!isMounted || isLoading) {
+  if (!isMounted) {
     return (
-      <div className='header-button flex items-center'>
-        <div className='flex flex-col text-xs text-left'>
-          <span className='whitespace-nowrap text-xs leading-tight'>
-            {t('Header.Hello')},{' '}{t('Header.sign in')}
-          </span>
-          <span className='font-bold'>{t('Header.Account & Orders')}</span>
+      <div className='header-button flex items-center gap-1'>
+        <UserIcon className='h-6 w-6' />
+        <div className='flex flex-col text-xs'>
+          <span className='text-xs leading-tight'>{t('Header.Hello')}</span>
+          <span className='font-bold text-sm'>{t('Header.Account')}</span>
         </div>
-        <ChevronDownIcon />
+        <ChevronDownIcon className='h-4 w-4' />
       </div>
     )
   }
 
   return (
-    <div 
+    <div
       className='relative'
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
-      <div className='header-button flex items-center'>
-        <div className='flex flex-col text-xs text-left'>
-          <span className='whitespace-nowrap text-xs leading-tight'>
-            {t('Header.Hello')},{' '}{user ? user.username : t('Header.sign in')}
+      <div className='header-button flex items-center gap-1 hover:text-foreground'>
+        <UserIcon className='h-6 w-6' />
+        <div className='flex flex-col text-xs'>
+          <span className='text-xs leading-tight'>
+            {t('Header.Hello')}, {user ? user.username : t('Header.sign in')}
           </span>
-          <span className='font-bold'>{t('Header.Account & Orders')}</span>
+          <span className='font-bold text-sm'>{t('Header.Account')}</span>
         </div>
-        <ChevronDownIcon />
+        <ChevronDownIcon className='h-4 w-4' />
       </div>
-      {/* Account Flyout */}
-      <div dir={getDirection(locale) === 'rtl' ? 'rtl' : 'ltr'}
+
+      {/* Dropdown Menu */}
+      <div
         className={`
-          absolute top-full right-0 w-[240px] bg-background text-foreground
-          border rounded-md shadow-lg p-4 z-[110]
-          transition-all duration-150 ease-out
+          absolute top-full right-0 w-64 bg-white text-gray-900 border border-gray-200 rounded-md shadow-lg z-50
+          transition-all duration-200 ease-out
           ${isHovered ? 'opacity-100 visible translate-y-0' : 'opacity-0 invisible -translate-y-1'}
         `}
       >
         {user ? (
-          <div>
-            <div className='text-base font-bold mb-1'>
+          <div className='p-4'>
+            <div className='text-base font-bold mb-3 text-gray-900'>
               {user.username}
             </div>
-            <div className='flex flex-col gap-1'>
-              <Link href='/account' className='text-sm hover:underline'>
-               {t('Header.Your account')}
+            <div className='space-y-2'>
+              <Link href='/account' className='block text-sm text-[#0f1111] hover:text-foreground'>
+                {t('Header.Your account')}
               </Link>
-              <Link href='/account/customer/orders' className='text-sm hover:underline'>
+              <Link href='/account/customer/orders' className='block text-sm text-[#0f1111] hover:text-foreground'>
                 {t('Header.Your orders')}
               </Link>
               {user.role === 'ADMIN' && (
-                <Link href='/admin/overview' className='text-sm hover:underline'>
+                <Link href='/admin/overview' className='block text-sm text-[#0f1111] hover:text-foreground'>
                   {t('Header.Admin')}
                 </Link>
               )}
             </div>
-            <div className='border-t my-2.5'></div>
+            <div className='border-t border-gray-200 my-3'></div>
             <button
-              onClick={handleSignOut}
-               className='text-sm hover:underline text-start w-full'
+              onClick={() => signOut()}
+              className='text-sm text-[#0f1111] hover:text-foreground w-full text-left'
             >
               {t('Header.Sign out')}
             </button>
           </div>
         ) : (
-          <div>
+          <div className='p-4'>
             <Link
               href='/sign-in'
-              className='block w-full py-2 text-center bg-primary text-primary-foreground rounded border border-primary no-underline mb-2.5'
+              className='block w-full py-2 px-4 text-center bg-primary hover:bg-primary/90 text-primary-foreground rounded border border-primary font-medium mb-3 transition-colors'
             >
               {t('Header.Sign in')}
             </Link>
-            <div className='text-xs text-center text-muted-foreground'>
+            <div className='text-xs text-center text-[#565959]'>
               {t('Header.New Customer')}{' '}
-              <Link href='/sign-up' className='text-primary no-underline'>
+              <Link href='/sign-up' className='text-[#0066c0] hover:text-foreground'>
                 {t('Header.Sign up')}
               </Link>
             </div>

@@ -1,13 +1,17 @@
 import type { NextConfig } from "next";
 import createNextIntlPlugin from 'next-intl/plugin';
 
-
 const nextConfig: NextConfig = {
   /* config options here */
 
+  // ✅ DOCKER OPTIMIZATION: Enable standalone output
+  output: 'standalone',
+
+  // Allow cross-origin requests in development
+  allowedDevOrigins: ['192.168.1.22'],
+
   // Performance optimizations
   experimental: {
-    optimizeCss: true,
     optimizePackageImports: ['lucide-react', '@radix-ui/react-icons'],
   },
 
@@ -20,15 +24,12 @@ const nextConfig: NextConfig = {
       {
         protocol: 'https',
         hostname: 'res.cloudinary.com',
-        // port: '', // Optional
-        // pathname: '/your-cloud-name/**', // Optional, more specific path
       },
-      // Add other allowed domains here if needed
       {
         protocol: 'https',
-        hostname: 'www.earth.com', // Domain from the logo src
-        port: '', // Usually empty
-        pathname: '/assets/_next/image/**', // Path prefix from the logo src
+        hostname: 'www.earth.com',
+        port: '',
+        pathname: '/assets/_next/image/**',
       },
       {
         protocol: 'https',
@@ -37,14 +38,12 @@ const nextConfig: NextConfig = {
         pathname: '/**',
       },
     ],
-    // Image optimization settings
     formats: ['image/webp', 'image/avif'],
     minimumCacheTTL: 60,
     dangerouslyAllowSVG: true,
     contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",
+    unoptimized: process.env.NODE_ENV === 'development',
   },
-
-
 
   // Optimize bundle size
   compiler: {
@@ -89,5 +88,3 @@ const nextConfig: NextConfig = {
 
 const withNextIntl = createNextIntlPlugin();
 export default withNextIntl(nextConfig);
-
-// export default nextConfig;

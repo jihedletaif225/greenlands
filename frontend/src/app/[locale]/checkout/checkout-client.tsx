@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import useCartStore from '@/hooks/use-cart-store';
-import { useAuth } from '@/contexts/AuthContext';
+import { useUser } from '@/components/providers/client-user-provider';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { formatCurrency as formatCurrencyUtil } from '@/utils/currency';
 import api from '@/utils/axios';
@@ -41,7 +41,7 @@ const getImageUrl = (images: ProductImage[] | undefined): string => {
 export default function CheckoutClient() {
     // --- Hooks ---
     const { items, clearCart } = useCartStore();
-    const { user, isAuthenticated, isLoading: isLoadingAuth } = useAuth();
+    const { user, isAuthenticated, isLoading: isLoadingAuth } = useUser();
     const { currentCurrency } = useLanguage();
     const router = useRouter();
 

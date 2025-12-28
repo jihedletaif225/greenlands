@@ -6,7 +6,8 @@ from django.utils.text import slugify # <-- Import slugify
 from cloudinary.models import CloudinaryField
 from taggit.managers import TaggableManager # <-- Import TaggableManager
 from decimal import Decimal # <-- Import Decimal
-from django.core.validators import MinValueValidator, MaxValueValidator # <-- Import validators
+from django.core.validators import MinValueValidator, MaxValueValidator
+from django.utils.crypto import get_random_string
 
 class Category(models.Model):
     name = models.CharField(max_length=100)
@@ -217,14 +218,17 @@ class Product(models.Model):
 
     def save(self, *args, **kwargs):
         if not self.slug:
-            # Create a base slug from the title
             base_slug = slugify(self.title)
             slug = base_slug
-            counter = 1
-            # Check for uniqueness and append a counter if necessary
-            while Product.objects.filter(slug=slug).exists():
-                slug = f"{base_slug}-{counter}"
-                counter += 1
+            # If the slug already exists, append a random string
+            if Product.objects.filter(slug=slug).exists():
+                # Try to find a unique slug with a random suffix
+                while True:
+                    random_suffix = get_random_string(length=6)
+                    new_slug = f"{base_slug}-{random_suffix}"
+                    if not Product.objects.filter(slug=new_slug).exists():
+                        slug = new_slug
+                        break
             self.slug = slug
         super().save(*args, **kwargs)
 

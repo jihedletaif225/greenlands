@@ -49,7 +49,7 @@ import {
 } from '@/lib/actions/review.actions'
 import { ReviewInputSchema } from '@/lib/validator'
 import { Review } from '@/types'
-import { useAuth } from '@/contexts/AuthContext'
+import { useUser } from '@/components/providers/client-user-provider'
 import { Separator } from '@/components/ui/separator'
 
 const reviewFormDefaultValues = {
@@ -59,7 +59,7 @@ const reviewFormDefaultValues = {
 }
 
 export default function ReviewList({ product }: { product: { id: number; slug: string; title?: string; name?: string } }) {
-  const { user, isLoading: isAuthLoading } = useAuth()
+  const { user, isLoading: isAuthLoading } = useUser()
   const userId = user?.id
   const [page, setPage] = useState(2)
   const [totalPages, setTotalPages] = useState(0)

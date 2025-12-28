@@ -5,19 +5,34 @@ import { useEffect, useState, useCallback } from 'react'
 import axios, { AxiosError } from 'axios'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
+import { useUser } from '@/components/providers/client-user-provider'
+import { useToast } from '@/hooks/use-toast'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { Checkbox } from '@/components/ui/checkbox'
 import { Badge } from '@/components/ui/badge'
+import { Checkbox } from '@/components/ui/checkbox'
 import { Separator } from '@/components/ui/separator'
 import { Alert, AlertDescription } from '@/components/ui/alert'
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import { useAuth } from '@/contexts/AuthContext'
-import { useToast } from '@/hooks/use-toast'
-import { API_ENDPOINTS } from '@/lib/constants'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
+import {
+  AlertCircle,
+  CheckCircle,
+  Edit,
+  Home,
+  Loader2,
+  MapPin,
+  Plus,
+  Trash2,
+} from 'lucide-react'
 import api from '@/utils/axios'
-import { Plus, Edit, Trash2, Home, MapPin, CheckCircle, AlertCircle, Loader2 } from 'lucide-react'
-
+import { API_ENDPOINTS } from '@/lib/constants'
 interface Address {
   id: number
   street_address: string
@@ -46,7 +61,7 @@ const PAGE_TITLE = 'Addresses'
 
 
 export default function AddressesPage() {
-  const { user, isLoading } = useAuth()
+  const { user, isLoading } = useUser()
   const { toast } = useToast()
   const [addresses, setAddresses] = useState<Address[]>([])
   const [isLoadingAddresses, setIsLoadingAddresses] = useState(true)
@@ -68,7 +83,7 @@ export default function AddressesPage() {
   // Fetch addresses
   const fetchAddresses = useCallback(async () => {
     if (!user) return
-    
+
     try {
       setIsLoadingAddresses(true)
       const response = await api.get(API_ENDPOINTS.USERS.ADDRESSES(user.id))
@@ -130,7 +145,7 @@ export default function AddressesPage() {
 
     try {
       setIsSubmitting(true)
-      
+
       if (editingAddress) {
         // Update existing address
         await api.put(
@@ -156,9 +171,9 @@ export default function AddressesPage() {
     } catch (error) {
       console.error('Failed to save address:', error)
       let errorMessage = 'Failed to save address. Please try again.'
-      
+
       if (axios.isAxiosError(error)) {
-        const axiosError = error as AxiosError<{detail?: string}>
+        const axiosError = error as AxiosError<{ detail?: string }>
         errorMessage = axiosError.response?.data?.detail || errorMessage
       }
       toast({
@@ -185,9 +200,9 @@ export default function AddressesPage() {
     } catch (error) {
       console.error('Failed to delete address:', error)
       let errorMessage = 'Failed to delete address. Please try again.'
-      
+
       if (axios.isAxiosError(error)) {
-        const axiosError = error as AxiosError<{detail?: string}>
+        const axiosError = error as AxiosError<{ detail?: string }>
         errorMessage = axiosError.response?.data?.detail || errorMessage
       }
       toast({
@@ -341,7 +356,7 @@ export default function AddressesPage() {
                 {editingAddress ? 'Edit Address' : 'Add New Address'}
               </DialogTitle>
               <DialogDescription>
-                {editingAddress 
+                {editingAddress
                   ? 'Update your address information below.'
                   : 'Add a new address for shipping and billing.'
                 }
@@ -415,7 +430,7 @@ export default function AddressesPage() {
                   <Checkbox
                     id='is_default_shipping'
                     checked={formData.is_default_shipping}
-                    onCheckedChange={(checked) => 
+                    onCheckedChange={(checked) =>
                       setFormData({ ...formData, is_default_shipping: checked as boolean })
                     }
                   />
@@ -426,7 +441,7 @@ export default function AddressesPage() {
                   <Checkbox
                     id='is_default_billing'
                     checked={formData.is_default_billing}
-                    onCheckedChange={(checked) => 
+                    onCheckedChange={(checked) =>
                       setFormData({ ...formData, is_default_billing: checked as boolean })
                     }
                   />

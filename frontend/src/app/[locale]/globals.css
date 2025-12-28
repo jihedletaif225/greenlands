@@ -1,4 +1,6 @@
-@import "tailwindcss";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
 
 body {
   font-family: Arial, Helvetica, sans-serif;
@@ -7,24 +9,24 @@ body {
 @layer base {
   :root {
     --background: 0 0% 100%;
-    --foreground: 20 14.3% 4.1%;
+    --foreground: 240 10% 3.9%;
     --card: 0 0% 100%;
-    --card-foreground: 20 14.3% 4.1%;
+    --card-foreground: 240 10% 3.9%;
     --popover: 0 0% 100%;
-    --popover-foreground: 20 14.3% 4.1%;
-    --primary: 47.9 95.8% 53.1%;
-    --primary-foreground: 26 83.3% 14.1%;
-    --secondary: 60 4.8% 95.9%;
-    --secondary-foreground: 24 9.8% 10%;
-    --muted: 60 4.8% 95.9%;
-    --muted-foreground: 25 5.3% 44.7%;
-    --accent: 60 4.8% 95.9%;
-    --accent-foreground: 24 9.8% 10%;
+    --popover-foreground: 240 10% 3.9%;
+    --primary: 142.1 76.2% 36.3%;
+    --primary-foreground: 355.7 100% 97.3%;
+    --secondary: 240 4.8% 95.9%;
+    --secondary-foreground: 240 5.9% 10%;
+    --muted: 240 4.8% 95.9%;
+    --muted-foreground: 240 3.8% 46.1%;
+    --accent: 240 4.8% 95.9%;
+    --accent-foreground: 240 5.9% 10%;
     --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 60 9.1% 97.8%;
-    --border: 20 5.9% 90%;
-    --input: 20 5.9% 90%;
-    --ring: 20 14.3% 4.1%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 240 5.9% 90%;
+    --input: 240 5.9% 90%;
+    --ring: 142.1 76.2% 36.3%;
     --radius: 0.5rem;
     --chart-1: 12 76% 61%;
     --chart-2: 173 58% 39%;
@@ -35,24 +37,24 @@ body {
 
   .dark {
     --background: 20 14.3% 4.1%;
-    --foreground: 60 9.1% 97.8%;
-    --card: 20 14.3% 4.1%;
-    --card-foreground: 60 9.1% 97.8%;
-    --popover: 20 14.3% 4.1%;
-    --popover-foreground: 60 9.1% 97.8%;
-    --primary: 47.9 95.8% 53.1%;
-    --primary-foreground: 26 83.3% 14.1%;
-    --secondary: 12 6.5% 15.1%;
-    --secondary-foreground: 60 9.1% 97.8%;
-    --muted: 12 6.5% 15.1%;
-    --muted-foreground: 24 5.4% 63.9%;
+    --foreground: 0 0% 95%;
+    --card: 24 9.8% 10%;
+    --card-foreground: 0 0% 95%;
+    --popover: 0 0% 9%;
+    --popover-foreground: 0 0% 95%;
+    --primary: 142.1 70.6% 45.3%;
+    --primary-foreground: 144.9 80.4% 10%;
+    --secondary: 240 3.7% 15.9%;
+    --secondary-foreground: 0 0% 98%;
+    --muted: 0 0% 15%;
+    --muted-foreground: 240 5% 64.9%;
     --accent: 12 6.5% 15.1%;
-    --accent-foreground: 60 9.1% 97.8%;
+    --accent-foreground: 0 0% 98%;
     --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 60 9.1% 97.8%;
-    --border: 12 6.5% 15.1%;
-    --input: 12 6.5% 15.1%;
-    --ring: 35.5 91.7% 32.9%;
+    --destructive-foreground: 0 85.7% 97.3%;
+    --border: 240 3.7% 15.9%;
+    --input: 240 3.7% 15.9%;
+    --ring: 142.4 71.8% 29.2%;
     --chart-1: 220 70% 50%;
     --chart-2: 160 60% 45%;
     --chart-3: 30 80% 55%;
@@ -88,13 +90,490 @@ a.highlight-link:hover {
 
 .header-button {
   cursor: pointer;
-  padding: 0.25rem;
+  padding: 0.5rem;
   border: 1px solid transparent;
   border-radius: 2px;
+  transition: all 0.15s ease;
+  color: #fff;
 }
 
 .header-button:hover {
-  border-color: white;
+  border-color: #fff;
+  outline: 1px solid #fff;
+}
+
+.header-button:focus {
+  border-color: #fff;
+  outline: 1px solid #fff;
+  box-shadow: 0 0 0 2px #22c55e, 0 0 0 3px rgba(34, 197, 94, 0.5);
+}
+
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+/* Amazon CSS Variables and Styles - Based on Real Amazon Design System */
+:root {
+  /* Amazon Spacing Variables - Exact Amazon Values */
+  --amazon-space-0: 0;
+  --amazon-space-xs: 0.125rem;    /* 2px */
+  --amazon-space-sm: 0.25rem;     /* 4px */
+  --amazon-space-md: 0.5rem;      /* 8px */
+  --amazon-space-lg: 0.75rem;     /* 12px */
+  --amazon-space-xl: 1rem;        /* 16px */
+  --amazon-space-2xl: 1.25rem;    /* 20px */
+  --amazon-space-3xl: 1.5rem;     /* 24px */
+  --amazon-space-4xl: 2rem;       /* 32px */
+
+  /* Amazon Colors - Exact Amazon Values */
+  --amazon-text-primary: #0f1111;
+  --amazon-text-secondary: #565959;
+  --amazon-text-muted: #888c8c;
+  --amazon-link-primary: #007185;
+  --amazon-link-hover: #c7511f;
+  --amazon-orange: #ff6200;
+  --amazon-orange-dark: #d14900;
+  --amazon-blue: #0064f9;
+  --amazon-red: #cc0c39;
+  --amazon-green: #0b7b3c;
+  --amazon-yellow: #ffd814;
+  --amazon-star: #ffa41c;
+  --amazon-background: #ffffff;
+  --amazon-border: #d5d9d9;
+  --amazon-border-light: #f5f5f5;
+  --amazon-shadow: 0px 2px 5px rgba(15, 17, 17, 0.15);
+  --amazon-shadow-hover: 0px 0px 14px rgba(15, 17, 17, 0.5);
+  --amazon-shadow-subtle: 0px 2px 8px rgba(15, 17, 17, 0.08);
+
+  /* Amazon Typography - Exact Amazon Values */
+  --amazon-font-family: "Amazon Ember", Arial, sans-serif;
+  --amazon-font-size-xs: 11px;
+  --amazon-font-size-sm: 12px;
+  --amazon-font-size-base: 14px;
+  --amazon-font-size-lg: 16px;
+  --amazon-font-size-xl: 20px;
+  --amazon-font-size-2xl: 28px;
+  --amazon-font-size-3xl: 36px;
+  --amazon-line-height-xs: 16px;
+  --amazon-line-height-sm: 18px;
+  --amazon-line-height-base: 20px;
+  --amazon-line-height-lg: 24px;
+  --amazon-font-weight-normal: 400;
+  --amazon-font-weight-bold: 700;
+
+  /* Amazon Product Card Dimensions */
+  --amazon-card-search-width-min: 220px;
+  --amazon-card-search-width-max: 260px;
+  --amazon-card-carousel-width-min: 160px;
+  --amazon-card-carousel-width-max: 180px;
+  --amazon-card-search-image-height: 200px;
+  --amazon-card-carousel-image-height: 150px;
+}
+
+/* Amazon Base Styles */
+.amazon-container {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  padding: 0;
+  min-width: 996px;
+  overflow: visible;
+  margin: 0 auto;
+  align-items: flex-start;
+  max-width: 1800px;
+  width: calc(100vw - 128px);
+  font-family: var(--amazon-font-family);
+  color: var(--amazon-text-primary);
+  font-size: var(--amazon-font-size-base);
+  line-height: var(--amazon-line-height-base);
+  font-weight: var(--amazon-font-weight-normal);
+  text-rendering: optimizeLegibility;
+}
+
+@media (max-width: 1200px) {
+  .amazon-container {
+    min-width: auto;
+    width: calc(100vw - 32px);
+  }
+}
+
+/* Amazon Grid Styles */
+.amazon-grid {
+  display: grid;
+  gap: var(--amazon-space-md);
+  width: 100%;
+}
+
+.amazon-grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+.amazon-grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.amazon-grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.amazon-grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.amazon-grid-cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+
+@media (min-width: 640px) {
+  .amazon-grid-sm-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (min-width: 768px) {
+  .amazon-grid-md-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .amazon-grid-md-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+@media (min-width: 1024px) {
+  .amazon-grid-lg-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .amazon-grid-lg-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
+
+@media (min-width: 1280px) {
+  .amazon-grid-xl-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .amazon-grid-xl-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}
+
+/* Desktop-specific product grid layout - explicit rules */
+@media (min-width: 1024px) {
+  .amazon-grid.amazon-grid-cols-1.amazon-grid-sm-2.amazon-grid-md-3.amazon-grid-lg-4.amazon-grid-xl-5 {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    justify-content: center !important;
+    gap: 12px 12px !important; /* vertical 12px, horizontal 12px */
+    row-gap: 12px !important; /* explicit 12px vertical spacing */
+  }
+  
+  /* Ensure cards maintain fixed size and don't stretch */
+  .amazon-grid.amazon-grid-cols-1.amazon-grid-sm-2.amazon-grid-md-3.amazon-grid-lg-4.amazon-grid-xl-5 > * {
+    flex: 0 0 240px !important; /* fixed width, no grow/shrink */
+    max-width: 240px !important;
+  }
+}
+
+/* Amazon Text Styles */
+.amazon-text-primary { color: var(--amazon-text-primary); }
+.amazon-text-secondary { color: var(--amazon-text-secondary); }
+.amazon-text-muted { color: var(--amazon-text-muted); }
+.amazon-link { color: var(--amazon-link-primary); }
+.amazon-link:hover { color: var(--amazon-link-hover); }
+
+/* Amazon Spacing */
+.amazon-p-0 { padding: var(--amazon-space-0); }
+.amazon-p-xs { padding: var(--amazon-space-xs); }
+.amazon-p-sm { padding: var(--amazon-space-sm); }
+.amazon-p-md { padding: var(--amazon-space-md); }
+.amazon-p-lg { padding: var(--amazon-space-lg); }
+.amazon-p-xl { padding: var(--amazon-space-xl); }
+
+.amazon-m-0 { margin: var(--amazon-space-0); }
+.amazon-m-xs { margin: var(--amazon-space-xs); }
+.amazon-m-sm { margin: var(--amazon-space-sm); }
+.amazon-m-md { margin: var(--amazon-space-md); }
+.amazon-m-lg { margin: var(--amazon-space-lg); }
+.amazon-m-xl { margin: var(--amazon-space-xl); }
+
+/* Line clamp utility */
+.line-clamp-4 {
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Amazon Product Card Styles - Exact Amazon Design System */
+.amazon-product-card {
+  font-family: var(--amazon-font-family);
+  font-size: var(--amazon-font-size-base);
+  line-height: var(--amazon-line-height-base);
+  color: var(--amazon-text-primary);
+  direction: ltr;
+  box-sizing: border-box;
+  overflow: visible;
+  display: block;
+  transition: box-shadow 0.15s ease, transform 0.15s ease;
+  border-radius: 4px;
+  background: var(--amazon-background);
+}
+
+/* Search result cards - Amazon exact styling with borders */
+.amazon-product-card.search-variant {
+  border: 1px solid var(--amazon-border-light);
+  min-width: var(--amazon-card-search-width-min);
+  max-width: var(--amazon-card-search-width-max);
+  width: 100%;
+}
+
+.amazon-product-card.search-variant:hover {
+  box-shadow: var(--amazon-shadow);
+  transform: translateY(-1px);
+}
+
+/* Carousel cards - no border, subtle hover, smaller size */
+.amazon-product-card.carousel-variant {
+  border: none;
+  min-width: var(--amazon-card-carousel-width-min);
+  max-width: var(--amazon-card-carousel-width-max);
+  width: 100%;
+}
+
+.amazon-product-card.carousel-variant:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--amazon-shadow-subtle);
+}
+
+/* Grid cards - default styling */
+.amazon-product-card.grid-variant {
+  border: none;
+  width: 100%;
+}
+
+.amazon-product-card.grid-variant:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--amazon-shadow-subtle);
+}
+
+/* Desktop-specific grid card styling - explicit rules */
+@media (min-width: 1024px) {
+  .amazon-product-card.grid-variant,
+  .amazon-product-card.search-variant {
+    width: 240px !important;
+    min-height: 360px !important;
+    height: auto !important;
+    border: 1px solid #d5d9d9 !important;
+    border-radius: 4px !important;
+    box-sizing: border-box !important;
+    overflow: visible !important;
+    display: flex !important;
+    flex-direction: column !important;
+  }
+  
+  /* Ensure content area takes available space */
+  .amazon-product-card.grid-variant .px-3.pb-3,
+  .amazon-product-card.search-variant .px-3.pb-3 {
+    flex: 1 !important;
+    display: flex !important;
+    flex-direction: column !important;
+  }
+}
+
+/* Affiliate cards - no border, clean management style */
+.amazon-product-card.affiliate-variant {
+  border: none;
+  width: 100%;
+  min-width: var(--amazon-card-search-width-min);
+  max-width: var(--amazon-card-search-width-max);
+  border-radius: 4px;
+  background: var(--amazon-background);
+  transition: all 0.2s ease;
+}
+
+.amazon-product-card.affiliate-variant:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(15, 17, 17, 0.12);
+}
+
+/* Amazon Product Card Image Containers */
+.amazon-product-image-search {
+  position: relative;
+  width: 100%;
+  height: var(--amazon-card-search-image-height);
+  background: var(--amazon-background);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.amazon-product-image-carousel {
+  position: relative;
+  width: 100%;
+  height: var(--amazon-card-carousel-image-height);
+  background: var(--amazon-background);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.amazon-product-image-grid {
+  position: relative;
+  width: 100%;
+  height: 180px;
+  background: var(--amazon-background);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.amazon-product-image-affiliate {
+  position: relative;
+  width: 100%;
+  height: var(--amazon-card-search-image-height);
+  background: var(--amazon-background);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+/* Amazon Product Card Text Styles */
+.amazon-product-title {
+  color: var(--amazon-text-primary);
+  font-size: var(--amazon-font-size-base);
+  line-height: var(--amazon-line-height-base);
+  font-weight: var(--amazon-font-weight-normal);
+  text-decoration: none;
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  word-break: break-word;
+  margin-bottom: var(--amazon-space-md);
+}
+
+.amazon-product-title:hover {
+  color: var(--amazon-link-hover);
+  text-decoration: none;
+}
+
+.amazon-product-rating {
+  display: flex;
+  align-items: center;
+  gap: var(--amazon-space-md);
+  margin-bottom: var(--amazon-space-md);
+}
+
+.amazon-product-rating-number {
+  font-size: var(--amazon-font-size-base);
+  color: var(--amazon-text-primary);
+  margin-right: var(--amazon-space-xs);
+}
+
+.amazon-product-rating-link {
+  font-size: var(--amazon-font-size-base);
+  color: var(--amazon-link-primary);
+  text-decoration: none;
+}
+
+.amazon-product-rating-link:hover {
+  color: var(--amazon-link-hover);
+  text-decoration: underline;
+}
+
+.amazon-product-stock-in {
+  font-size: var(--amazon-font-size-base);
+  color: var(--amazon-green);
+  margin-bottom: var(--amazon-space-md);
+  display: block !important;
+  visibility: visible !important;
+}
+
+.amazon-product-stock-out {
+  font-size: var(--amazon-font-size-base);
+  color: var(--amazon-red);
+  margin-bottom: var(--amazon-space-md);
+  display: block !important;
+  visibility: visible !important;
+}
+
+/* Amazon Sort Selector Styles */
+.amazon-sort-selector {
+  height: 22px !important;
+  background: #f0f2f2;
+  border-radius: 7px;
+  border: 1px solid #d5d9d9;
+  box-shadow: none;
+  font-size: var(--amazon-font-size-sm);
+  color: var(--amazon-text-primary);
+  padding: 0 var(--amazon-space-sm);
+  min-width: 200px;
+}
+
+.amazon-sort-selector:hover {
+  background: #e3e6e6;
+  border-color: #c8cccc;
+}
+
+.amazon-sort-selector:focus {
+  background: #ffffff;
+  border-color: #007185;
+  box-shadow: 0 0 0 2px rgba(0, 113, 133, 0.2);
+  outline: none;
+}
+
+.amazon-sort-content {
+  background: #ffffff;
+  border: 1px solid #d5d9d9;
+  border-radius: 4px;
+  box-shadow: var(--amazon-shadow);
+  font-size: var(--amazon-font-size-sm);
+}
+
+.amazon-sort-item {
+  color: var(--amazon-text-primary);
+  padding: var(--amazon-space-sm) var(--amazon-space-md);
+  font-size: var(--amazon-font-size-sm);
+}
+
+.amazon-sort-item:hover {
+  background: #f0f2f2;
+}
+
+.amazon-sort-item[data-state="checked"] {
+  background: #e3f2fd;
+  color: var(--amazon-link-primary);
+}
+
+/* Amazon Results Text Styles */
+.amazon-results-text {
+  direction: ltr;
+  word-break: break-word;
+  word-wrap: break-word;
+  list-style: none;
+  box-sizing: border-box;
+  font-size: 14px !important;
+  color: #0f1111 !important;
+  line-height: 16px !important;
+  font-family: "Amazon Ember", Arial, sans-serif;
+  font-weight: 400;
+}
+
+/* Amazon Filter Links */
+.amazon-filter-link {
+  color: var(--amazon-text-primary);
+  font-size: var(--amazon-font-size-base);
+  line-height: var(--amazon-line-height-base);
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.amazon-filter-link:hover {
+  color: var(--amazon-link-hover);
+  text-decoration: underline;
+}
+
+.amazon-filter-link.active {
+  color: var(--amazon-link-primary);
+  font-weight: var(--amazon-font-weight-bold);
+}
+
+/* Amazon Sort Container */
+.amazon-sort-container {
+  min-width: 200px;
+  justify-content: flex-end;
+}
+
+@media (max-width: 768px) {
+  .amazon-sort-container {
+    justify-content: flex-start;
+    min-width: auto;
+  }
 }
 
 .item-button {
@@ -145,3 +624,30 @@ a.highlight-link:hover {
 .bg-border { background-color: hsl(var(--border)); }
 .border-border { border-color: hsl(var(--border)); }
 .bg-input { background-color: hsl(var(--input)); }
+/* Ensure product card elements are always visible */
+.amazon-product-card .mt-auto {
+  display: block !important;
+  visibility: visible !important;
+  margin-top: auto !important;
+}
+
+/* Fix for product card content visibility */
+.amazon-product-card .px-3.pb-3 > * {
+  display: block !important;
+  visibility: visible !important;
+}
+
+/* Ensure proper spacing and visibility for all product card elements */
+.amazon-product-card .mb-2,
+.amazon-product-card .mb-3 {
+  display: block !important;
+  visibility: visible !important;
+}
+
+/* Force visibility for buttons and interactive elements */
+.amazon-product-card button,
+.amazon-product-card .button,
+.amazon-product-card [role="button"] {
+  display: inline-flex !important;
+  visibility: visible !important;
+}

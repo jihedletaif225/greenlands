@@ -7,6 +7,7 @@ from django.template.loader import render_to_string, TemplateDoesNotExist
 from django.utils.http import urlsafe_base64_encode, urlsafe_base64_decode
 from django.utils.encoding import force_bytes, force_str
 from django.contrib.auth.tokens import default_token_generator
+from django.utils.decorators import method_decorator
 from rest_framework import generics, status, permissions
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -68,6 +69,7 @@ from .serializers import (
 )
 # Import the modified permission CLASS
 from .permissions import IsRole
+from .rate_limiting import rate_limit, email_rate_limit
 
 logger = logging.getLogger(__name__)
 
@@ -130,6 +132,7 @@ def send_verification_email(user):
 
 # --- Registration View ---
 
+@method_decorator(rate_limit(max_attempts=3, window_minutes=60), name='post')
 class RegisterView(generics.CreateAPIView):
     """
     Handles user registration. Creates an inactive user and triggers
@@ -206,6 +209,7 @@ class VerifyAccountView(APIView):
 
 # --- Resend Verification View ---
 
+@method_decorator(email_rate_limit(max_emails=3, window_hours=1), name='post')
 class ResendVerificationView(APIView):
     """
     Allows inactive users to request a new verification email link.

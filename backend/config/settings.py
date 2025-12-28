@@ -43,7 +43,7 @@ SECRET_KEY = env('SECRET_KEY')
 DEBUG = env('DEBUG')
 
 # Reads ALLOWED_HOSTS from .env as a list (comma-separated), provides default for local dev
-ALLOWED_HOSTS = env.list('ALLOWED_HOSTS', default=['localhost', '127.0.0.1'])
+ALLOWED_HOSTS = env.list('ALLOWED_HOSTS', default=['localhost', '127.0.0.1','69.62.110.48'])
 # EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
 # config/settings.py
 
@@ -94,6 +94,8 @@ MIDDLEWARE = [
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
+    'users.middleware.JWTAuthCookieMiddleware',  # Extract JWT from cookies
+
     'django.contrib.messages.middleware.MessageMiddleware',
     # 'affiliates.middleware.AffiliateMiddleware', # This is now handled by the frontend AffiliateTracker component
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
@@ -163,7 +165,12 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/5.1/howto/static-files/
 STATIC_URL = '/static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'  # Added for production static file collection
-STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'  # Use WhiteNoise for static files in production
+
+# Use simple static files storage for development
+if DEBUG:
+    STATICFILES_STORAGE = 'django.contrib.staticfiles.storage.StaticFilesStorage'
+else:
+    STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'  # Use WhiteNoise for static files in production
 # TIP: For production, consider using WhiteNoise or a CDN to serve static files efficiently.
 # Media files (User-uploaded content) - Configured for Cloudinary
 DEFAULT_FILE_STORAGE = 'cloudinary_storage.storage.MediaCloudinaryStorage' # <<< CHANGE THIS

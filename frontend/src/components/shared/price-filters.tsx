@@ -17,26 +17,39 @@ export default function PriceFilters({ currentPrice, params }: PriceFiltersProps
   
   const prices = [
     {
-      name: `${currencySymbol}1 to ${currencySymbol}20`,
+      name: `DT1 to DT20`,
       value: '1-20',
     },
     {
-      name: `${currencySymbol}21 to ${currencySymbol}50`,
+      name: `DT21 to DT50`,
       value: '21-50',
     },
     {
-      name: `${currencySymbol}51 to ${currencySymbol}1000`,
-      value: '51-1000',
+      name: `DT51 to DT100`,
+      value: '51-100',
+    },
+    {
+      name: `DT101 to DT200`,
+      value: '101-200',
+    },
+    {
+      name: `DT201 to DT500`,
+      value: '201-500',
+    },
+    {
+      name: `DT501 to DT1000`,
+      value: '501-1000',
     },
   ]
   const t = useTranslations();
+  
   return (
     <div>
-      <div className='font-bold'>{t('Search.Price')}</div>
-      <ul>
+      <div className='font-bold amazon-text-primary amazon-p-xs'>{t('Search.Price')}</div>
+      <ul className='space-y-1'>
         <li>
           <Link
-            className={`${'all' === currentPrice && 'text-primary'}`}
+            className={`amazon-filter-link ${'all' === currentPrice && 'active'}`}
             href={getFilterUrl({ price: 'all', params })}
           >
             All
@@ -46,7 +59,7 @@ export default function PriceFilters({ currentPrice, params }: PriceFiltersProps
           <li key={p.value}>
             <Link
               href={getFilterUrl({ price: p.value, params })}
-              className={`${p.value === currentPrice && 'text-primary'}`}
+              className={`amazon-filter-link ${p.value === currentPrice && 'active'}`}
             >
               {p.name}
             </Link>

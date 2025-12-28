@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import { useState } from 'react'
 
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent } from '@/components/ui/card'
@@ -18,7 +19,8 @@ import { formatAddress } from '@/utils/formatters'
 import { buttonVariants } from '@/components/ui/button'
 import ProductPrice from '../product/product-price'
 import ActionButton from '../action-button'
-import { deliverOrder, updateOrderToPaid } from '@/lib/actions/order.actions'
+import { isOrderPaid, getOrderStatusInfo } from '@/lib/order-status-utils'
+import { useOrderUpdates } from '@/hooks/use-order-updates'
 
 
 export default function OrderDetailsForm({
@@ -28,20 +30,77 @@ export default function OrderDetailsForm({
   order: Order
   isAdmin: boolean
 }) {
-  const isPaid = order.status === 'PAID' || order.status === 'DELIVERED'
-  const isDelivered = order.status === 'DELIVERED'
+  const [localOrder, setLocalOrder] = useState(order)
+  const { updateStatus } = useOrderUpdates()
+  
+  // Use the utility functions for consistent status checking
+  const isPaid = isOrderPaid(localOrder.status)
+  const isDelivered = localOrder.status === 'DELIVERED'
+  const statusInfo = getOrderStatusInfo(localOrder.status)
+
+  // Enhanced action handlers with optimistic updates
+  const handleMarkAsPaid = async () => {
+    try {
+      // Optimistic update
+      setLocalOrder(prev => ({ ...prev, status: 'PAID' }))
+      
+      const result = await updateStatus(localOrder.id, 'PAID', 'mark-paid')
+      if (!result.success) {
+        // Revert on failure
+        setLocalOrder(order)
+        return { success: false, message: result.error || 'Failed to mark order as paid' }
+      }
+      return { success: true, message: 'Order marked as paid successfully' }
+    } catch (error) {
+      // Revert on error
+      setLocalOrder(order)
+      return { success: false, message: 'Failed to mark order as paid' }
+    }
+  }
+
+  const handleMarkAsDelivered = async () => {
+    try {
+      // Optimistic update
+      setLocalOrder(prev => ({ ...prev, status: 'DELIVERED' }))
+      
+      const result = await updateStatus(localOrder.id, 'DELIVERED', 'mark-delivered')
+      if (!result.success) {
+        // Revert on failure
+        setLocalOrder(order)
+        return { success: false, message: result.error || 'Failed to mark order as delivered' }
+      }
+      return { success: true, message: 'Order marked as delivered successfully' }
+    } catch (error) {
+      // Revert on error
+      setLocalOrder(order)
+      return { success: false, message: 'Failed to mark order as delivered' }
+    }
+  }
 
   return (
     <div className='grid md:grid-cols-3 md:gap-5'>
       <div className='overflow-x-auto md:col-span-2 space-y-4'>
+        {/* Simple Order Status */}
+        <Card>
+          <CardContent className='p-4 gap-4'>
+            <h2 className='text-xl pb-4'>Order Status</h2>
+            <Badge 
+              className={`${statusInfo.color} ${statusInfo.bgColor} ${statusInfo.borderColor} border`}
+              variant="outline"
+            >
+              {statusInfo.label}
+            </Badge>
+          </CardContent>
+        </Card>
+
         <Card>
           <CardContent className='p-4 gap-4'>
             <h2 className='text-xl pb-4'>Shipping Address</h2>
-            <p className="whitespace-pre-line">{formatAddress(order.shipping_address)}</p>
+            <p className="whitespace-pre-line">{formatAddress(localOrder.shipping_address)}</p>
 
             {isDelivered ? (
               <Badge>
-                Delivered at {formatDateTime(new Date(order.updated_at)).dateTime}
+                Delivered at {formatDateTime(new Date(localOrder.updated_at)).dateTime}
               </Badge>
             ) : (
               <div>
@@ -53,9 +112,9 @@ export default function OrderDetailsForm({
         <Card>
           <CardContent className='p-4 gap-4'>
             <h2 className='text-xl pb-4'>Payment Method</h2>
-            <p>{order.payment_method}</p>
+            <p>{localOrder.payment_method}</p>
             {isPaid ? (
-              <Badge>Paid at {formatDateTime(new Date(order.updated_at)).dateTime}</Badge>
+              <Badge>Paid at {formatDateTime(new Date(localOrder.updated_at)).dateTime}</Badge>
             ) : (
               <Badge variant='destructive'>Not paid</Badge>
             )}
@@ -74,7 +133,7 @@ export default function OrderDetailsForm({
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {order.items.map((item) => {
+                {localOrder.items.map((item) => {
                   // Calculate price outside of the component to avoid hook rules violation
                   const itemPrice = parseFloat(item.price);
                   const displayPrice = item.product && typeof item.product === 'object' && item.product.current_price !== undefined 
@@ -117,7 +176,7 @@ export default function OrderDetailsForm({
               <div>
                 <ProductPrice price={(() => {
                   // Calculate total using current prices for display
-                  const total = order.items.reduce((sum, item) => {
+                  const total = localOrder.items.reduce((sum, item) => {
                     let itemPrice = parseFloat(item.price); // Default to order price
                     
                     // Use current_price if available (for display purposes)
@@ -133,39 +192,25 @@ export default function OrderDetailsForm({
               </div>
             </div>
 
-            {!isPaid && ['STRIPE', 'PAYPAL'].includes(order.payment_method) && (
+            {!isPaid && ['STRIPE', 'PAYPAL'].includes(localOrder.payment_method) && (
               <Link
                 className={cn(buttonVariants(), 'w-full')}
-                href={`/checkout/${order.id}`}
+                href={`/checkout/${localOrder.id}`}
               >
                 Pay Order
               </Link>
             )}
 
-            {isAdmin && !isPaid && order.payment_method === 'COD' && (
+            {isAdmin && !isPaid && localOrder.payment_method === 'COD' && (
               <ActionButton
                 caption='Mark as paid'
-                action={async () => {
-                  try {
-                    await updateOrderToPaid(order.id)
-                    return { success: true, message: 'Order marked as paid successfully' }
-                  } catch {
-                    return { success: false, message: 'Failed to mark order as paid' }
-                  }
-                }}
+                action={handleMarkAsPaid}
               />
             )}
             {isAdmin && isPaid && !isDelivered && (
               <ActionButton
                 caption='Mark as delivered'
-                action={async () => {
-                  try {
-                    await deliverOrder(order.id)
-                    return { success: true, message: 'Order marked as delivered successfully' }
-                  } catch {
-                    return { success: false, message: 'Failed to mark order as delivered' }
-                  }
-                }}
+                action={handleMarkAsDelivered}
               />
             )}
           </CardContent>

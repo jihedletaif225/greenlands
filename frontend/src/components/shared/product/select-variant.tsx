@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/button'
 import { Product } from '@/types'
 import Link from 'next/link'
 // import { useTranslations } from 'next-intl'
-import { getTranslations } from 'next-intl/server' 
+import { getTranslations } from 'next-intl/server'
 
 
 export default async function SelectVariant({

@@ -11,10 +11,7 @@ export const metadata: Metadata = {
   title: 'Sign In',
 };
 
-export default async function SignInPage(props: { searchParams: Promise<{ callbackUrl?: string }> }) {
-  const searchParams = await props.searchParams;
-  const { callbackUrl = '/' } = searchParams;
-
+export default function SignInPage(props: { searchParams: Promise<{ callbackUrl?: string }> }) {
   return (
     <div className="flex justify-center items-center min-h-screen bg-background">
       <div className="w-full max-w-md space-y-6 p-4">
@@ -23,19 +20,15 @@ export default async function SignInPage(props: { searchParams: Promise<{ callba
             <CardTitle className="text-2xl font-bold text-foreground">Sign In</CardTitle>
           </CardHeader>
           <CardContent>
-            <SignInForm nextPath={callbackUrl} />
+            <SignInForm />
           </CardContent>
         </Card>
 
-        <SeparatorWithOr />
+        <SeparatorWithOr>New customer?</SeparatorWithOr>
 
-        {/* <GoogleSignInForm /> */}
-
-        <SeparatorWithOr>New to {BRAND_CONFIG.NAME}?</SeparatorWithOr>
-
-        <Link href={`/sign-up?callbackUrl=${encodeURIComponent(callbackUrl)}`}>
+        <Link href="/sign-up">
           <Button className="w-full" variant="outline">
-            Create your {BRAND_CONFIG.NAME} account
+            Create your account
           </Button>
         </Link>
       </div>

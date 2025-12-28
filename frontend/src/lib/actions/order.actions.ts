@@ -1,5 +1,6 @@
-import { API_ENDPOINTS } from '@/lib/constants';
-import api from '@/utils/axios';
+'use server'
+
+import { serverFetch, serverFetchJson } from '@/lib/server-fetch'
 
 export interface Order {
   id: number;
@@ -55,86 +56,36 @@ export const getOrders = async (params: GetOrdersParams = {}): Promise<{
   totalPages: number;
   totalCount: number;
 }> => {
-  try {
-    const { page = 1, limit = 10 } = params;
-    const response = await api.get<OrdersResponse>(`${API_ENDPOINTS.ORDERS.BASE}?page=${page}&limit=${limit}`);
-    
-    const totalPages = Math.ceil(response.data.count / limit);
-    
-    return {
-      data: response.data.results,
-      totalPages,
-      totalCount: response.data.count
-    };
-  } catch (error) {
-    console.error('Error fetching orders:', error);
-    throw error;
-  }
+  const { page = 1, limit = 10 } = params;
+  
+  const data: OrdersResponse = await serverFetchJson(`/orders/?page=${page}&limit=${limit}`)
+  const totalPages = Math.ceil(data.count / limit);
+  
+  return {
+    data: data.results,
+    totalPages,
+    totalCount: data.count
+  };
 };
 
 // Get a specific order by ID
 export const getOrderById = async (orderId: number | string): Promise<Order> => {
-  try {
-    const response = await api.get<Order>(`${API_ENDPOINTS.ORDERS.BASE}${orderId}/`);
-    return response.data;
-  } catch (error) {
-    console.error('Error fetching order:', error);
-    throw error;
-  }
+  return serverFetchJson(`/orders/${orderId}/`)
 };
 
-// Create a new order
-export const createOrder = async (orderData: any): Promise<Order> => {
-  try {
-    const response = await api.post<Order>(API_ENDPOINTS.ORDERS.BASE, orderData);
-    return response.data;
-  } catch (error) {
-    console.error('Error creating order:', error);
-    throw error;
-  }
+// Update order to paid status (Admin only)
+export const updateOrderToPaid = async (orderId: number | string): Promise<void> => {
+  await serverFetch(`/admin/orders/${orderId}/`, {
+    method: 'PATCH',
+    body: JSON.stringify({ status: 'PAID' }),
+  })
 };
 
-// Update an order
-export const updateOrder = async (orderId: number | string, orderData: any): Promise<Order> => {
-  try {
-    const response = await api.patch<Order>(`${API_ENDPOINTS.ORDERS.BASE}${orderId}/`, orderData);
-    return response.data;
-  } catch (error) {
-    console.error('Error updating order:', error);
-    throw error;
-  }
-};
-
-// Cancel an order
-export const cancelOrder = async (orderId: number | string): Promise<Order> => {
-  try {
-    const response = await api.post<Order>(`${API_ENDPOINTS.ORDERS.BASE}${orderId}/cancel/`);
-    return response.data;
-  } catch (error) {
-    console.error('Error canceling order:', error);
-    throw error;
-  }
-};
-
-// Mark order as delivered
-export const deliverOrder = async (orderId: number | string): Promise<Order> => {
-  try {
-    const response = await api.post<Order>(`${API_ENDPOINTS.ORDERS.BASE}${orderId}/deliver/`);
-    return response.data;
-  } catch (error) {
-    console.error('Error delivering order:', error);
-    throw error;
-  }
-};
-
-// Mark order as paid
-export const updateOrderToPaid = async (orderId: number | string): Promise<Order> => {
-  try {
-    const response = await api.post<Order>(`${API_ENDPOINTS.ORDERS.BASE}${orderId}/mark-paid/`);
-    return response.data;
-  } catch (error) {
-    console.error('Error marking order as paid:', error);
-    throw error;
-  }
+// Mark order as delivered (Admin only)
+export const deliverOrder = async (orderId: number | string): Promise<void> => {
+  await serverFetch(`/admin/orders/${orderId}/`, {
+    method: 'PATCH',
+    body: JSON.stringify({ status: 'DELIVERED' }),
+  })
 }; 
 

@@ -7,15 +7,11 @@ import { Inter as FontSans } from "next/font/google";
 import "./globals.css";
 import { getDirection } from '@/i18n-config'
 
-// Mantine
-import { MantineProvider } from "@mantine/core";
-import "@mantine/core/styles.css";
-import { Notifications } from "@mantine/notifications";
-import "@mantine/notifications/styles.css";
+
 import { Toaster as SonnerToaster } from 'sonner'; // Import Sonner's Toaster
 
 // Contexts
-import { AuthProvider } from "@/contexts/AuthContext";
+import { UserProvider } from "@/components/providers/user-provider";
 import { LanguageProvider } from "@/contexts/LanguageContext";
 import { getMessages } from 'next-intl/server';
 
@@ -31,7 +27,7 @@ import AffiliateTracker from "@/components/AffiliateTracker";
 import RoutePrefetcher from "@/components/shared/route-prefetcher";
 
 // Font with performance optimizations
-const inter = FontSans({ 
+const inter = FontSans({
   subsets: ["latin"],
   display: 'swap',
   preload: true,
@@ -63,22 +59,22 @@ const criticalRoutes = [
   '/sign-up'
 ]
 
-import {NextIntlClientProvider, hasLocale} from 'next-intl';
-import {notFound} from 'next/navigation';
-import {routing} from '@/i18n/routing';
-import {setRequestLocale} from 'next-intl/server';
+import { NextIntlClientProvider, hasLocale } from 'next-intl';
+import { notFound } from 'next/navigation';
+import { routing } from '@/i18n/routing';
+import { setRequestLocale } from 'next-intl/server';
 type Props = {
   children: React.ReactNode;
-  params: {locale: string};
+  params: Promise<{ locale: string }>;
 };
- 
+
 export function generateStaticParams() {
-  return routing.locales.map((locale) => ({locale}));
+  return routing.locales.map((locale) => ({ locale }));
 }
 
-export default async function LocaleLayout({children, params}: Props) {
+export default async function LocaleLayout({ children, params }: Props) {
 
-   const {locale} = await params;
+  const { locale } = await params;
 
   if (!hasLocale(routing.locales, locale)) {
     notFound();
@@ -88,7 +84,7 @@ export default async function LocaleLayout({children, params}: Props) {
   // const dir = locale === "ar" ? "rtl" : "ltr";
 
   return (
-    <html  lang={locale}
+    <html lang={locale}
       dir={getDirection(locale) === 'rtl' ? 'rtl' : 'ltr'}
       suppressHydrationWarning >
       <head>
@@ -101,33 +97,31 @@ export default async function LocaleLayout({children, params}: Props) {
         {/* Preload critical images */}
         <link rel="preload" href="/icons/logo.svg" as="image" type="image/svg+xml" />
       </head>
-      <body className={`${inter.className} bg-gray-50 text-gray-900`}>
+      <body className={`${inter.className} bg-gray-50 text-gray-900`} suppressHydrationWarning>
         <ColorProvider
           attribute="class"
           // defaultTheme="system"
           enableSystem
           disableTransitionOnChange
         >
-          <MantineProvider defaultColorScheme="light">
-            <Notifications position="top-right" zIndex={1000} />
-            <SonnerToaster richColors position="top-right" /> {/* For Sonner toasts */}
-            <LanguageProvider>
-              <AuthProvider>
-                <Suspense fallback={null}>
-                  <AffiliateTracker />
-                  <RoutePrefetcher routes={criticalRoutes} />
-                </Suspense>
-                <NextIntlClientProvider locale={locale} messages={messages}>
-                  <div className='flex flex-col min-h-screen'>
-                    <Header />
-                    <main className='flex-1 flex flex-col p-4'>{children}</main>
-                    <Footer />
-                  </div>
-                </NextIntlClientProvider>
-               
-              </AuthProvider>
-            </LanguageProvider>
-          </MantineProvider>
+          <SonnerToaster richColors position="top-right" /> {/* For Sonner toasts */}
+          <LanguageProvider>
+            <UserProvider>
+              <Suspense fallback={null}>
+                <AffiliateTracker />
+                <RoutePrefetcher routes={criticalRoutes} />
+              </Suspense>
+              <NextIntlClientProvider locale={locale} messages={messages}>
+                <div className='flex flex-col min-h-screen' suppressHydrationWarning>
+                  <Header />
+                  <main className='flex-1 flex flex-col p-4'>{children}</main>
+                  <Footer />
+                </div>
+              </NextIntlClientProvider>
+
+            </UserProvider>
+          </LanguageProvider>
+
         </ColorProvider>
       </body>
     </html>

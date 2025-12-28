@@ -67,13 +67,13 @@ export default function AddToCart({
       }
     }
   }
- const t = useTranslations()
+  const t = useTranslations()
   return minimal ? (
-    
+
     <Button
       className='rounded-full w-auto'
       onClick={() => handleAddToCart(1)}
-      
+
       disabled={stock === 0}
     >
       {stock === 0 ? t('Product.Out of Stock') : t('Product.Add to Cart')}

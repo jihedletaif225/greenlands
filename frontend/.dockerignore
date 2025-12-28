@@ -1,0 +1,26 @@
+# Frontend .dockerignore
+Dockerfile
+.dockerignore
+node_modules
+npm-debug.log
+README.md
+.env
+.env.local
+.env.production.local
+.env.local
+.env.development.local
+.env.test.local
+.next
+.git
+.gitignore
+*.md
+.vscode
+.idea
+coverage
+.nyc_output
+.cache
+dist
+build
+*.log
+.DS_Store
+Thumbs.db

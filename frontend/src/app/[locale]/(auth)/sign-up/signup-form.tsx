@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { AlertCircle, CheckCircle } from 'lucide-react';
+import { AlertCircle, CheckCircle, Eye, EyeOff } from 'lucide-react';
 import Link from 'next/link';
 import {
   Select,
@@ -21,10 +21,33 @@ import api from '@/utils/axios';
 import { isAxiosError } from 'axios';
 import { API_ENDPOINTS } from '@/lib/constants';
 
+// Password validation function
+const validatePassword = (password: string) => {
+  const hasUppercase = /[A-Z]/.test(password);
+  const hasLowercase = /[a-z]/.test(password);
+  const hasNumber = /\d/.test(password);
+  const hasMinLength = password.length >= 8;
+  
+  return {
+    isValid: hasUppercase && hasLowercase && hasNumber && hasMinLength,
+    hasUppercase,
+    hasLowercase,
+    hasNumber,
+    hasMinLength
+  };
+};
+
 const signUpSchema = z.object({
-  username: z.string().min(1, 'Username is required'),
+  username: z.string()
+    .min(3, 'Username must be at least 3 characters')
+    .max(30, 'Username must be less than 30 characters')
+    .regex(/^[a-zA-Z0-9_]+$/, 'Username can only contain letters, numbers, and underscores'),
   email: z.string().email('Valid email is required'),
-  password: z.string().min(8, 'Password must be at least 8 characters'),
+  password: z.string()
+    .min(8, 'Password must be at least 8 characters')
+    .refine((password) => validatePassword(password).isValid, {
+      message: 'Password must contain uppercase, lowercase, and number'
+    }),
   confirmPassword: z.string().min(1, 'Please confirm your password'),
   role: z.string().min(1, 'Role is required'),
 }).refine((data) => data.password === data.confirmPassword, {
@@ -38,6 +61,8 @@ export default function SignUpForm() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [registrationSuccess, setRegistrationSuccess] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   const form = useForm<SignUpFormData>({
     resolver: zodResolver(signUpSchema),

@@ -22,6 +22,8 @@ export interface User {
   role: 'CUSTOMER' | 'VENDOR' | 'AFFILIATE' | 'ADMIN'; // Corrected to uppercase
   /** The unique code assigned if the user is an affiliate. */
   affiliate_code?: string | null;
+  /** Affiliate application status - Amazon-like model */
+  affiliate_status?: 'NONE' | 'PENDING' | 'APPROVED' | 'REJECTED';
   /** ISO 8601 timestamp string indicating when the user joined. */
   date_joined?: string;
   // Add other relevant profile fields: profile_picture_url?: string | null;
@@ -260,7 +262,7 @@ export type PaymentMethod = 'STRIPE' | 'COD'; // Add 'CHECK' etc. if needed
 /** Defines the possible order statuses based on backend choices (MATCH CASE). */
 export type OrderStatus =
   | 'PENDING'
-  |'AWAITING_PAYMENT'
+  | 'AWAITING_PAYMENT'
   | 'PAID'
   | 'PROCESSING' // Often used between PAID and SHIPPED
   | 'SHIPPED'
@@ -372,8 +374,28 @@ export type VendorOrder = Pick<Order,
 };
 
 // ============================================================================
-// Affiliate Related Types
+// Affiliate Related Types - Amazon-like Model
 // ============================================================================
+
+/** Affiliate application status following Amazon's model */
+export type AffiliateStatus = 'NONE' | 'PENDING' | 'APPROVED' | 'REJECTED';
+
+/** Affiliate application form data */
+export interface AffiliateApplication {
+  id?: number;
+  user: User | number;
+  status: AffiliateStatus;
+  website_urls: string[];
+  traffic_source: string;
+  content_type?: string;
+  phone_number: string;
+  payee_name: string;
+  applied_at: string;
+  reviewed_at?: string;
+  reviewed_by?: User | number;
+  rejection_reason?: string;
+  notes?: string;
+}
 
 /**
  * Represents an affiliate tracking link record.

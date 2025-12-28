@@ -8,6 +8,7 @@
     "Red": "Rouge",
     "Shop By Department": "Magasiner par département",
     "Account & Orders": "Compte et commandes",
+    "Account": "Compte",
     "Sign up": "S'inscrire",
     "Sign in": "Se connecter",
     "Sign out": "Se déconnecter",
@@ -33,7 +34,9 @@
     "Subtotal": "Sous-total",
     "Go to cart": "Aller au panier",
     "Your Orders": "Vos commandes",
-    "Affiliate Products": "Produits d'affiliation"
+    "Affiliate Products": "Produits d'affiliation",
+    "Become an Affiliate": "Devenez affilié",
+    "Affiliate Dashboard": "Tableau de bord affilié"
   },
   "Home": {
     "Categories to explore": "Catégories à explorer",

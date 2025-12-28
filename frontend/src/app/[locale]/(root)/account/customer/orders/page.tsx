@@ -1,9 +1,5 @@
-'use client'
-
 import Link from 'next/link'
-import { useEffect, useState } from 'react'
 import dynamic from 'next/dynamic'
-import { useAuth } from '@/contexts/AuthContext'
 
 // Lazy load heavy or non-critical components
 const Pagination = dynamic(() => import('@/components/shared/pagination'), {
@@ -16,7 +12,6 @@ const ProductPrice = dynamic(() => import('@/components/shared/product/product-p
 
 const BrowsingHistoryList = dynamic(() => import('@/components/shared/browsing-history-list'), {
   loading: () => <p>Loading browsing history...</p>,
-  ssr: false,
 })
 
 import {
@@ -30,73 +25,50 @@ import {
 
 import { getOrders, Order } from '@/lib/actions/order.actions'
 import { formatDateTime } from '@/lib/utils'
+import { getOrderStatusInfo } from '@/lib/order-status-utils'
+import { Badge } from '@/components/ui/badge'
 
 const PAGE_TITLE = 'Your Orders'
 
-export default function OrdersPage(props: {
+export default async function OrdersPage(props: {
   searchParams: Promise<{ page: string }>
 }) {
-  const { user, isLoading } = useAuth()
-  const [orders, setOrders] = useState<{ data: Order[]; totalPages: number; totalCount: number }>({ data: [], totalPages: 0, totalCount: 0 })
-  const [page, setPage] = useState(1)
-  const [loading, setLoading] = useState(true)
+  const searchParams = await props.searchParams
+  const page = Number(searchParams.page) || 1
 
-  // Resolve URL params for pagination
-  useEffect(() => {
-    const resolveParams = async () => {
-      const params = await props.searchParams
-      setPage(Number(params.page) || 1)
+  let orders: { data: Order[]; totalPages: number; totalCount: number } = { data: [], totalPages: 0, totalCount: 0 }
+  let error: string | null = null
+
+  try {
+    orders = await getOrders({ page, limit: 10 })
+  } catch (err: any) {
+    console.error('Failed to fetch orders:', err)
+    if (err.message?.includes('Authentication required')) {
+      error = 'Please sign in to view your orders.'
+    } else {
+      error = 'You have no orders yet.'
     }
-    resolveParams()
-  }, [props.searchParams])
+  }
 
-  // Fetch orders after user is authenticated
-  useEffect(() => {
-    const fetchOrders = async () => {
-      if (!user || isLoading) return
-
-      setLoading(true)
-      try {
-        const ordersData = await getOrders({ page, limit: 10 })
-        setOrders(ordersData)
-      } catch (error) {
-        console.error('Failed to fetch orders:', error)
-        setOrders({ data: [], totalPages: 0, totalCount: 0 })
-      } finally {
-        setLoading(false)
-      }
-    }
-
-    fetchOrders()
-  }, [user, isLoading, page])
-
-  // Loading state for authentication
-  if (isLoading) {
+  if (error) {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4"></div>
-          <p className="text-muted-foreground">Loading...</p>
+          <p className="text-muted-foreground">{error}</p>
+          {error.includes('sign in') ? (
+            <Link href="/sign-in" className="text-primary hover:underline">
+              Sign In
+            </Link>
+          ) : (
+            <Link href="/products" className="text-primary hover:underline">
+              Start Shopping
+            </Link>
+          )}
         </div>
       </div>
     )
   }
 
-  // Not signed in
-  if (!user) {
-    return (
-      <div className="flex items-center justify-center min-h-screen">
-        <div className="text-center">
-          <p className="text-muted-foreground">Please sign in to view your orders.</p>
-          <Link href="/sign-in" className="text-primary hover:underline">
-            Sign In
-          </Link>
-        </div>
-      </div>
-    )
-  }
-
-  // Orders Page UI
   return (
     <div>
       <div className="flex gap-2">
@@ -111,55 +83,53 @@ export default function OrdersPage(props: {
             <TableRow>
               <TableHead>Id</TableHead>
               <TableHead>Date</TableHead>
+              <TableHead>Status</TableHead>
               <TableHead>Total</TableHead>
-              <TableHead>Paid</TableHead>
-              <TableHead>Delivered</TableHead>
               <TableHead>Actions</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
-            {loading ? (
+            {orders.data.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={6} className="text-center py-8">
-                  <div className="text-center">
-                    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4"></div>
-                    <p className="text-muted-foreground">Loading orders...</p>
-                  </div>
-                </TableCell>
-              </TableRow>
-            ) : orders.data.length === 0 ? (
-              <TableRow>
-                <TableCell colSpan={6}>
-                  You have no orders.
+                <TableCell colSpan={5} className="text-center py-8">
+                  <p>You have no orders yet.</p>
+                  <Link href="/products" className="text-primary hover:underline">
+                    Start Shopping
+                  </Link>
                 </TableCell>
               </TableRow>
             ) : (
-              orders.data.map((order: Order) => (
-                <TableRow key={order.id}>
-                  <TableCell>
-                    <Link href={`/account/customer/orders/${order.id}`}>
-                      #{order.id}
-                    </Link>
-                  </TableCell>
-                  <TableCell>
-                    {formatDateTime(new Date(order.created_at)).dateTime}
-                  </TableCell>
-                  <TableCell>
-                    <ProductPrice price={order.total_amount} plain />
-                  </TableCell>
-                  <TableCell>
-                    {['PAID', 'DELIVERED'].includes(order.status) ? 'Yes' : 'No'}
-                  </TableCell>
-                  <TableCell>
-                    {order.status === 'DELIVERED' ? 'Yes' : 'No'}
-                  </TableCell>
-                  <TableCell>
-                    <Link href={`/account/customer/orders/${order.id}`}>
-                      <span className="px-2">Details</span>
-                    </Link>
-                  </TableCell>
-                </TableRow>
-              ))
+              orders.data.map((order: Order) => {
+                const statusInfo = getOrderStatusInfo(order.status);
+                return (
+                  <TableRow key={order.id}>
+                    <TableCell>
+                      <Link href={`/account/customer/orders/${order.id}`} className="font-medium text-primary hover:underline">
+                        #{order.id}
+                      </Link>
+                    </TableCell>
+                    <TableCell>
+                      {formatDateTime(new Date(order.created_at)).dateOnly}
+                    </TableCell>
+                    <TableCell>
+                      <Badge 
+                        className={`${statusInfo.color} ${statusInfo.bgColor} ${statusInfo.borderColor} border`}
+                        variant="outline"
+                      >
+                        {statusInfo.label}
+                      </Badge>
+                    </TableCell>
+                    <TableCell>
+                      <ProductPrice price={order.total_amount} plain />
+                    </TableCell>
+                    <TableCell>
+                      <Link href={`/account/customer/orders/${order.id}`} className="text-primary hover:underline">
+                        View Details
+                      </Link>
+                    </TableCell>
+                  </TableRow>
+                );
+              })
             )}
           </TableBody>
         </Table>

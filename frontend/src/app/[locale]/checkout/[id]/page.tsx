@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, Suspense, use } from 'react'
 import Link from 'next/link'
-import { useAuth } from '@/contexts/AuthContext'
+import { useUser } from '@/components/providers/client-user-provider'
 import { useLanguage } from '@/contexts/LanguageContext'
 import api from '@/utils/axios'
 import { Order as OrderType, OrderItem as OrderItemType } from '@/types'
@@ -28,7 +28,7 @@ function OrderConfirmationLoading() {
 
 // --- Main Component Content ---
 function OrderConfirmationContent({ orderId }: { orderId: string }) {
-    const { isLoading: isLoadingAuth } = useAuth();
+    const { isLoading: isLoadingAuth } = useUser();
     const { currentCurrency } = useLanguage();
     const [order, setOrder] = useState<OrderType | null>(null);
     const [isLoading, setIsLoading] = useState(true);

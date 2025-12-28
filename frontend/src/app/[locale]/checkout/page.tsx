@@ -6,41 +6,29 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import Image from 'next/image';
 import useCartStore from '@/hooks/use-cart-store';
-import { useAuth } from '@/contexts/AuthContext';
+import { useUser } from '@/components/providers/client-user-provider';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { formatCurrency as formatCurrencyUtil } from '@/utils/currency';
 import api from '@/utils/axios';
-import {  FiAlertCircle, FiArrowLeft } from 'react-icons/fi';
+import { FiAlertCircle, FiArrowLeft } from 'react-icons/fi';
 
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import {
-    ProductImage,
-    PaymentMethod,
-} from '@/types';
+import { PaymentMethod } from '@/types';
 import type { OrderCreatePayload, OrderCreateResponse } from '@/types/';
 import GlobalLoadingSpinner from '@/components/GlobalLoadingSpinner';
 import OrderSummary from './order-summary';
 import CheckoutForm from './checkout-form';
-import dynamic from 'next/dynamic'; // 👈 Import dynamic
 
 
 // --- Constants ---
-const PLACEHOLDER_IMAGE_PATH = '/images/placeholder.png';
 const LOGIN_PATH = '/sign-in';
-
-// --- Helper Functions ---
-const getImageUrl = (images: ProductImage[] | undefined): string => {
-    const validImage = images?.find(img => img.image_url);
-    return validImage?.image_url || PLACEHOLDER_IMAGE_PATH;
-};
 
 // --- Component ---
 export default function CheckoutPage() {
     // --- Hooks ---
     const { items, clearCart } = useCartStore();
-    const { user, isAuthenticated, isLoading: isLoadingAuth } = useAuth();
+    const { isAuthenticated, isLoading: isLoadingAuth } = useUser();
     const { currentCurrency } = useLanguage();
     const router = useRouter();
 
@@ -62,7 +50,7 @@ export default function CheckoutPage() {
     const [street, setStreet] = useState('');
     const [city, setCity] = useState('');
     const [province, setProvince] = useState('');
-    const [country, setCountry] = useState('');
+    const [country, setCountry] = useState('Tunisia'); // ✅ DEFAULT TO TUNISIA
     const [postalCode, setPostalCode] = useState('');
     const [phoneNumber, setPhoneNumber] = useState<string | undefined>('');
     const [useShippingForBilling, setUseShippingForBilling] = useState(true);
@@ -70,11 +58,24 @@ export default function CheckoutPage() {
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [isClient, setIsClient] = useState(false);
-
     // --- Effects ---
     useEffect(() => {
         setIsClient(true);
     }, []);
+
+    // ✅ PRE-FLIGHT STOCK CHECK
+    useEffect(() => {
+        if (!isClient || items.length === 0) return;
+        
+        const stockIssues = items.filter(item => item.quantity > item.product.stock);
+        if (stockIssues.length > 0) {
+            const errorMessages = stockIssues.map(item => 
+                `"${item.product.title}": Available ${item.product.stock}, Requested ${item.quantity}`
+            );
+            const errorMsg = `Stock issues detected on page load:\n${errorMessages.join('\n')}\n\nPlease update your cart before proceeding.`;
+            setError(errorMsg);
+        }
+    }, [isClient, items]);
 
     // --- Authentication & Cart Check Effect ---
     useEffect(() => {
@@ -133,11 +134,12 @@ export default function CheckoutPage() {
             setError('Postal code is required.');
             return;
         }
-        // ADD THIS NEW BLOCK
-        if (!phoneNumber || phoneNumber.length !== 12) { // A valid Tunisian number like +21621234567 has 12 chars
-        setError('A valid 8-digit phone number is required.');
-        return;
-}
+        // ✅ IMPROVED PHONE VALIDATION - Strip non-digits first
+        const phoneDigits = phoneNumber?.replace(/\D/g, '') || '';
+        if (!phoneDigits || phoneDigits.length < 8) {
+            setError('A valid phone number with at least 8 digits is required.');
+            return;
+        }
         
         if (items.length === 0) {
             setError('Your cart is empty.');
@@ -146,10 +148,11 @@ export default function CheckoutPage() {
         }
 
         if (hasStockIssue) {
-            const stockErrorItem = items.find(item => item.quantity > item.product.stock);
-            const errorMsg = stockErrorItem
-                ? `Insufficient stock for "${stockErrorItem.product.title}". Available: ${stockErrorItem.product.stock}. Please adjust quantity in your cart.`
-                : 'One or more items in your cart have stock issues. Please review your cart.';
+            const stockErrorItems = items.filter(item => item.quantity > item.product.stock);
+            const errorMessages = stockErrorItems.map(item => 
+                `"${item.product.title}": Available ${item.product.stock}, Requested ${item.quantity}`
+            );
+            const errorMsg = `Stock issues found:\n${errorMessages.join('\n')}\n\nPlease update your cart quantities.`;
             console.warn("Frontend stock check failed before API call:", errorMsg);
             setError(errorMsg);
             return;
@@ -169,7 +172,7 @@ export default function CheckoutPage() {
             shipping_address: shippingAddress,
             billing_address: billingAddress,
             payment_method: paymentMethod,
-            phone_number: phoneNumber, 
+            phone_number: phoneNumber || '', // ✅ FIX: Ensure string type 
         };
 
         console.log("Sending order payload:", JSON.stringify(orderPayload, null, 2));
@@ -182,16 +185,16 @@ export default function CheckoutPage() {
             if (response.status === 201 && response.data?.order_id) {
                 const orderId = response.data.order_id;
 
+                // ✅ ONLY CLEAR CART AFTER SUCCESSFUL API RESPONSE
+                clearCart();
+
                 if (paymentMethod === 'STRIPE' && response.data.stripe_checkout_url) {
-                    clearCart(); // Clear cart before redirect
                     window.location.href = response.data.stripe_checkout_url;
                 } else if (paymentMethod === 'COD') {
                     console.log(`COD Order ${orderId} created successfully.`);
-                    clearCart(); // Clear cart before redirect
                     router.push(`/checkout/${orderId}`);
                 } else {
                     console.error("Order created, but payment initiation failed or response format unexpected:", response.data);
-                    clearCart(); // Clear cart before redirect
                     router.push(`/checkout/${orderId}`);
                 }
             } else {
@@ -206,7 +209,12 @@ export default function CheckoutPage() {
             let errorMessage = 'An unexpected error occurred while placing your order.';
             if (err.response?.data) {
                 const responseData = err.response.data;
-                if (responseData.detail) {
+                
+                // ✅ BETTER STOCK ERROR HANDLING
+                if (responseData.detail && responseData.detail.includes('Insufficient stock')) {
+                    errorMessage = `${responseData.detail}\n\nPlease update your cart and try again.`;
+                }
+                else if (responseData.detail) {
                      errorMessage = responseData.detail;
                 }
                 else if (responseData.phone_number && Array.isArray(responseData.phone_number) && responseData.phone_number.length > 0) {
@@ -290,13 +298,16 @@ export default function CheckoutPage() {
                 
                 {error && error.toLowerCase().includes('stock') && (
                     <div className="mb-6 max-w-4xl mx-auto">
-                        <Alert>
+                        <Alert variant="destructive">
                             <FiAlertCircle className="h-4 w-4" />
                             <AlertDescription>
-                                {error}{' '}
-                                <Link href="/cart" className="font-medium underline hover:text-foreground">
-                                    Update Cart
-                                </Link>
+                                <div className="space-y-2">
+                                    <div className="font-semibold">Stock Issue Detected:</div>
+                                    <div className="whitespace-pre-line text-sm">{error}</div>
+                                    <Link href="/cart" className="inline-flex items-center font-medium text-primary hover:text-primary/80 underline">
+                                        Update Cart →
+                                    </Link>
+                                </div>
                             </AlertDescription>
                         </Alert>
                     </div>

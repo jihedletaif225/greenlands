@@ -1,7 +1,7 @@
 'use client';
 
-import React, { useState } from 'react';
-import { useAuth } from '@/contexts/AuthContext';
+import React from 'react';
+import { useUser } from '@/components/providers/client-user-provider';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -11,6 +11,8 @@ import { Label } from '@/components/ui/label';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { AlertCircle } from 'lucide-react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useEffect } from 'react';
 
 const signInSchema = z.object({
   username: z.string().min(1, 'Username or Email is required'),
@@ -24,8 +26,9 @@ interface SignInFormProps {
 }
 
 export default function SignInForm({ nextPath }: SignInFormProps) {
-  const auth = useAuth();
-  const [isLoading, setIsLoading] = useState(false);
+  const auth = useUser();
+  const { formAction, error, isPending } = auth.useLoginForm();
+  const router = useRouter();
 
   const form = useForm<SignInFormData>({
     resolver: zodResolver(signInSchema),
@@ -35,35 +38,57 @@ export default function SignInForm({ nextPath }: SignInFormProps) {
     },
   });
 
+  // Redirect authenticated users
+  useEffect(() => {
+    if (auth.isAuthenticated && auth.user) {
+      const role = auth.user.role.toLowerCase();
+      let redirectPath: string;
+      
+      switch (role) {
+        case 'admin': 
+          redirectPath = '/account/admin';
+          break;
+        case 'vendor': 
+          redirectPath = '/account/vendor';
+          break;
+        case 'affiliate': 
+          redirectPath = '/account/affiliate/dashboard';
+          break;
+        case 'customer': 
+          redirectPath = '/account/customer';
+          break;
+        default: 
+          redirectPath = '/account/customer';
+      }
+      
+      console.log('Client-side redirect to:', redirectPath);
+      router.push(redirectPath);
+    }
+  }, [auth.isAuthenticated, auth.user, router]);
+
   const handleInputChange = (field: 'username' | 'password') => (event: React.ChangeEvent<HTMLInputElement>) => {
     form.setValue(field, event.currentTarget.value);
-    if (auth.error) {
-      auth.clearAuthError();
-    }
   };
 
   const onSubmit = async (values: SignInFormData) => {
-    setIsLoading(true);
-    if (auth.error) {
-      auth.clearAuthError();
+    // Create FormData for the server action
+    const formData = new FormData();
+    formData.append('username', values.username);
+    formData.append('password', values.password);
+    if (nextPath) {
+      formData.append('callbackUrl', nextPath);
     }
-
-    // Pass nextPath to login
-    const success = await auth.login(values.username, values.password, nextPath);
-
-    setIsLoading(false);
-
-    if (!success) {
-      form.setValue('password', '');
-    }
+    
+    // Use the form action from the auth context
+    formAction(formData);
   };
 
   return (
     <div className="space-y-6">
-      {auth.error && (
+      {error && (
         <Alert variant="destructive">
           <AlertCircle className="h-4 w-4" />
-          <AlertDescription>{auth.error}</AlertDescription>
+          <AlertDescription>{error}</AlertDescription>
         </Alert>
       )}
 
@@ -76,7 +101,7 @@ export default function SignInForm({ nextPath }: SignInFormProps) {
             placeholder="your@email.com or username"
             {...form.register('username')}
             onChange={handleInputChange('username')}
-            disabled={isLoading}
+            disabled={isPending}
             className="bg-background border-border text-foreground"
           />
           {form.formState.errors.username && (
@@ -92,7 +117,7 @@ export default function SignInForm({ nextPath }: SignInFormProps) {
             placeholder="Your password"
             {...form.register('password')}
             onChange={handleInputChange('password')}
-            disabled={isLoading}
+            disabled={isPending}
             className="bg-background border-border text-foreground"
           />
           {form.formState.errors.password && (
@@ -107,8 +132,8 @@ export default function SignInForm({ nextPath }: SignInFormProps) {
           >
             Forgot password?
           </Link>
-          <Button type="submit" disabled={isLoading} className="bg-primary text-primary-foreground hover:bg-primary/90">
-            {isLoading ? 'Signing in...' : 'Sign In'}
+          <Button type="submit" disabled={isPending} className="bg-primary text-primary-foreground hover:bg-primary/90">
+            {isPending ? 'Signing in...' : 'Sign In'}
           </Button>
         </div>
       </form>

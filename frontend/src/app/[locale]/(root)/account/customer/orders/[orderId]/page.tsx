@@ -2,40 +2,34 @@
 
 import React, { useEffect, useState } from 'react'
 import Link from 'next/link'
-import { useAuth } from '@/contexts/AuthContext'
+import { useUser } from '@/components/providers/client-user-provider'
 import { formatId } from '@/lib/utils'
 import OrderDetailsForm from '@/components/shared/order/order-details-form'
 import { getOrderById, Order } from '@/lib/actions/order.actions'
+import { useOrderUpdates } from '@/hooks/use-order-updates'
 
 export default function OrderDetailsPage(props: {
   params: Promise<{
     orderId: string
   }>
 }) {
-  const { user, isLoading } = useAuth()
-  const [order, setOrder] = useState<Order | null>(null)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
+  const { user, isLoading } = useUser()
+  const [orderId, setOrderId] = useState<string | null>(null)
+  
+  // Use the new order updates hook for better state management
+  const { order, isLoading: orderLoading, error, refetch } = useOrderUpdates({
+    orderId: orderId ? parseInt(orderId) : undefined,
+    enablePolling: false, // Disable polling for now, can be enabled later
+  })
 
+  // ✅ FIX: Resolve params once and store orderId
   useEffect(() => {
-    const fetchOrder = async () => {
-      if (!user || isLoading) return
-      
-      try {
-        const params = await props.params
-        const { orderId } = params
-        const orderData = await getOrderById(parseInt(orderId))
-        setOrder(orderData)
-      } catch (err) {
-        console.error('Failed to fetch order:', err)
-        setError('Failed to load order details')
-      } finally {
-        setLoading(false)
-      }
+    const resolveParams = async () => {
+      const params = await props.params
+      setOrderId(params.orderId)
     }
-
-    fetchOrder()
-  }, [user, isLoading, props.params])
+    resolveParams()
+  }, [props.params])
 
   if (isLoading) {
     return (
@@ -61,7 +55,7 @@ export default function OrderDetailsPage(props: {
     )
   }
 
-  if (loading) {
+  if (orderLoading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <div className="text-center">

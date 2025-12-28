@@ -37,7 +37,7 @@ export default function AccountPage() {
         </Card>
 
         <Card>
-          <Link href='/account/customer/manage'>
+          <Link href='/account/manage'>
             <CardContent className='flex items-start gap-4 p-6'>
               <div>
                 <User className='w-12 h-12' />

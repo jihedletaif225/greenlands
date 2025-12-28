@@ -18,6 +18,7 @@ from django.contrib import admin
 from django.urls import include, path
 from django.conf import settings # Import settings
 from django.conf.urls.static import static # Import static helper
+from .health import health_check # Import health check view
 
 urlpatterns = [
     path('admin/', admin.site.urls),
@@ -25,6 +26,7 @@ urlpatterns = [
     path('api/v1/', include('products.urls')),
     path('api/v1/', include('orders.urls')),
     path('api/v1/affiliates/', include('affiliates.urls')),
+    path('api/v1/health/', health_check, name='health_check'),  # Health check endpoint
 ]
 
 # Serve static files only in development (when DEBUG is True)

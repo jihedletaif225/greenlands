@@ -1,12 +1,9 @@
-
-
 // src/app/account/admin/page.tsx
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
-// Ensure this points to your configured Axios instance
-import api from '@/utils/axios'; // Or '@/lib/axios' or wherever it is defined
-import { useAuth } from '@/contexts/AuthContext';
+import api from '@/utils/axios';
+import { useUser } from '@/components/providers/client-user-provider';
 import Link from 'next/link';
 import { Card, CardContent } from '@/components/ui/card';
 import { Alert, AlertDescription } from '@/components/ui/alert';
@@ -18,7 +15,6 @@ import {
 
 // --- Types ---
 interface AdminStats {
-    // Match the keys returned by your *updated* AdminDashboardView in Django
     totalUsers?: number;
     customerCount?: number;
     vendorCount?: number;
@@ -26,12 +22,11 @@ interface AdminStats {
     totalProducts?: number;
     totalOrders?: number;
     pendingOrders?: number;
-    // Add/remove based on your actual backend response
 }
 
 // --- Main Admin Dashboard Page Component ---
 export default function AdminDashboardPage() {
-    const { user, isLoading: authLoading } = useAuth();
+    const { user } = useUser();
     const [stats, setStats] = useState<AdminStats | null>(null);
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
@@ -44,47 +39,38 @@ export default function AdminDashboardPage() {
         setIsLoading(true);
         setError(null);
         try {
-            // Fetch stats - Use the correct endpoint from users/urls.py
-            // This corresponds to /api/auth/dashboard/admin/
-            // Assuming 'api' base URL is '/api', the relative path is '/auth/dashboard/admin/'
-            const statsResponse = await api.get<AdminStats>('/auth/dashboard/admin/'); // <--- CORRECTED LINE
+            const statsResponse = await api.get<AdminStats>('/auth/dashboard/admin/');
             setStats(statsResponse.data);
-
             console.log("Fetched admin data:", { stats: statsResponse.data });
-
         } catch (err: unknown) {
             console.error("Failed to fetch admin data:", err);
-            // Improve error message detail if possible
             const errorMessage = err instanceof Error ? err.message : "Could not load admin dashboard data.";
             setError(errorMessage);
             if (err && typeof err === 'object' && 'response' in err && err.response && typeof err.response === 'object' && 'status' in err.response && err.response.status === 403) {
-                 setError("Access Denied: You do not have permission to view admin data.");
+                setError("Access Denied: You do not have permission to view admin data.");
             }
         } finally {
             setIsLoading(false);
         }
-    }, []); // Keep dependencies empty if 'api' is stable
+    }, []);
 
     useEffect(() => {
-        if (authLoading) return;
-        fetchAdminData();
-    }, [fetchAdminData, authLoading]);
+        if (user) {
+            fetchAdminData();
+        }
+    }, [fetchAdminData, user]);
 
     // --- Render Stat Cards ---
     const renderStatCards = () => {
         if (!stats) return null;
 
-        // Update keys to match the AdminStats interface and backend response
         const statItems = [
             { title: 'Total Users', value: stats.totalUsers, icon: FiUsers, color: 'blue' },
             { title: 'Total Products', value: stats.totalProducts, icon: FiShoppingCart, color: 'green' },
             { title: 'Total Orders', value: stats.totalOrders, icon: FiFileText, color: 'violet' },
             { title: 'Pending Orders', value: stats.pendingOrders, icon: FiAlertCircle, color: 'orange' },
-            // Add other stats like customerCount, vendorCount etc. if needed
-            // { title: 'Customers', value: stats.customerCount, icon: FiUsers, color: 'cyan' },
         ];
 
-        // Filter out items where value is undefined or null before mapping
         return statItems
             .filter(item => item.value !== undefined && item.value !== null)
             .map((item) => (
@@ -96,7 +82,6 @@ export default function AdminDashboardPage() {
                                     {item.title}
                                 </p>
                                 <p className="text-2xl font-bold text-foreground mt-2">
-                                    {/* Handle potential non-numeric values gracefully if needed */}
                                     {typeof item.value === 'number' ? item.value.toLocaleString() : item.value}
                                 </p>
                             </div>
@@ -138,7 +123,7 @@ export default function AdminDashboardPage() {
             )}
 
             <div className="relative">
-                {(isLoading || authLoading) && <GlobalLoadingSpinner />}
+                {isLoading && <GlobalLoadingSpinner />}
 
                 {error && (
                     <Alert variant="destructive" className="mb-6">

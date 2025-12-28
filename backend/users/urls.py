@@ -13,6 +13,16 @@ from .views import (
     UserUpdateView,   # Import custom token view
     AddressView       # Import address view
 )
+from .auth_views import (
+    CookieTokenObtainPairView,
+    CookieTokenRefreshView,
+    CookieLogoutView,
+    CookieMeView,
+)
+from .password_reset_views import (
+    PasswordResetRequestView,
+    PasswordResetConfirmView,
+)
 
 urlpatterns = [
     path('register/', RegisterView.as_view(), name='register'),
@@ -20,8 +30,18 @@ urlpatterns = [
     path('verify/<str:uidb64>/<str:token>/', VerifyAccountView.as_view(), name='verify-account'),
     path('verify/resend/', ResendVerificationView.as_view(), name='resend_verification'),
 
+    # Password reset endpoints
+    path('password-reset/', PasswordResetRequestView.as_view(), name='password_reset_request'),
+    path('password-reset-confirm/<str:uidb64>/<str:token>/', PasswordResetConfirmView.as_view(), name='password_reset_confirm'),
+
     path('profile/', ProfileView.as_view(), name='profile'),
-    # Use the custom token view for login
+    # Cookie-based auth endpoints (NEW - for Next.js)
+    path('login/', CookieTokenObtainPairView.as_view(), name='cookie_login'),
+    path('cookie/refresh/', CookieTokenRefreshView.as_view(), name='cookie_refresh'),
+    path('cookie/logout/', CookieLogoutView.as_view(), name='cookie_logout'),
+    path('cookie/me/', CookieMeView.as_view(), name='cookie_me'),
+    
+    # Legacy token endpoints (keep for backward compatibility)
     path('token/', CustomTokenObtainPairView.as_view(), name='token_obtain_pair'),
     path('token/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
     path('logout/', LogoutView.as_view(), name='logout'),

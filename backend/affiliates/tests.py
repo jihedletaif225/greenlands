@@ -271,3 +271,21 @@ class AdminReferralManagementTests(TestCase):
             'Approved', approved_referral.created_at.strftime('%Y-%m-%d %H:%M:%S')
         ]
         self.assertEqual(rows[1], expected_row)
+
+
+def jump(nums):
+    jumps = 0
+    l = 0
+    r = 0
+
+    while r < len(nums) - 1:
+        farthest = 0
+        for i in range(l, r + 1):
+            farthest = max(farthest, i + nums[i])
+
+        l = r + 1
+        r = farthest
+        jumps += 1
+
+    return jumps
+

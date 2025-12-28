@@ -44,7 +44,7 @@ class UserAdmin(BaseUserAdmin): # Inherit from BaseUserAdmin for standard user f
     #     (None, {'classes': ('wide',), 'fields': ('username', 'password', 'password2')}),
     # )
     add_fieldsets = (
-        (None, {'classes': ('wide',), 'fields': ('username', 'email', 'password', 'password2')}), # Added 'email' here
+        (None, {'classes': ('wide',), 'fields': ('username', 'email', 'password1', 'password2')}), # Added 'email' here
         ('Custom Info', {'fields': ('role', 'affiliate_code', 'coupon_code')}), # Added coupon_code
     )
     # Only search fields that exist

@@ -4,7 +4,6 @@ import { useLanguage } from '@/contexts/LanguageContext'
 import { getCurrencySymbol } from '@/utils/currency'
 import { useTranslations } from 'next-intl'
 
-
 const ProductPrice = ({
   price,
   className,
@@ -12,6 +11,8 @@ const ProductPrice = ({
   isDeal = false,
   forListing = true,
   plain = false,
+  subtle = false,
+  hidePromotions = false,
 }: {
   price: string | number
   isDeal?: boolean
@@ -19,6 +20,8 @@ const ProductPrice = ({
   className?: string
   forListing?: boolean
   plain?: boolean
+  subtle?: boolean
+  hidePromotions?: boolean
 }) => {
   const { currentCurrency } = useLanguage()
   const currencySymbol = getCurrencySymbol(currentCurrency)
@@ -43,10 +46,6 @@ const ProductPrice = ({
     originalPrice > 0
       ? Math.round(100 - (finalPrice / originalPrice) * 100)
       : 0
-  const stringValue = finalPrice.toString()
-  const [intValue, floatValue] = stringValue.includes('.')
-    ? stringValue.split('.')
-    : [stringValue, '']
 
   const formatCurrency = (value: number) =>
     new Intl.NumberFormat('en-US', {
@@ -54,51 +53,67 @@ const ProductPrice = ({
       currency: currency.code,
     }).format(value)
 
+  // Amazon-style price formatting
+  const formatAmazonPrice = (value: number) => {
+    const stringValue = value.toString()
+    const [intValue, floatValue] = stringValue.includes('.')
+      ? stringValue.split('.')
+      : [stringValue, '00']
+    
+    const textColor = subtle ? 'text-[#565959]' : 'text-[#0f1111]'
+    const textSize = subtle ? 'text-base' : 'text-lg'
+    const intSize = subtle ? 'text-lg' : 'text-xl'
+    
+    return (
+      <span className={`${textSize} font-normal ${textColor}`}>
+        <span className="text-sm align-top">{currency.symbol}</span>
+        <span className={`${intSize} font-normal`}>{intValue}</span>
+        <span className="text-sm align-top">{floatValue.padEnd(2, '0')}</span>
+      </span>
+    )
+  }
+
   return plain ? (
     formatCurrency(finalPrice)
-  ) : originalPrice === 0 ? (
-    <div className={cn('text-3xl', className)}>
-      <span className='text-xs align-super'>{currency.symbol}</span>
-      {intValue}
-      <span className='text-xs align-super'>{floatValue || '00'}</span>
+  ) : originalPrice === 0 || !originalPrice ? (
+    // Single price (no discount)
+    <div className={cn('', className)}>
+      {formatAmazonPrice(finalPrice)}
     </div>
-  ) : isDeal ? (
-    <div className='space-y-2'>
-      <div className='flex justify-center items-center gap-2'>
-        <span className='bg-red-700 rounded-sm p-1 text-white text-sm font-semibold'>
-          {discountPercent}% {t('Product.Off')}
+  ) : isDeal && !hidePromotions ? (
+    // Deal pricing (Amazon style) - only show if not hiding promotions
+    <div className='space-y-1'>
+      <div className='flex items-center gap-2'>
+        <span className='bg-[#cc0c39] text-white text-xs px-2 py-1 rounded'>
+          -{discountPercent}%
         </span>
-        <span className='text-red-700 text-xs font-bold'>
-          {t('Product.Limited time deal')}
+        <span className='text-[#cc0c39] text-xs font-bold'>
+          Limited time deal
         </span>
       </div>
-      <div
-        className={`flex ${forListing && 'justify-center'} items-center gap-2`}
-      >
-        <div className={cn('text-3xl', className)}>
-          <span className='text-xs align-super'>{currency.symbol}</span>
-          {intValue}
-          <span className='text-xs align-super'>{floatValue || '00'}</span>
-        </div>
-        <div className='text-muted-foreground text-xs py-2'>
-          {t('Product.Was')}:{' '}
-          <span className='line-through'>{formatCurrency(originalPrice)}</span>
-        </div>
+      <div className='flex items-baseline gap-2'>
+        {formatAmazonPrice(finalPrice)}
+        <span className='text-sm text-[#565959] line-through'>
+          {formatCurrency(originalPrice)}
+        </span>
       </div>
+    </div>
+  ) : hidePromotions ? (
+    // Simple price for affiliate variant (no promotional labels)
+    <div className={cn('', className)}>
+      {formatAmazonPrice(finalPrice)}
     </div>
   ) : (
-    <div className=''>
-      <div className='flex justify-center gap-3'>
-        <div className='text-3xl text-orange-700'>-{discountPercent}%</div>
-        <div className={cn('text-3xl', className)}>
-          <span className='text-xs align-super'>{currency.symbol}</span>
-          {intValue}
-          <span className='text-xs align-super'>{floatValue || '00'}</span>
-        </div>
+    // Regular discount pricing
+    <div className='space-y-1'>
+      <div className='flex items-baseline gap-2'>
+        <span className='text-sm text-[#cc0c39] font-normal'>
+          -{discountPercent}%
+        </span>
+        {formatAmazonPrice(finalPrice)}
       </div>
-      <div className='text-muted-foreground text-xs py-2'>
-        {t('Product.List price')}:{' '}
-        <span className='line-through'>{formatCurrency(originalPrice)}</span>
+      <div className='text-xs text-[#565959]'>
+        List price: <span className='line-through'>{formatCurrency(originalPrice)}</span>
       </div>
     </div>
   )

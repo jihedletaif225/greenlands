@@ -109,6 +109,21 @@ class ResendVerificationSerializer(serializers.Serializer):
     """ Serializer for requesting a new verification link. Expects only email. """
     email = serializers.EmailField(write_only=True, required=True)
 
+# --- Password Reset Serializers ---
+class PasswordResetRequestSerializer(serializers.Serializer):
+    """Serializer for password reset request."""
+    email = serializers.EmailField(required=True)
+
+class PasswordResetConfirmSerializer(serializers.Serializer):
+    """Serializer for password reset confirmation."""
+    new_password = serializers.CharField(min_length=8, required=True)
+    confirm_password = serializers.CharField(min_length=8, required=True)
+
+    def validate(self, data):
+        if data['new_password'] != data['confirm_password']:
+            raise serializers.ValidationError("Passwords don't match")
+        return data
+
 # --- VerifyAccountSerializer ---
 # REMOVED - This serializer is not needed for URL-based verification.
 # The view extracts uidb64 and token directly from the URL path.

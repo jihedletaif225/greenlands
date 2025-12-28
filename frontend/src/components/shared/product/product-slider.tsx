@@ -40,9 +40,9 @@ export default function ProductSlider({
               }
             >
               <ProductCard
+                variant="carousel"
                 hideDetails={hideDetails}
                 hideAddToCart
-                hideBorder
                 product={product}
               />
             </CarouselItem>

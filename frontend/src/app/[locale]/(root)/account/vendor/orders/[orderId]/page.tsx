@@ -8,7 +8,7 @@ import { formatAddress } from '@/utils/formatters';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image'; // Import next/image
-import { useAuth } from '@/contexts/AuthContext';
+import { useUser } from '@/components/providers/client-user-provider';
 import { useLanguage } from '@/contexts/LanguageContext';
 import api from '@/utils/axios'; // Your configured axios instance
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
@@ -26,7 +26,7 @@ export default function VendorOrderDetailPage() {
     // `useParams()` may return `null` if this component is rendered outside of a dynamic route.
     const params = useParams<{ orderId?: string }>() ?? null;
     const router = useRouter();
-    const { user, isLoading } = useAuth();
+    const { user, isLoading } = useUser();
     const { currentCurrency } = useLanguage();
     const [order, setOrder] = useState<VendorOrder | null>(null);
     const [dataLoading, setDataLoading] = useState(true);

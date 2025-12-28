@@ -1,4 +1,4 @@
-
+'use client'
 // src/components/vendor/VendorOrdersTable.tsx
 import React from 'react';
 import Link from 'next/link';
@@ -16,7 +16,7 @@ interface VendorOrdersTableProps {
 
 export default function VendorOrdersTable({ orders }: VendorOrdersTableProps) {
     const { currentCurrency } = useLanguage();
-    
+
     // ... rest of the component remains the same
     if (!orders || orders.length === 0) {
         return null;
@@ -58,7 +58,7 @@ export default function VendorOrdersTable({ orders }: VendorOrdersTableProps) {
                             {formatCurrency(order.vendor_total_amount)}
                         </TableCell>
                         <TableCell className="text-right">
-                           <Button asChild variant="outline" size="sm">
+                            <Button asChild variant="outline" size="sm">
                                 <Link href={`/account/vendor/orders/${order.id}`}>
                                     View Details
                                 </Link>

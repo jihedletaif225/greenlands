@@ -1,156 +1,136 @@
 'use client'
-import { ChevronUp } from 'lucide-react'
+import { ChevronUp, Globe, DollarSign } from 'lucide-react'
 import Link from 'next/link'
 import Image from 'next/image'
-
 import { Button } from '@/components/ui/button'
 import useSettingStore from '@/hooks/use-setting-store'
 import { Select, SelectContent, SelectItem, SelectTrigger } from '../ui/select'
-
 import { SelectValue } from '@radix-ui/react-select'
 import { useLocale, useTranslations } from 'next-intl'
-// Comment out or remove these lines if you're not using i18n yet
- import { usePathname, useRouter } from '@/i18n/navigation'
+import { usePathname, useRouter } from '@/i18n/navigation'
 import { i18n } from '@/i18n-config'
+import { BRAND_CONFIG } from '@/lib/constants'
 
 export default function Footer() {
-  // Comment out or remove these lines
   const router = useRouter()
   const pathname = usePathname()
 
   const {
-    setting: { site, availableCurrencies, currency },
+    setting: { availableCurrencies, currency },
     setCurrency,
   } = useSettingStore()
 
-  // Comment out or remove this line
   const { locales } = i18n
-
   const locale = useLocale()
   const t = useTranslations()
+
   return (
-    <footer className='bg-black text-white underline-link' suppressHydrationWarning>
-      <div className='w-full'>
-        <Button
-          variant='ghost'
-          className='bg-gray-800 w-full rounded-none '
-          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-        >
-          <ChevronUp className='mr-2 h-4 w-4' />
-          {t('Footer.Back to top')}
-        </Button>
-        <div className='grid grid-cols-1 md:grid-cols-3 gap-6 p-6 max-w-7xl mx-auto'>
-          <div>
-            <h3 className='font-bold mb-2'>{t('Footer.Get to Know Us')}</h3>
-            <ul className='space-y-2'>
-              <li>
-                <Link href='/page/careers'>{t('Footer.Careers')}</Link>
-              </li>
-              <li>
-                <Link href='/page/blog'>{t('Footer.Blog')}</Link>
-              </li>
-              <li>
-                <Link href='/page/about-us'>
-                  {t('Footer.About Us', { siteName: site.name })}
-                </Link>
-              </li>
-            </ul>
-          </div>
-          <div>
-            <h3 className='font-bold mb-2'>{t('Footer.Make Money with Us')}</h3>
-            <ul className='space-y-2'>
-              <li>
-                <Link href='/page/sell'>
-                  {t('Footer.Sell products on', { siteName: site.name })}
-                </Link>
-              </li>
-              <li>
-                <Link href='/page/become-affiliate'>
-                  {t('Footer.Become an Affiliate')}
-                </Link>
-              </li>
-              <li>
-                <Link href='/page/advertise'>
-                  {t('Footer.Advertise Your Products')}
-                </Link>
-              </li>
-            </ul>
-          </div>
-          <div>
-            <h3 className='font-bold mb-2'>{t('Footer.Let Us Help You')}</h3>
-            <ul className='space-y-2'>
-              <li>
-                <Link href='/page/shipping'>
-                  {t('Footer.Shipping Rates & Policies')}
-                </Link>
-              </li>
-              <li>
-                <Link href='/page/returns-policy'>
-                  {t('Footer.Returns & Replacements')}
-                </Link>
-              </li>
-              <li>
-                <Link href='/page/help'>{t('Footer.Help')}</Link>
-              </li>
-            </ul>
-          </div>
-        </div>
-        <div className='border-t border-gray-800'>
-          <div className='max-w-7xl mx-auto py-8 px-4 flex flex-col items-center space-y-4'>
-            <div className='flex items-center space-x-4 flex-wrap md:flex-nowrap'>
+    <footer className='bg-[#0f1111] text-white' suppressHydrationWarning>
+      {/* Back to Top Button */}
+      <Button
+        variant='ghost'
+        className='bg-[#232f3e] hover:bg-[#374151] w-full rounded-none py-3 text-white border-none text-sm'
+        onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+      >
+        <ChevronUp className='mr-2 h-4 w-4' />
+        Back to top
+      </Button>
+
+      {/* Main Footer - Single Row */}
+      <div className='px-6 py-6'>
+        <div className='max-w-full mx-auto'>
+          <div className='flex flex-col md:flex-row items-center justify-between gap-6'>
+            
+            {/* Logo and Brand */}
+            <div className='flex items-center gap-3'>
               <Image
-                src='/icons/logo.svg'
-                alt={`${site.name} logo`}
-                width={48}
-                height={48}
-                className='w-14'
-                style={{
-                  maxWidth: '100%',
-                  height: 'auto',
-                }}
-              />{' '}
-              {/* This is the language switcher. Comment it out or remove it */}
-              
+                src={BRAND_CONFIG.LOGO_WHITE}
+                alt={`${BRAND_CONFIG.NAME} logo`}
+                width={32}
+                height={32}
+                className='w-8 h-8'
+              />
+              <span className='font-bold text-lg text-white'>{BRAND_CONFIG.NAME}</span>
+            </div>
+
+            {/* Quick Links */}
+            <div className='flex flex-wrap items-center gap-6 text-sm'>
+              <Link 
+                href='/page/help' 
+                className='text-[#cccccc] hover:text-[#22c55e] transition-colors'
+              >
+                Help
+              </Link>
+              <Link 
+                href='/page/shipping' 
+                className='text-[#cccccc] hover:text-[#22c55e] transition-colors'
+              >
+                Shipping
+              </Link>
+              <Link 
+                href='/page/returns-policy' 
+                className='text-[#cccccc] hover:text-[#22c55e] transition-colors'
+              >
+                Returns
+              </Link>
+              <Link 
+                href='/page/about-us' 
+                className='text-[#cccccc] hover:text-[#22c55e] transition-colors'
+              >
+                About
+              </Link>
+            </div>
+
+            {/* Settings */}
+            <div className='flex items-center gap-3'>
+              {/* Language Switcher */}
               <Select
-                value={locale} // 'locale' would also need to be defined
+                value={locale}
                 onValueChange={(value) => {
                   router.push(pathname, { locale: value })
                 }}
               >
-                <SelectTrigger>
-                  <SelectValue placeholder={t('Footer.Select a language')} />
+                <SelectTrigger className='w-auto h-8 bg-[#232f3e] border-[#374151] text-white hover:bg-[#374151] text-sm px-3'>
+                  <Globe className='w-4 h-4 mr-1' />
+                  <SelectValue />
                 </SelectTrigger>
-                <SelectContent>
+                <SelectContent className='bg-[#232f3e] border-[#374151]'>
                   {locales.map((lang, index) => (
-                    <SelectItem key={index} value={lang.code}>
-                      <Link
-                        className='w-full flex items-center gap-1'
-                        href={pathname}
-                        locale={lang.code}
-                      >
-                        <span className='text-lg'>{lang.icon}</span> {lang.name}
-                      </Link>
+                    <SelectItem 
+                      key={index} 
+                      value={lang.code}
+                      className='text-white hover:bg-[#374151] focus:bg-[#374151] text-sm'
+                    >
+                      <span className='flex items-center gap-2'>
+                        <span>{lang.icon}</span> 
+                        <span>{lang.name}</span>
+                      </span>
                     </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
-             
+
+              {/* Currency Switcher */}
               <Select
                 value={currency}
                 onValueChange={(value) => {
                   setCurrency(value)
-                  window.scrollTo(0, 0)
                 }}
               >
-                <SelectTrigger>
-                  <SelectValue placeholder={t('Footer.Select a currency')} /> {/* Static placeholder */}
+                <SelectTrigger className='w-auto h-8 bg-[#232f3e] border-[#374151] text-white hover:bg-[#374151] text-sm px-3'>
+                  <DollarSign className='w-4 h-4 mr-1' />
+                  <SelectValue />
                 </SelectTrigger>
-                <SelectContent>
+                <SelectContent className='bg-[#232f3e] border-[#374151]'>
                   {availableCurrencies
                     .filter((x) => x.code)
                     .map((currency, index) => (
-                      <SelectItem key={index} value={currency.code}>
-                        {currency.name} ({currency.code})
+                      <SelectItem 
+                        key={index} 
+                        value={currency.code}
+                        className='text-white hover:bg-[#374151] focus:bg-[#374151] text-sm'
+                      >
+                        {currency.code}
                       </SelectItem>
                     ))}
                 </SelectContent>
@@ -159,19 +139,31 @@ export default function Footer() {
           </div>
         </div>
       </div>
-      <div className='p-4'>
-        <div className='flex justify-center gap-3 text-sm'>
-          <Link href='/page/conditions-of-use'>
-            {t('Footer.Conditions of Use')}
-          </Link>
-          <Link href='/page/privacy-policy'>{t('Footer.Privacy Notice')}</Link>
-          <Link href='/page/help'>{t('Footer.Help')}</Link>
-        </div>
-        <div className='flex justify-center text-sm'>
-          <p> © {site.copyright}</p>
-        </div>
-        <div className='mt-8 flex justify-center text-sm text-gray-400'>
-          {site.address} | {site.phone}
+
+      {/* Bottom Bar */}
+      <div className='border-t border-[#232f3e] bg-[#232f3e] px-6 py-4'>
+        <div className='max-w-full mx-auto flex flex-col md:flex-row items-center justify-between gap-3'>
+          
+          {/* Copyright */}
+          <div className='text-xs text-[#cccccc]'>
+            © {new Date().getFullYear()} {BRAND_CONFIG.NAME}. All rights reserved.
+          </div>
+
+          {/* Legal Links */}
+          <div className='flex items-center gap-4 text-xs'>
+            <Link 
+              href='/page/privacy-policy' 
+              className='text-[#cccccc] hover:text-[#22c55e] transition-colors'
+            >
+              Privacy
+            </Link>
+            <Link 
+              href='/page/conditions-of-use' 
+              className='text-[#cccccc] hover:text-[#22c55e] transition-colors'
+            >
+              Terms
+            </Link>
+          </div>
         </div>
       </div>
     </footer>

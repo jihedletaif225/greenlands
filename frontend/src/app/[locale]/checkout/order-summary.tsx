@@ -3,7 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { FiShoppingCart, FiLoader } from 'react-icons/fi';
+import { FiLoader } from 'react-icons/fi';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { SHIPPING_CONFIG } from '@/lib/constants';
@@ -44,10 +44,12 @@ export default function OrderSummary({
         <CardContent className="p-6">
           {/* Cart Items */}
           <div className="space-y-4 mb-6 max-h-64 overflow-y-auto">
-            {items.map(({ product, quantity }) => {
+            {items.map(({ product, quantity }, index) => {
               const itemHasStockIssue = quantity > product.stock;
+              // ✅ FIX: Use index + product.id to ensure unique keys
+              const uniqueKey = `${product.id}-${index}`;
               return (
-                <div key={product.id} className={`flex items-center space-x-3 p-3 rounded-lg ${itemHasStockIssue ? 'bg-yellow-50 border border-yellow-200' : 'bg-muted'}`}>
+                <div key={uniqueKey} className={`flex items-center space-x-3 p-3 rounded-lg ${itemHasStockIssue ? 'bg-yellow-50 border border-yellow-200' : 'bg-muted'}`}>
                   <div className="flex-shrink-0 w-16 h-16 relative rounded-lg border border-border overflow-hidden bg-background">
                     <Image
                       src={getImageUrl(product.images)}

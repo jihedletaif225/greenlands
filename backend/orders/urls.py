@@ -19,17 +19,7 @@ from .views import (
     # Admin Views
     AdminOrderListView,
     AdminOrderDetailView,
-    AffiliatePayoutRequestView,
-    AffiliateBalanceView,
-    AffiliateTermsView,
-    AcceptAffiliateTermsView,
-    AffiliateTermsAcceptanceView,
-    fraud_detection_summary, run_fraud_detection, fraud_flags_list,
-    update_fraud_flag, fraud_rules_list, create_fraud_rule, update_fraud_rule,
-    # Payout Settings
-    payout_settings_methods, add_payout_method, remove_payout_method, set_default_payout_method
 )
-from affiliates.views import AffiliateDashboardView
 
 # Define URL patterns for the orders app
 urlpatterns = [
@@ -60,25 +50,4 @@ urlpatterns = [
     path('webhooks/stripe/', StripeWebhookView.as_view(), name='stripe-webhook'),
     path('my/orders/', VendorOrderListView.as_view(), name='my-vendor-orders'),
     path('my/orders/<int:pk>/', VendorOrderDetailView.as_view(), name='my-vendor-order-detail'),
-    path('affiliates/payout-requests/', AffiliatePayoutRequestView.as_view(), name='affiliate-payout-requests'),
-    path('affiliates/balance/', AffiliateBalanceView.as_view(), name='affiliate-balance'),
-    path('affiliates/dashboard/', AffiliateDashboardView.as_view(), name='affiliate-dashboard'),
-    # Affiliate Terms URLs
-    path('affiliate/terms/', AffiliateTermsView.as_view(), name='affiliate-terms'),
-    path('affiliate/terms/accept/', AcceptAffiliateTermsView.as_view(), name='accept-affiliate-terms'),
-    path('affiliate/terms/status/', AffiliateTermsAcceptanceView.as_view(), name='affiliate-terms-status'),
-    # Fraud Detection URLs
-    path('fraud/summary/', fraud_detection_summary, name='fraud-detection-summary'),
-    path('fraud/run/', run_fraud_detection, name='run-fraud-detection'),
-    path('fraud/flags/', fraud_flags_list, name='fraud-flags-list'),
-    path('fraud/flags/<int:flag_id>/', update_fraud_flag, name='update-fraud-flag'),
-    path('fraud/rules/', fraud_rules_list, name='fraud-rules-list'),
-    path('fraud/rules/create/', create_fraud_rule, name='create-fraud-rule'),
-    path('fraud/rules/<int:rule_id>/', update_fraud_rule, name='update-fraud-rule'),
-    
-    # Payout Settings URLs
-    path('payout-settings/methods/', payout_settings_methods, name='payout-settings-methods'),
-    path('payout-settings/methods/add/', add_payout_method, name='add-payout-method'),
-    path('payout-settings/methods/remove/<str:method_id>/', remove_payout_method, name='remove-payout-method'),
-    path('payout-settings/methods/set-default/<str:method_id>/', set_default_payout_method, name='set-default-payout-method'),
 ]

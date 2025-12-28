@@ -2,7 +2,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
-import { useAuth } from '@/contexts/AuthContext';
+import { useUser } from '@/components/providers/client-user-provider';
 import api from '@/utils/axios';
 import axios, { AxiosError } from 'axios';
 import { toast } from 'sonner';
@@ -49,7 +49,7 @@ interface AffiliateStats {
 }
 
 export default function AffiliateDashboardPage() {
-    const { isAuthenticated, isLoading: authLoading } = useAuth();
+    const { isAuthenticated, isLoading: authLoading } = useUser();
     const [stats, setStats] = useState<AffiliateStats | null>(null);
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);

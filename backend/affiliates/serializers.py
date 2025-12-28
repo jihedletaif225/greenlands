@@ -1,78 +1,140 @@
-# affiliates/serializers.py
 from rest_framework import serializers
-from orders.models import AffiliateReferral
-from users.serializers import UserSerializer # To show basic user info
-from orders.serializers import CustomerOrderSerializer # To show basic order info (optional)
+from .models import (
+    AffiliateApplication,
+    AffiliatePayoutRequest, AffiliateTerms, AffiliateTermsAcceptance, 
+    AffiliateFraudFlag, AffiliateFraudRule
+)
+from django.utils import timezone
 
-class AffiliateReferralSerializer(serializers.ModelSerializer):
-    """
-    Serializer for the Affiliate viewing their own referrals.
-    Shows limited info about the referred user and order for privacy.
-    """
-    # Optionally show minimal referred user info (e.g., username)
-    # referred_user = serializers.StringRelatedField()
-    # Optionally show minimal order info (e.g., order ID and date)
-    # order_id = serializers.IntegerField(source='order.id', read_only=True)
-    # order_date = serializers.DateTimeField(source='order.created_at', read_only=True)
-
-    status = serializers.CharField(source='get_status_display', read_only=True) # Show display name
-
+class AffiliateApplicationSerializer(serializers.ModelSerializer):
     class Meta:
-        model = AffiliateReferral
-        fields = (
-            'id',
-            # 'order_id',
-            # 'order_date',
-            'commission_amount',
-            'status',
-            'created_at',
-        )
-        read_only_fields = fields
+        model = AffiliateApplication
+        fields = [
+            'id', 'user', 'website_urls', 'traffic_source', 'content_type',
+            'phone_number', 'payee_name', 'status', 'applied_at', 'reviewed_at', 
+            'reviewed_by', 'rejection_reason', 'notes'
+        ]
+        read_only_fields = [
+            'id', 'user', 'status', 'applied_at', 'reviewed_at', 
+            'reviewed_by', 'rejection_reason', 'notes'
+        ]
 
-class AffiliateStatsSerializer(serializers.Serializer):
-    """Serializer for affiliate dashboard statistics."""
-    affiliate_code = serializers.CharField(read_only=True)
-    referral_link_base = serializers.CharField(read_only=True)
-    total_referrals = serializers.IntegerField(read_only=True)
-    total_sales_from_referrals = serializers.DecimalField(max_digits=10, decimal_places=2, read_only=True)
-    pending_commission = serializers.DecimalField(max_digits=10, decimal_places=2, read_only=True)
-    approved_commission = serializers.DecimalField(max_digits=10, decimal_places=2, read_only=True)
-    paid_commission = serializers.DecimalField(max_digits=10, decimal_places=2, read_only=True)
-    referrals = AffiliateReferralSerializer(many=True, read_only=True) # Include list of recent referrals
-
-class AdminAffiliateReferralSerializer(serializers.ModelSerializer):
-    """
-    Serializer for Admins managing AffiliateReferrals.
-    Shows more details and allows status updates.
-    """
-    affiliate = UserSerializer(read_only=True) # Show affiliate details
-    referred_user = UserSerializer(read_only=True) # Show referred user details
-    # Optionally link to the full order details using a nested serializer or just ID
-    order = serializers.PrimaryKeyRelatedField(read_only=True)
-
-    class Meta:
-        model = AffiliateReferral
-        fields = (
-            'id',
-            'affiliate',
-            'referred_user',
-            'order',
-            'commission_amount',
-            'status', # Status is updatable by admin
-            'created_at',
-            'updated_at',
-        )
-        read_only_fields = (
-            'id', 'affiliate', 'referred_user', 'order',
-            'commission_amount', 'created_at', 'updated_at'
-        ) # Only 'status' is writable here
-
-    def validate_status(self, value):
-        """Optional: Add validation for allowed status transitions by admin."""
-        # Example: Admin can move from COMPLETED -> APPROVED -> PAID
-        # Add more complex logic here if needed based on current status (self.instance.status)
-        allowed_statuses = [choice[0] for choice in AffiliateReferral.ReferralStatus.choices]
-        if value not in allowed_statuses:
-             raise serializers.ValidationError(f"Invalid status '{value}'.")
-        # You might want to restrict transitions, e.g., cannot go back from PAID to PENDING.
+    def validate_website_urls(self, value):
+        if not value or len(value) == 0:
+            raise serializers.ValidationError("At least one website URL is required.")
+        
+        # Validate each URL
+        for url in value:
+            if not url.strip():
+                raise serializers.ValidationError("Empty URLs are not allowed.")
+            if not (url.startswith('http://') or url.startswith('https://')):
+                raise serializers.ValidationError(f"Invalid URL format: {url}")
+        
         return value
+
+    def create(self, validated_data):
+        # Set the user from the request context
+        validated_data['user'] = self.context['request'].user
+        return super().create(validated_data)
+
+
+class AffiliatePayoutRequestSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = AffiliatePayoutRequest
+        fields = ['id', 'affiliate', 'amount', 'payment_method', 'payment_details', 'status', 'notes', 'created_at', 'updated_at']
+        read_only_fields = ['id', 'affiliate', 'status', 'created_at', 'updated_at']
+
+    def validate_amount(self, value):
+        if value < 50:
+            raise serializers.ValidationError("Minimum payout amount is $50.")
+        return value
+
+    def validate_payment_details(self, value):
+        if not value or value.strip() == '':
+            raise serializers.ValidationError("Payment details are required.")
+        return value
+
+    def create(self, validated_data):
+        # Set the affiliate to the current user
+        validated_data['affiliate'] = self.context['request'].user
+        return super().create(validated_data)
+
+
+class AffiliatePayoutRequestListSerializer(serializers.ModelSerializer):
+    affiliate_username = serializers.CharField(source='affiliate.username', read_only=True)
+    payment_method_display = serializers.CharField(source='get_payment_method_display', read_only=True)
+    
+    class Meta:
+        model = AffiliatePayoutRequest
+        fields = ['id', 'affiliate_username', 'amount', 'payment_method', 'payment_method_display', 'payment_details', 'status', 'notes', 'created_at', 'updated_at']
+        read_only_fields = ['id', 'affiliate_username', 'amount', 'payment_method', 'payment_method_display', 'payment_details', 'status', 'notes', 'created_at', 'updated_at']
+
+
+class AffiliateTermsSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = AffiliateTerms
+        fields = ['id', 'version', 'title', 'content', 'is_active', 'effective_date', 'created_at']
+        read_only_fields = ['created_at']
+
+
+class AffiliateTermsAcceptanceSerializer(serializers.ModelSerializer):
+    affiliate = serializers.ReadOnlyField(source='affiliate.username')
+    terms_title = serializers.ReadOnlyField(source='terms_version')
+    
+    class Meta:
+        model = AffiliateTermsAcceptance
+        fields = ['id', 'affiliate', 'terms_version', 'terms_title', 'accepted_at', 'ip_address']
+        read_only_fields = ['affiliate', 'accepted_at', 'ip_address']
+
+
+class AcceptTermsSerializer(serializers.Serializer):
+    terms_version = serializers.CharField(max_length=50)
+    accepted = serializers.BooleanField()
+    
+    def validate_accepted(self, value):
+        if not value:
+            raise serializers.ValidationError("You must accept the terms to continue.")
+        return value
+
+
+class AffiliateFraudFlagSerializer(serializers.ModelSerializer):
+    affiliate_username = serializers.CharField(source='affiliate.username', read_only=True)
+    affiliate_email = serializers.CharField(source='affiliate.email', read_only=True)
+    resolved_by_username = serializers.CharField(source='resolved_by.username', read_only=True)
+    flag_type_display = serializers.CharField(source='get_flag_type_display', read_only=True)
+    severity_display = serializers.CharField(source='get_severity_display', read_only=True)
+    status_display = serializers.CharField(source='get_status_display', read_only=True)
+    days_since_created = serializers.SerializerMethodField()
+    
+    class Meta:
+        model = AffiliateFraudFlag
+        fields = [
+            'id', 'affiliate', 'affiliate_username', 'affiliate_email',
+            'flag_type', 'flag_type_display', 'severity', 'severity_display',
+            'status', 'status_display', 'description', 'evidence',
+            'ip_address', 'user_agent', 'admin_notes', 'created_at',
+            'updated_at', 'resolved_at', 'resolved_by', 'resolved_by_username',
+            'days_since_created'
+        ]
+        read_only_fields = [
+            'affiliate', 'flag_type', 'severity', 'description', 'evidence',
+            'ip_address', 'user_agent', 'created_at', 'updated_at'
+        ]
+    
+    def get_days_since_created(self, obj):
+        if obj.created_at:
+            return (timezone.now() - obj.created_at).days
+        return None
+
+
+class AffiliateFraudRuleSerializer(serializers.ModelSerializer):
+    rule_type_display = serializers.CharField(source='get_rule_type_display', read_only=True)
+    severity_display = serializers.CharField(source='get_severity_display', read_only=True)
+    
+    class Meta:
+        model = AffiliateFraudRule
+        fields = [
+            'id', 'name', 'rule_type', 'rule_type_display', 'description',
+            'is_active', 'parameters', 'severity', 'severity_display',
+            'created_at', 'updated_at'
+        ]

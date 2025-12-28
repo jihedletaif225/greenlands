@@ -61,8 +61,12 @@ export const BRAND_CONFIG = {
   DESCRIPTION: 'Your trusted source for green products',
   SEARCH_PLACEHOLDER: 'Search GreenLands',
   LOGO: '/icons/logo.svg',
+  LOGO_WHITE: '/icons/logo-white.svg',
+  LOGO_BLACK: '/icons/logo-black.svg',
   PRIMARY_COLOR: '#22c55e',
   SECONDARY_COLOR: '#16a34a',
+  ACCENT_COLOR: '#22c55e', // Green accent instead of orange
+  ACCENT_HOVER: '#16a34a', // Darker green on hover
 } as const;
 
 // Payout Configuration

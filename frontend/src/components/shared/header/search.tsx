@@ -1,9 +1,7 @@
 import { SearchIcon } from 'lucide-react'
-
 import { Input } from '@/components/ui/input'
 import { getAllCategories } from '@/lib/actions/product.actions'
 import { BRAND_CONFIG } from '@/lib/constants'
-
 import {
   Select,
   SelectContent,
@@ -16,10 +14,12 @@ import { getTranslations } from 'next-intl/server'
 export default async function Search() {
   const categories = await getAllCategories()
   const t = await getTranslations()
+  
   return (
-    <form action='/search' method='GET' className='flex  items-stretch h-10 '>
+    <form action='/search' method='GET' className='flex items-center w-full max-w-3xl'>
+      {/* Category Selector */}
       <Select name='category'>
-        <SelectTrigger className='w-auto h-full dark:border-gray-200 bg-gray-100 text-black border-r  rounded-r-none rounded-l-md rtl:rounded-r-md rtl:rounded-l-none  '>
+        <SelectTrigger className='w-auto min-w-[100px] h-10 bg-[#e6e6e6] hover:bg-[#d4d4d4] border-[#e6e6e6] hover:border-[#d4d4d4] text-[#0f1111] rounded-l-md rounded-r-none border-r-0 focus:ring-2 focus:ring-[#22c55e] focus:border-[#f3f3f3] rtl:rounded-r-md rtl:rounded-l-none rtl:border-l-0 rtl:border-r'>
           <SelectValue placeholder={t('Header.All')} />
         </SelectTrigger>
         <SelectContent position='popper'>
@@ -31,18 +31,22 @@ export default async function Search() {
           ))}
         </SelectContent>
       </Select>
+
+      {/* Search Input */}
       <Input
-        className='flex-1 rounded-none dark:border-gray-200 bg-gray-100 text-black text-base h-full'
+        className='flex-1 h-10 bg-white border-[#e6e6e6] text-[#0f1111] rounded-none border-l-0 border-r-0 focus:ring-2 focus:ring-[#22c55e] focus:border-[#f3f3f3] focus:z-10'
         placeholder={BRAND_CONFIG.SEARCH_PLACEHOLDER}
-        // placeholder={t('Header.Search Site', { name })}
         name='q'
         type='search'
+        dir='ltr'
       />
+
+      {/* Search Button */}
       <button
         type='submit'
-        className='bg-primary text-primary-foreground rounded-s-none rounded-e-md h-full px-3 py-2 transition-colors duration-200'
+        className='h-10 px-4 bg-[#f3f3f3] hover:bg-[#e3e6e6] text-[#0f1111] rounded-r-md border border-[#f3f3f3] focus:ring-2 focus:ring-[#22c55e] focus:outline-none transition-colors rtl:rounded-l-md rtl:rounded-r-none'
       >
-        <SearchIcon className='w-6 h-6' />
+        <SearchIcon className='w-5 h-5' />
       </button>
     </form>
   )

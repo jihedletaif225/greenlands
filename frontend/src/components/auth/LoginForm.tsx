@@ -1,121 +1,88 @@
-
 // src/components/auth/LoginForm.tsx
-'use client';
+'use client'
 
-import React, { useState } from 'react';
-import { useAuth } from '@/contexts/AuthContext';
-// useRouter is not needed here as context handles redirection
-import { useForm } from '@mantine/form';
-import {
-    TextInput,
-    PasswordInput,
-    Button,
-    Alert,
-    Group,
-    Anchor,
-    LoadingOverlay,
-    Box,
-    Text 
-} from '@mantine/core';
-import { IconAlertCircle } from '@tabler/icons-react';
-import Link from 'next/link';
+import { loginAction } from '@/lib/actions/auth.actions'
+import Link from 'next/link'
+import { AlertCircle, Loader2 } from 'lucide-react'
+import { useFormState, useFormStatus } from 'react-dom'
 
-export default function LoginForm() {
-    const auth = useAuth();
-    const [isLoading, setIsLoading] = useState(false); // Local loading state
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 
-    const form = useForm({
-        initialValues: {
-            username: '',
-            password: '',
-        },
-        validate: {
-            // Added string type annotation for value
-            username: (value: string) => (value.trim().length > 0 ? null : 'Username or Email is required'),
-            password: (value: string) => (value.length > 0 ? null : 'Password is required'),
-        },
-    });
-
-    // Clear auth error when user starts typing again
-    const handleInputChange = (field: 'username' | 'password') => (event: React.ChangeEvent<HTMLInputElement>) => {
-        form.setFieldValue(field, event.currentTarget.value);
-        if (auth.error) {
-            auth.clearAuthError();
-        }
-    };
-
-    const handleSubmit = async (values: typeof form.values) => {
-        setIsLoading(true);
-        // Clear any previous auth error *before* attempting login
-        if (auth.error) {
-            auth.clearAuthError();
-        }
-
-        const success = await auth.login(values.username, values.password);
-
-        setIsLoading(false);
-
-        // No explicit navigation here! AuthContext handles redirection on success.
-        if (!success) {
-            // Error is already set in AuthContext, it will be displayed by the Alert below.
-            // Optionally, reset password field on failure for security
-            form.setFieldValue('password', '');
-        }
-    };
+function SubmitButton() {
+    const { pending } = useFormStatus()
 
     return (
-        <Box pos="relative">
-            {/* Loading overlay for the form submission process */}
-            <LoadingOverlay visible={isLoading} zIndex={1000} overlayProps={{ radius: "sm", blur: 2 }} />
+        <Button type="submit" className="w-full" disabled={pending}>
+            {pending ? (
+                <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Signing in...
+                </>
+            ) : (
+                'Sign In'
+            )}
+        </Button>
+    )
+}
 
-            {/* Display error from AuthContext */}
-            {auth.error && (
-                <Alert
-                    icon={<IconAlertCircle size="1rem" />}
-                    title="Login Failed"
-                    color="red"
-                    withCloseButton
-                    onClose={auth.clearAuthError} // Allow manual closing
-                    mb="md"
-                >
-                    {auth.error}
+interface LoginFormProps {
+    callbackUrl?: string
+}
+
+export default function LoginForm({ callbackUrl }: LoginFormProps = {}) {
+    const [state, formAction] = useFormState(loginAction, null)
+
+    return (
+        <div className="relative">
+            {state?.error && (
+                <Alert variant="destructive" className="mb-4">
+                    <AlertCircle className="h-4 w-4" />
+                    <AlertTitle>Login Failed</AlertTitle>
+                    <AlertDescription>{state.error}</AlertDescription>
                 </Alert>
             )}
 
-            <form onSubmit={form.onSubmit(handleSubmit)}>
-                <TextInput
-                    required
-                    label="Username or Email"
-                    placeholder="your@email.com or username"
-                    {...form.getInputProps('username')}
-                    onChange={handleInputChange('username')} // Clear error on change
-                    disabled={isLoading}
-                />
-                <PasswordInput
-                    required
-                    label="Password"
-                    placeholder="Your password"
-                    mt="md"
-                    {...form.getInputProps('password')}
-                    onChange={handleInputChange('password')} // Clear error on change
-                    disabled={isLoading}
-                />
-                <Group justify="space-between" mt="lg">
-                    <Anchor component={Link} href="/forgot-password" size="sm">
-                        Forgot password?
-                    </Anchor>
-                    <Button type="submit" loading={isLoading}>
-                        Login
-                    </Button>
-                </Group>
-                 <Group justify="center" mt="xl">
-                     {/* This Text component will now work correctly */}
-                     <Text size="sm">Don't have an account?</Text>
-                     <Anchor component={Link} href="/sign-up" size="sm" fw={500}>
-                        Register
-                    </Anchor>
-                 </Group>
+            <form action={formAction} className="space-y-4">
+                {/* Hidden field for callback URL */}
+                {callbackUrl && (
+                    <input type="hidden" name="callbackUrl" value={callbackUrl} />
+                )}
+                <div>
+                    <label htmlFor="username" className="block text-sm font-medium mb-2">
+                        Username or Email
+                    </label>
+                    <Input
+                        id="username"
+                        name="username"
+                        type="text"
+                        required
+                        placeholder="Enter your username or email"
+                    />
+                </div>
+
+                <div>
+                    <label htmlFor="password" className="block text-sm font-medium mb-2">
+                        Password
+                    </label>
+                    <Input
+                        id="password"
+                        name="password"
+                        type="password"
+                        required
+                        placeholder="Enter your password"
+                    />
+                </div>
+
+                <SubmitButton />
+
+                <div className="text-center text-sm">
+                    <Link href="/sign-up" className="text-primary hover:underline">
+                        Don't have an account? Sign up
+                    </Link>
+                </div>
             </form>
-        </Box>
-    );
+        </div>
+    )
 }

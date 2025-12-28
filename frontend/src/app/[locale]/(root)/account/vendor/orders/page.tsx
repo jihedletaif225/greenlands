@@ -4,7 +4,7 @@
 
 import React, { useState, useEffect } from 'react';
 import axios, { AxiosError } from 'axios';
-import { useAuth } from '@/contexts/AuthContext';
+import { useUser } from '@/components/providers/client-user-provider';
 import api from '@/utils/axios'; // Use the robust api instance from utils
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -14,7 +14,7 @@ import type { VendorOrder } from '@/types/'; // <-- Import the type
 
 // --- Component ---
 export default function VendorOrdersPage() {
-    const { user, isLoading } = useAuth();
+    const { user, isLoading } = useUser();
     // State type now uses the imported VendorOrder
     const [orders, setOrders] = useState<VendorOrder[]>([]);
     const [dataLoading, setDataLoading] = useState(true);

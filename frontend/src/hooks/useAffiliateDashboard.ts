@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { useAuth } from '@/contexts/AuthContext';
+import { useUser } from '@/components/providers/client-user-provider';
 import api from '@/utils/axios';
 import { API_ENDPOINTS } from '@/lib/constants';
 
@@ -39,7 +39,7 @@ interface UseAffiliateDashboardReturn {
 }
 
 export const useAffiliateDashboard = (): UseAffiliateDashboardReturn => {
-    const { user, isAuthenticated, isLoading: authLoading } = useAuth();
+    const { user, isAuthenticated, isLoading: authLoading } = useUser();
     const [affiliateBalance, setAffiliateBalance] = useState<AffiliateBalance | null>(null);
     const [payoutRequests, setPayoutRequests] = useState<PayoutRequest[]>([]);
     const [isLoading, setIsLoading] = useState<boolean>(false);
