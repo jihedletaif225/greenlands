@@ -45,7 +45,7 @@ export default async function Header() {
               href='/'
               className='flex items-center gap-2 hover:border hover:border-white hover:outline hover:outline-1 hover:outline-white p-2 rounded-sm transition-all duration-150'
             >
-              <Image
+              <img
                 src={BRAND_CONFIG.LOGO_WHITE}
                 width={32}
                 height={32}

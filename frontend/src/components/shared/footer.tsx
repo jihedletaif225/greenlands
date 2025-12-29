@@ -43,7 +43,7 @@ export default function Footer() {
             
             {/* Logo and Brand */}
             <div className='flex items-center gap-3'>
-              <Image
+              <img
                 src={BRAND_CONFIG.LOGO_WHITE}
                 alt={`${BRAND_CONFIG.NAME} logo`}
                 width={32}

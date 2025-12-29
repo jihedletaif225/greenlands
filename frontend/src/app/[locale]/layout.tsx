@@ -94,8 +94,8 @@ export default async function LocaleLayout({ children, params }: Props) {
         <link rel="dns-prefetch" href="//res.cloudinary.com" />
         <link rel="dns-prefetch" href="//flagcdn.com" />
 
-        {/* Preload critical images */}
-        <link rel="preload" href="/icons/logo.svg" as="image" type="image/svg+xml" />
+        {/* Remove logo preload - it's not critical and causes warnings */}
+        {/* <link rel="preload" href="/icons/logo.svg" as="image" type="image/svg+xml" /> */}
       </head>
       <body className={`${inter.className} bg-gray-50 text-gray-900`} suppressHydrationWarning>
         <ColorProvider

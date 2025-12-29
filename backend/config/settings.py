@@ -20,8 +20,7 @@ import environ # Use django-environ
 
 # Initialize django-environ
 env = environ.Env(
-    # set casting, default value
-    DEBUG=(bool, False) # Default DEBUG to False for safety
+    # set casting, default value - removed DEBUG from here to avoid conflicts
 )
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -40,9 +39,9 @@ SECRET_KEY = env('SECRET_KEY')
 
 # SECURITY WARNING: don't run with debug turned on in production!
 # Reads DEBUG from .env file, defaults to False if not set
-DEBUG = env('DEBUG')
+DEBUG = env.bool('DEBUG', default=False)
 
-# Environment-aware configuration based on DEBUG mode
+# Ensure ALLOWED_HOSTS is always set for safety
 if DEBUG:
     # Development settings
     FRONTEND_URL = env('LOCAL_FRONTEND_URL', default='http://localhost:3000')
@@ -53,6 +52,10 @@ else:
     FRONTEND_URL = env('PROD_FRONTEND_URL', default='https://greenland.tn')
     CORS_ALLOWED_ORIGINS = env.list('PROD_CORS_ORIGINS', default=['https://greenland.tn'])
     ALLOWED_HOSTS = env.list('PROD_ALLOWED_HOSTS', default=['greenland.tn', '69.62.110.48'])
+
+# Fallback ALLOWED_HOSTS if not set properly
+if not ALLOWED_HOSTS:
+    ALLOWED_HOSTS = ['localhost', '127.0.0.1']
 # EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
 # config/settings.py
 
@@ -189,6 +192,9 @@ STORAGES = {
         else "whitenoise.storage.CompressedManifestStaticFilesStorage",
     },
 }
+
+# NOTE: Removed STATICFILES_STORAGE as it conflicts with STORAGES in Django 4.2+
+# The cloudinary_storage package needs to be updated to work with the new STORAGES setting
 # Media files (User-uploaded content) - Now handled by STORAGES
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
