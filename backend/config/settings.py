@@ -185,8 +185,8 @@ STORAGES = {
         "BACKEND": "cloudinary_storage.storage.MediaCloudinaryStorage",
     },
     "staticfiles": {
-        "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage" if DEBUG 
-        else "whitenoise.storage.StaticFilesStorage",
+        "BACKEND": "whitenoise.storage.StaticFilesStorage" if DEBUG 
+        else "whitenoise.storage.CompressedManifestStaticFilesStorage",
     },
 }
 # Media files (User-uploaded content) - Now handled by STORAGES
