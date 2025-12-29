@@ -9,7 +9,6 @@ import {
 } from '@/components/ui/sheet'
 import CartButton from './cart-button'
 import UserButton from './user-button'
-import ThemeSwitcher from './theme-switcher'
 import LanguageSwitcher from './language-switcher'
 
 const Menu = ({ forAdmin = false }: { forAdmin?: boolean }) => {
@@ -39,7 +38,6 @@ const Menu = ({ forAdmin = false }: { forAdmin?: boolean }) => {
               <LanguageSwitcher />
               <UserButton />
               {!forAdmin && <CartButton />}
-              <ThemeSwitcher />
             </div>
           </SheetContent>
         </Sheet>

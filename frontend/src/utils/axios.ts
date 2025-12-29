@@ -8,11 +8,28 @@ import axios from 'axios';
  * Architecture:
  * - HTTP-only cookies store JWT tokens securely
  * - Automatic token refresh on 401 errors
+ * - Environment-aware API URL selection
  * - Single instance for entire application
  * - Follows DRF + Next.js App Router best practices
  */
+
+// Environment-aware API URL selection
+const getApiUrl = () => {
+  // Check for manual override first
+  if (process.env.NEXT_PUBLIC_API_URL) {
+    return process.env.NEXT_PUBLIC_API_URL;
+  }
+  
+  // Auto-select based on NODE_ENV
+  if (process.env.NODE_ENV === 'production') {
+    return process.env.NEXT_PUBLIC_PROD_API_URL || 'https://greenland.tn/api/v1';
+  } else {
+    return process.env.NEXT_PUBLIC_LOCAL_API_URL || 'http://localhost:8000/api/v1';
+  }
+};
+
 const api = axios.create({
-  baseURL: process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000/api/v1',
+  baseURL: getApiUrl(),
   headers: {
     'Content-Type': 'application/json',
     'Accept': 'application/json',

@@ -9,8 +9,9 @@ import useColorStore from '@/hooks/use-color-store'
 // This internal component can safely use the `useTheme` hook because it will
 // always be rendered as a child of `NextThemesProvider`.
 function ColorUpdater() {
-  const { theme = 'light' } = useTheme()
-  const { color, updateCssVariables } = useColorStore(theme)
+  // Always use light theme
+  const fixedTheme = 'light'
+  const { color, updateCssVariables } = useColorStore(fixedTheme)
 
   React.useEffect(() => {
     updateCssVariables()

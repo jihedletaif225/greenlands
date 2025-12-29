@@ -14,6 +14,9 @@ from .views import (
 )
 
 urlpatterns = [
+    # Root endpoint - redirect to dashboard
+    path('', AffiliateDashboardView.as_view(), name='affiliate-root'),
+    
     # Application URLs
     path('application/', AffiliateApplicationView.as_view(), name='affiliate-application'),
     path('status/', get_affiliate_status, name='affiliate-status'),

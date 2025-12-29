@@ -20,7 +20,9 @@ export default function ClientProviders({
     <AppInitializer setting={setting}>
       <ThemeProvider
         attribute='class'
-        defaultTheme='system'
+        defaultTheme='light'
+        forcedTheme='light'
+        enableSystem={false}
       >
         {visible ? (
           <div className='flex min-h-screen'>

@@ -42,8 +42,17 @@ SECRET_KEY = env('SECRET_KEY')
 # Reads DEBUG from .env file, defaults to False if not set
 DEBUG = env('DEBUG')
 
-# Reads ALLOWED_HOSTS from .env as a list (comma-separated), provides default for local dev
-ALLOWED_HOSTS = env.list('ALLOWED_HOSTS', default=['localhost', '127.0.0.1','69.62.110.48'])
+# Environment-aware configuration based on DEBUG mode
+if DEBUG:
+    # Development settings
+    FRONTEND_URL = env('LOCAL_FRONTEND_URL', default='http://localhost:3000')
+    CORS_ALLOWED_ORIGINS = env.list('LOCAL_CORS_ORIGINS', default=['http://localhost:3000'])
+    ALLOWED_HOSTS = env.list('LOCAL_ALLOWED_HOSTS', default=['localhost', '127.0.0.1'])
+else:
+    # Production settings
+    FRONTEND_URL = env('PROD_FRONTEND_URL', default='https://greenland.tn')
+    CORS_ALLOWED_ORIGINS = env.list('PROD_CORS_ORIGINS', default=['https://greenland.tn'])
+    ALLOWED_HOSTS = env.list('PROD_ALLOWED_HOSTS', default=['greenland.tn', '69.62.110.48'])
 # EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
 # config/settings.py
 
@@ -161,21 +170,28 @@ TIME_ZONE = 'UTC'
 USE_I18N = True
 USE_TZ = True
 
-# Static files (CSS, JavaScript, Images)
-# https://docs.djangoproject.com/en/5.1/howto/static-files/
-STATIC_URL = '/static/'
-STATIC_ROOT = BASE_DIR / 'staticfiles'  # Added for production static file collection
+# Static files directories
+STATICFILES_DIRS = [
+    BASE_DIR / "static",
+]
 
-# Use simple static files storage for development
-if DEBUG:
-    STATICFILES_STORAGE = 'django.contrib.staticfiles.storage.StaticFilesStorage'
-else:
-    STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'  # Use WhiteNoise for static files in production
-# TIP: For production, consider using WhiteNoise or a CDN to serve static files efficiently.
-# Media files (User-uploaded content) - Configured for Cloudinary
-DEFAULT_FILE_STORAGE = 'cloudinary_storage.storage.MediaCloudinaryStorage' # <<< CHANGE THIS
-MEDIA_URL = '/media/' # This is often just a placeholder when using Cloudinary directly
-MEDIA_ROOT = BASE_DIR / 'media' # Local fallback directory if needed during development
+# Static files (CSS, JavaScript, Images)
+STATIC_URL = '/static/'
+STATIC_ROOT = BASE_DIR / 'staticfiles'
+
+# Django 4.2+ STORAGES configuration (replaces deprecated STATICFILES_STORAGE)
+STORAGES = {
+    "default": {
+        "BACKEND": "cloudinary_storage.storage.MediaCloudinaryStorage",
+    },
+    "staticfiles": {
+        "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage" if DEBUG 
+        else "whitenoise.storage.StaticFilesStorage",
+    },
+}
+# Media files (User-uploaded content) - Now handled by STORAGES
+MEDIA_URL = '/media/'
+MEDIA_ROOT = BASE_DIR / 'media'
 
 # Cloudinary configuration (already using environ correctly)
 # import cloudinary.uploader
@@ -228,8 +244,7 @@ SIMPLE_JWT = {
     "TOKEN_BLACKLIST_ENABLED": True, # Requires 'rest_framework_simplejwt.token_blacklist' in INSTALLED_APPS
 }
 
-# CORS Settings (more secure than CORS_ALLOW_ALL_ORIGINS)
-CORS_ALLOWED_ORIGINS = env.list("CORS_ALLOWED_ORIGINS", default=["http://localhost:3000"])
+# CORS Settings (automatically configured based on DEBUG mode)
 CORS_ALLOW_CREDENTIALS = True
 
 # Stripe Settings
@@ -238,10 +253,9 @@ STRIPE_PUBLISHABLE_KEY = env('STRIPE_PUBLISHABLE_KEY', default='')
 STRIPE_WEBHOOK_SECRET = env('STRIPE_WEBHOOK_SECRET', default='')
 STRIPE_CURRENCY = env('STRIPE_CURRENCY', default='usd')
 
-# Frontend URLs (Read from .env, provide sensible defaults for local dev)
-FRONTEND_URL = env('FRONTEND_URL', default='http://localhost:3000') # Base URL for frontend links
-FRONTEND_CHECKOUT_SUCCESS_URL = env('FRONTEND_CHECKOUT_SUCCESS_URL', default='/order-confirmation/') # Path relative to FRONTEND_URL
-FRONTEND_CHECKOUT_CANCEL_URL = env('FRONTEND_CHECKOUT_CANCEL_URL', default='/checkout/') # Path relative to FRONTEND_URL
+# Frontend URLs (automatically configured based on DEBUG mode)
+FRONTEND_CHECKOUT_SUCCESS_URL = env('FRONTEND_CHECKOUT_SUCCESS_URL', default='/order-confirmation/')
+FRONTEND_CHECKOUT_CANCEL_URL = env('FRONTEND_CHECKOUT_CANCEL_URL', default='/checkout/')
 
 # Add simple check during startup in DEBUG mode
 if DEBUG and not STRIPE_SECRET_KEY.startswith('sk_test_'):

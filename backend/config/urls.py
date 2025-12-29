@@ -29,8 +29,7 @@ urlpatterns = [
     path('api/v1/health/', health_check, name='health_check'),  # Health check endpoint
 ]
 
-# Serve static files only in development (when DEBUG is True)
+# Serve static files in development
 if settings.DEBUG:
     urlpatterns += static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)
-    # You might also want to serve media files in development
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

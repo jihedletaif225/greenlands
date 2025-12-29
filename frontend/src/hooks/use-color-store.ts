@@ -197,6 +197,8 @@ export const colorStore = create<ColorState>()(
 )
 
 export default function useColorStore(theme: string = 'light') {
+  // Always use light theme
+  const fixedTheme = 'light'
   const colorState = colorStore()
   const getColor = () => {
     const userColor = colorState.availableColors.find(
@@ -212,8 +214,7 @@ export default function useColorStore(theme: string = 'light') {
   }
 
   const color = getColor()
-  const cssColors: { [key: string]: string } =
-    theme === 'light' ? color.root : color.dark
+  const cssColors: { [key: string]: string } = color.root // Always use light theme
   return {
     availableColors,
     cssColors,
@@ -226,8 +227,7 @@ export default function useColorStore(theme: string = 'light') {
     },
     updateCssVariables: () => {
       const color = getColor()
-      const colors: { [key: string]: string } =
-        theme === 'light' ? color.root : color.dark
+      const colors: { [key: string]: string } = color.root // Always use light theme
 
       for (const key in colors) {
         document.documentElement.style.setProperty(key, colors[key])
