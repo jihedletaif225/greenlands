@@ -19,35 +19,24 @@ const nextConfig: NextConfig = {
   compress: true,
 
   // Optimize images
-  images: {
-    remotePatterns: [
-      {
-        protocol: 'https',
-        hostname: 'res.cloudinary.com',
-      },
-      {
-        protocol: 'https',
-        hostname: 'www.earth.com',
-        port: '',
-        pathname: '/assets/_next/image/**',
-      },
-      {
-        protocol: 'https',
-        hostname: 'flagcdn.com',
-        port: '',
-        pathname: '/**',
-      },
-    ],
-    formats: ['image/webp', 'image/avif'],
-    minimumCacheTTL: 60,
-    dangerouslyAllowSVG: true,
-    contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",
-    // CRITICAL: Never disable optimization in production
-    unoptimized: false,
-    // Add device sizes for better optimization
-    deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2048, 3840],
-    imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],
-  },
+images: {
+  // Allow remote optimized images
+  remotePatterns: [
+    {
+      protocol: 'https',
+      hostname: 'res.cloudinary.com',
+    },
+    {
+      protocol: 'https',
+      hostname: 'flagcdn.com',
+    },
+  ],
+
+  // 🚨 REMOVE these (they break optimizer)
+  // contentSecurityPolicy ❌
+  // dangerouslyAllowSVG ❌
+},
+
 
   // Optimize bundle size
   compiler: {

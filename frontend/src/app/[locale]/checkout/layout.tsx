@@ -17,7 +17,7 @@ export default function CheckoutLayout({
           <div className='flex items-center justify-between'>
             {/* Logo - Left */}
             <Link href='/' className='flex items-center gap-2 hover:opacity-80 transition-opacity'>
-              <Image
+              <img
                 src={BRAND_CONFIG.LOGO_BLACK}
                 alt={`${BRAND_CONFIG.NAME} logo`}
                 width={32}
