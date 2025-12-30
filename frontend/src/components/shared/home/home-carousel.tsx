@@ -42,14 +42,12 @@ export function HomeCarousel({ items }: { items: ICarousel[] }) {
             <Link href={item.url}>
               <div className='flex aspect-[16/6] items-center justify-center p-6 relative -m-1'>
                 <img
-                  src={item.image}
-                  alt={item.title}
-                  fill
-                  className='object-cover'
-                  priority
-                  placeholder="blur"
-                  blurDataURL="/placeholder.jpg"
-                />
+                src={item.image}
+                alt={item.title}
+                className="absolute inset-0 w-full h-full object-cover"
+                loading="lazy"
+      />
+
                 <div className='absolute w-1/3 left-16 md:left-32 top-1/2 transform -translate-y-1/2'>
                   <h2
                     className={cn(
