@@ -578,12 +578,21 @@ a.highlight-link:hover {
 
 .item-button {
   padding: 0.75rem;
+  transition: background-color 0.15s ease;
+  cursor: pointer;
 }
 
+/* Desktop hover */
 .item-button:hover {
   background-color: hsl(var(--muted));
   text-decoration: none;
 }
+
+/* Mobile + touch tap feedback */
+.item-button:active {
+  background-color: hsl(var(--muted));
+}
+
 
 .h1-bold {
   font-weight: bold;

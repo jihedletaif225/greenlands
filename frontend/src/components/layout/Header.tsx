@@ -37,36 +37,45 @@ export default async function Header() {
   return (
     <header className='bg-[#0f1111] text-white'>
       {/* Main Navigation Bar */}
-      <div className='px-6 py-2'>
-        <div className='max-w-full mx-auto flex items-center justify-between gap-6'>
-          {/* Logo - Left */}
-          <div className='flex-shrink-0'>
-            <Link
-              href='/'
-              className='flex items-center gap-2 hover:border hover:border-white hover:outline hover:outline-1 hover:outline-white p-2 rounded-sm transition-all duration-150'
-            >
-              <img
-                src={BRAND_CONFIG.LOGO_WHITE}
-                width={32}
-                height={32}
-                alt={`${BRAND_CONFIG.NAME} logo`}
-                className='w-8 h-8'
-              />
-              <span className='font-bold text-xl hidden sm:block'>{BRAND_CONFIG.NAME}</span>
-            </Link>
-          </div>
-
-          {/* Search Bar - Center (Primary Focus) */}
-          <div className='flex-1 max-w-3xl mx-6'>
-            <Search />
-          </div>
-
-          {/* Account & Cart - Right */}
-          <div className='flex-shrink-0'>
-            <Menu />
-          </div>
-        </div>
+<div className='px-4 py-2 sm:px-6'>
+  <div className='max-w-full mx-auto flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-6'>
+    
+    {/* Top Row: Logo and Menu (Mobile) */}
+    <div className='flex items-center justify-between w-full sm:w-auto'>
+      {/* Logo */}
+      <div className='flex-shrink-0'>
+        <Link
+          href='/'
+          className='flex items-center gap-2 hover:outline hover:outline-1 hover:outline-white p-1 rounded-sm transition-all duration-150'
+        >
+          <img
+            src={BRAND_CONFIG.LOGO_WHITE}
+            width={32}
+            height={32}
+            alt={`${BRAND_CONFIG.NAME} logo`}
+            className='w-8 h-8'
+          />
+          <span className='font-bold text-xl hidden sm:block'>{BRAND_CONFIG.NAME}</span>
+        </Link>
       </div>
+
+      {/* Account & Cart - Visible on mobile next to logo */}
+      <div className='flex-shrink-0 sm:hidden'>
+        <Menu />
+      </div>
+    </div>
+
+    {/* Search Bar - Full width on mobile, Center on Desktop */}
+    <div className='w-full sm:flex-1 sm:max-w-3xl'>
+      <Search />
+    </div>
+
+    {/* Account & Cart - Desktop Only */}
+    <div className='hidden sm:block flex-shrink-0'>
+      <Menu />
+    </div>
+  </div>
+</div>
 
       {/* Secondary Navigation Bar */}
       <div className='bg-[#232f3e] px-6 py-1'>

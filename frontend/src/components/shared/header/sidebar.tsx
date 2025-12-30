@@ -49,13 +49,15 @@ export default function Sidebar({
             className="header-button flex items-center !p-2"
             onClick={() => setOpen(true)}
           >
-            <MenuIcon className="h-5 w-5 mr-1" />
-            {t('Header.All')}
+           <MenuIcon className="h-5 w-5 sm:mr-1" />
+            <span className="hidden sm:inline">{t('Header.All')}</span>
+
           </button>
         </DrawerTrigger>
 
         {/* Content */}
-        <DrawerContent className="w-[350px] mt-0 top-0">
+        <DrawerContent className="w-[280px] sm:w-[320px] md:w-[350px] mt-0 top-0">
+
           <div className="flex flex-col h-full">
 
             {/* User Header */}
