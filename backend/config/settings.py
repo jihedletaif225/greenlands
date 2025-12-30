@@ -56,6 +56,42 @@ else:
 # Fallback ALLOWED_HOSTS if not set properly
 if not ALLOWED_HOSTS:
     ALLOWED_HOSTS = ['localhost', '127.0.0.1']
+
+# Logging Configuration
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'formatters': {
+        'verbose': {
+            'format': '{levelname} {asctime} {module} {process:d} {thread:d} {message}',
+            'style': '{',
+        },
+    },
+    'handlers': {
+        'console': {
+            'level': 'INFO',
+            'class': 'logging.StreamHandler',
+            'formatter': 'verbose',
+        },
+    },
+    'root': {
+        'handlers': ['console'],
+        'level': 'INFO',
+    },
+    'loggers': {
+        'django': {
+            'handlers': ['console'],
+            'level': 'INFO',
+            'propagate': True,
+        },
+        'django.request': {
+            'handlers': ['console'],
+            'level': 'ERROR',
+            'propagate': False,
+        },
+    },
+}
+
 # EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
 # config/settings.py
 
@@ -195,6 +231,9 @@ STORAGES = {
 
 # NOTE: Removed STATICFILES_STORAGE as it conflicts with STORAGES in Django 4.2+
 # The cloudinary_storage package needs to be updated to work with the new STORAGES setting
+# HOWEVER, some packages still access settings.STATICFILES_STORAGE directly, causing crashes.
+# We re-add it here for compatibility.
+STATICFILES_STORAGE = "whitenoise.storage.CompressedManifestStaticFilesStorage"
 # Media files (User-uploaded content) - Now handled by STORAGES
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'

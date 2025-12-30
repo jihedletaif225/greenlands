@@ -29,7 +29,7 @@ export function ColorProvider({
   ...props
 }: React.ComponentProps<typeof NextThemesProvider>) {
   return (
-    <NextThemesProvider {...props}>
+    <NextThemesProvider {...props} forcedTheme="light" enableSystem={false} attribute="class">
 
       <ColorUpdater />
       {children}
