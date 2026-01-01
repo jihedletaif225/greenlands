@@ -6,8 +6,8 @@ import bcrypt from 'bcryptjs'
 export interface ICarousel {
   image: string;
   url: string;
-  title: string;
-  buttonCaption: string;
+  titleKey: string;
+  buttonKey: string;
   isPublished: boolean;
 }
 export type Data = {
@@ -25,8 +25,8 @@ export type Data = {
   carousels: {
     image: string
     url: string
-    title: string
-    buttonCaption: string
+    titleKey: string
+    buttonKey: string
     isPublished: boolean
   }[]
   webPages: {
@@ -58,28 +58,28 @@ interface IUserInput {
   emailVerified: boolean;
 }
 export const carousels: ICarousel[] = [
-    {
-      title: 'Most Popular Shoes For Sale',
-      buttonCaption: 'Shop Now',
-      image: '/images/banner3.jpg',
-      url: '/search?category=shoes',
-      isPublished: true,
-    },
-    {
-      title: 'Best Sellers in T-Shirts',
-      buttonCaption: 'Shop Now',
-      image: '/images/banner1.jpg',
-      url: '/search?category=t-shirts',
-      isPublished: true,
-    },
-    {
-      title: 'Best Deals on Wrist Watches',
-      buttonCaption: 'See More',
-      image: '/images/banner2.jpg',
-      url: '/search?category=wrist-watches',
-      isPublished: true,
-    },
-  ]
+  {
+    titleKey: 'Most Popular Shoes For Sale',
+    buttonKey: 'Shop Now',
+    image: '/images/banner3.jpg',
+    url: '/search?category=shoes',
+    isPublished: true,
+  },
+  {
+    titleKey: 'Best Sellers in T-Shirts',
+    buttonKey: 'Shop Now',
+    image: '/images/banner1.jpg',
+    url: '/search?category=t-shirts',
+    isPublished: true,
+  },
+  {
+    titleKey: 'Best Deals on Wrist Watches',
+    buttonKey: 'See More',
+    image: '/images/banner2.jpg',
+    url: '/search?category=wrist-watches',
+    isPublished: true,
+  },
+]
 const users: IUserInput[] = [
   {
     name: 'John',
