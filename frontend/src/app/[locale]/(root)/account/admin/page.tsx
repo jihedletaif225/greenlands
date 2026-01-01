@@ -10,7 +10,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import GlobalLoadingSpinner from '@/components/GlobalLoadingSpinner';
 import { BRAND_CONFIG } from '@/lib/constants';
 import {
-    FiAlertCircle, FiUsers, FiShoppingCart, FiFileText, FiTag, FiUserCheck
+    FiAlertCircle, FiUsers, FiShoppingCart, FiFileText, FiTag, FiUserCheck, FiSettings
 } from 'react-icons/fi';
 
 // --- Types ---
@@ -100,6 +100,7 @@ export default function AdminDashboardPage() {
             { href: '/account/admin/orders', label: 'Manage Orders', icon: FiFileText },
             { href: '/account/admin/categories', label: 'Manage Categories', icon: FiTag },
             { href: '/account/admin/affiliates/referrals', label: 'Manage Affiliate Referrals', icon: FiUserCheck },
+            { href: '/account/admin/settings', label: 'Site Settings', icon: FiSettings },
         ];
 
         return links.map((link) => (

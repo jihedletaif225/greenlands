@@ -10,7 +10,7 @@ const publicPages = [
   '/sign-up',
   '/forgot-password',
   '/reset-password/(.*)',
-  '/verify/(.*)',
+  '/verify-email/(.*)',
   '/help',
   '/cart',
   '/cart/(.*)',
@@ -35,7 +35,7 @@ export async function middleware(request: NextRequest) {
   } else {
     // Check if user has access token
     const accessToken = request.cookies.get('access_token')?.value
-    
+
     if (!accessToken) {
       // No token, redirect to sign-in
       const pathWithoutLocale = request.nextUrl.pathname.replace(/^\/[a-z]{2}(\/|$)/, '/')

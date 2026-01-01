@@ -5,6 +5,7 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import axios, { AxiosError } from 'axios';
+import api from '@/utils/axios';
 import Link from 'next/link';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -25,7 +26,7 @@ type VerifySuccessResponse = {
 
 // --- Helper Function ---
 const parseApiError = (err: unknown): string => {
-     let errorMessage = "An unexpected error occurred. Please try again.";
+    let errorMessage = "An unexpected error occurred. Please try again.";
     if (axios.isAxiosError(err)) {
         const axiosError = err as AxiosError<VerifyApiErrorResponse>;
         const data = axiosError.response?.data;
@@ -70,8 +71,7 @@ export default function VerifyEmailPage() {
                 setMessage('Verifying your account...');
                 setStatus('pending');
                 try {
-                    const verifyUrl = `${process.env.NEXT_PUBLIC_API_URL}/auth/verify/${uid}/${token}/`;
-                    const response = await axios.post<VerifySuccessResponse>(verifyUrl);
+                    const response = await api.post<VerifySuccessResponse>(`/auth/verify/${uid}/${token}/`);
                     setMessage(response.data.message || 'Account verified successfully!');
                     setStatus('success');
                     setTimeout(() => { router.push('/sign-in'); }, 3000);
@@ -83,8 +83,8 @@ export default function VerifyEmailPage() {
             };
             attemptVerification();
         } else {
-             setMessage('Invalid or incomplete verification link.');
-             setStatus('error');
+            setMessage('Invalid or incomplete verification link.');
+            setStatus('error');
         }
     }, [uid, token, router]);
 
@@ -102,7 +102,7 @@ export default function VerifyEmailPage() {
                                 <p className="text-muted-foreground">{message}</p>
                             </>
                         )}
-                        
+
                         {status === 'success' && (
                             <>
                                 <CheckCircle className="mx-auto h-12 w-12 text-green-600" />
@@ -117,9 +117,9 @@ export default function VerifyEmailPage() {
                                 </Button>
                             </>
                         )}
-                        
+
                         {status === 'error' && (
-                             <>
+                            <>
                                 <XCircle className="mx-auto h-12 w-12 text-destructive" />
                                 <p className="text-destructive font-medium">{message}</p>
                                 <Button asChild variant="outline">
@@ -127,7 +127,7 @@ export default function VerifyEmailPage() {
                                         Request a new verification link
                                     </Link>
                                 </Button>
-                             </>
+                            </>
                         )}
                     </CardContent>
                 </Card>

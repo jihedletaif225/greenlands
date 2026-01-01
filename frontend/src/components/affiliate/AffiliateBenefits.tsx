@@ -18,21 +18,21 @@ export default function AffiliateBenefits() {
     <section className="py-16 bg-gray-50">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-12">
-          <h2 className="text-3xl font-bold text-gray-900 mb-4">
+          <h2 className="text-3xl font-bold amazon-text-primary mb-4">
             Why Choose Our Affiliate Program?
           </h2>
-          <p className="text-lg text-gray-600">
+          <p className="text-lg amazon-text-secondary">
             We provide everything you need to succeed as an affiliate partner
           </p>
         </div>
-        
+
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {benefits.map((benefit, index) => (
             <div key={index} className="flex items-start space-x-3">
-              <div className="bg-green-100 rounded-full p-1 mt-1">
-                <Check className="w-4 h-4 text-green-600" />
+              <div className="bg-green-50 rounded-full p-1 mt-1">
+                <Check className="w-4 h-4 text-[var(--amazon-green)]" />
               </div>
-              <span className="text-gray-700">{benefit}</span>
+              <span className="amazon-text-secondary font-medium">{benefit}</span>
             </div>
           ))}
         </div>

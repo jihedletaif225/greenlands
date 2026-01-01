@@ -39,11 +39,11 @@ const AffiliateDashboardPage: React.FC = () => {
     const totalEarnings = parseFloat(stats.total_sales_from_referrals || '0')
     const pendingAmount = parseFloat(affiliateBalance?.balances?.pending || '0')
     const paidAmount = parseFloat(affiliateBalance?.balances?.paid || '0')
-    
+
     // Mock realistic data based on actual stats
     const totalClicks = stats.total_referrals * 15 // Assume 15 clicks per conversion
     const conversionRate = totalClicks > 0 ? ((stats.total_referrals / totalClicks) * 100) : 0
-    
+
     return {
       totalEarnings,
       totalClicks,
@@ -76,7 +76,7 @@ const AffiliateDashboardPage: React.FC = () => {
         <div className="animate-pulse">
           <div className="h-8 bg-gray-200 rounded w-1/3 mb-2"></div>
           <div className="h-4 bg-gray-200 rounded w-1/4 mb-8"></div>
-          
+
           {/* Financial Metrics Skeleton */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
             {Array.from({ length: 3 }).map((_, i) => (
@@ -86,7 +86,7 @@ const AffiliateDashboardPage: React.FC = () => {
               </div>
             ))}
           </div>
-          
+
           {/* Performance Metrics Skeleton */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {Array.from({ length: 3 }).map((_, i) => (
@@ -134,11 +134,11 @@ const AffiliateDashboardPage: React.FC = () => {
         <div className="bg-white rounded-lg p-6 shadow-sm hover:shadow-md transition-shadow duration-200">
           <div className="flex items-center mb-3">
             <div className="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center mr-3">
-              <DollarSign className="w-5 h-5 text-green-600" />
+              <DollarSign className="w-5 h-5 text-[var(--amazon-green)]" />
             </div>
             <h3 className="text-sm font-medium amazon-text-secondary">Total Earnings</h3>
           </div>
-          <p className="text-3xl font-bold text-green-700">
+          <p className="text-3xl font-bold text-[var(--amazon-green)]">
             {statsLoading ? '...' : formatCurrencyWithContext(metrics?.totalEarnings || 0)}
           </p>
         </div>
@@ -151,7 +151,7 @@ const AffiliateDashboardPage: React.FC = () => {
             </div>
             <h3 className="text-sm font-medium amazon-text-secondary">Pending Commission</h3>
           </div>
-          <p className="text-3xl font-bold text-yellow-700">
+          <p className="text-3xl font-bold text-yellow-600">
             {statsLoading ? '...' : formatCurrencyWithContext(metrics?.pendingAmount || 0)}
           </p>
         </div>
@@ -160,11 +160,11 @@ const AffiliateDashboardPage: React.FC = () => {
         <div className="bg-white rounded-lg p-6 shadow-sm hover:shadow-md transition-shadow duration-200">
           <div className="flex items-center mb-3">
             <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center mr-3">
-              <DollarSign className="w-5 h-5 text-blue-600" />
+              <DollarSign className="w-5 h-5 text-[var(--amazon-blue)]" />
             </div>
             <h3 className="text-sm font-medium amazon-text-secondary">Paid Commission</h3>
           </div>
-          <p className="text-3xl font-bold text-blue-700">
+          <p className="text-3xl font-bold text-[var(--amazon-blue)]">
             {statsLoading ? '...' : formatCurrencyWithContext(metrics?.paidAmount || 0)}
           </p>
         </div>
@@ -201,8 +201,8 @@ const AffiliateDashboardPage: React.FC = () => {
         {/* Conversion Rate */}
         <div className="bg-white rounded-lg p-6 shadow-sm hover:shadow-md transition-shadow duration-200">
           <div className="flex items-center mb-3">
-            <div className="w-10 h-10 bg-orange-100 rounded-lg flex items-center justify-center mr-3">
-              <TrendingUp className="w-5 h-5 text-orange-600" />
+            <div className="w-10 h-10 bg-[var(--amazon-orange)]/10 rounded-lg flex items-center justify-center mr-3">
+              <TrendingUp className="w-5 h-5 text-[var(--amazon-orange)]" />
             </div>
             <h3 className="text-sm font-medium amazon-text-secondary">Conversion Rate</h3>
           </div>

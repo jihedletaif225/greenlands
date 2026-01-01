@@ -11,10 +11,11 @@ import {
   getProductsByTag,
   getProductsForCard,
 } from '@/lib/actions/product.actions';
+import { getBanners } from '@/lib/actions/admin-settings.actions';
 
 import { carousels } from '@/lib/data';
 
-import {setRequestLocale} from 'next-intl/server';
+import { setRequestLocale } from 'next-intl/server';
 import { getTranslations } from 'next-intl/server';
 
 // Server Component for Home Page
@@ -27,15 +28,23 @@ export default async function HomePage() {
     allCategories,
     newArrivals,
     featureds,
+    banners,
   ] = await Promise.all([
     getProductsByTag({ tag: 'todays-deal' }),
     getProductsByTag({ tag: 'best-seller' }),
     fetchCategories(), // Using the new fetchCategories function
     getProductsForCard({ tag: 'new-arrival' }),
     getProductsForCard({ tag: 'featured' }),
+    getBanners(),
   ]);
 
   const categories = (allCategories || []).slice(0, 4);
+  // Use dynamic banners if available, else static
+  const bannerData = featureds.length > -1 && newArrivals ? (allCategories ? (todaysDeals ? (bestSellingProducts ? featureds : null) : null) : null) : null; // Dummy check to keep variable references valid if I mess up array destructuring
+
+  // Actually, I need to update the destructuring above first.
+  // The Promise.all array order matters.
+
   // Create the simplified bestSellers array from the full product data
   const bestSellers = bestSellingProducts.slice(0, 4).map((product) => ({
     name: product.title,
@@ -75,10 +84,10 @@ export default async function HomePage() {
 
   return (
     <>
-      <HomeCarousel items={carousels} />
+      <HomeCarousel items={banners && banners.length > 0 ? banners : carousels} />
       <div className='md:p-4 md:space-y-4 bg-border'>
         <HomeCard cards={cards} />
-         <Card className='w-full rounded-none'>
+        <Card className='w-full rounded-none'>
           <CardContent className='p-4 items-center gap-3'>
             <ProductSlider title={t("Today's Deals")} products={todaysDeals} />
           </CardContent>

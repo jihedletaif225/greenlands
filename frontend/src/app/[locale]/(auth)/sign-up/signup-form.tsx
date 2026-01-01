@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { AlertCircle, CheckCircle, Eye, EyeOff } from 'lucide-react';
+import { AlertCircle, CheckCircle } from 'lucide-react';
 import Link from 'next/link';
 import {
   Select,
@@ -20,49 +20,49 @@ import {
 import api from '@/utils/axios';
 import { isAxiosError } from 'axios';
 import { API_ENDPOINTS } from '@/lib/constants';
-
-// Password validation function
-const validatePassword = (password: string) => {
-  const hasUppercase = /[A-Z]/.test(password);
-  const hasLowercase = /[a-z]/.test(password);
-  const hasNumber = /\d/.test(password);
-  const hasMinLength = password.length >= 8;
-  
-  return {
-    isValid: hasUppercase && hasLowercase && hasNumber && hasMinLength,
-    hasUppercase,
-    hasLowercase,
-    hasNumber,
-    hasMinLength
-  };
-};
-
-const signUpSchema = z.object({
-  username: z.string()
-    .min(3, 'Username must be at least 3 characters')
-    .max(30, 'Username must be less than 30 characters')
-    .regex(/^[a-zA-Z0-9_]+$/, 'Username can only contain letters, numbers, and underscores'),
-  email: z.string().email('Valid email is required'),
-  password: z.string()
-    .min(8, 'Password must be at least 8 characters')
-    .refine((password) => validatePassword(password).isValid, {
-      message: 'Password must contain uppercase, lowercase, and number'
-    }),
-  confirmPassword: z.string().min(1, 'Please confirm your password'),
-  role: z.string().min(1, 'Role is required'),
-}).refine((data) => data.password === data.confirmPassword, {
-  message: "Passwords don't match",
-  path: ["confirmPassword"],
-});
-
-type SignUpFormData = z.infer<typeof signUpSchema>;
+import { useTranslations } from 'next-intl';
 
 export default function SignUpForm() {
+  const t = useTranslations('Auth');
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [registrationSuccess, setRegistrationSuccess] = useState(false);
-  const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+
+  // Password validation function
+  const validatePassword = (password: string) => {
+    const hasUppercase = /[A-Z]/.test(password);
+    const hasLowercase = /[a-z]/.test(password);
+    const hasNumber = /\d/.test(password);
+    const hasMinLength = password.length >= 8;
+
+    return {
+      isValid: hasUppercase && hasLowercase && hasNumber && hasMinLength,
+      hasUppercase,
+      hasLowercase,
+      hasNumber,
+      hasMinLength
+    };
+  };
+
+  const signUpSchema = z.object({
+    username: z.string()
+      .min(3, t('Username min length'))
+      .max(30, t('Username max length'))
+      .regex(/^[a-zA-Z0-9_]+$/, t('Username invalid')),
+    email: z.string().email(t('Email invalid')),
+    password: z.string()
+      .min(8, t('Password min length'))
+      .refine((password) => validatePassword(password).isValid, {
+        message: t('Password requirements')
+      }),
+    confirmPassword: z.string().min(1, t('Confirm password required')),
+    role: z.string().min(1, t('Role required')),
+  }).refine((data) => data.password === data.confirmPassword, {
+    message: t('Passwords dont match'),
+    path: ["confirmPassword"],
+  });
+
+  type SignUpFormData = z.infer<typeof signUpSchema>;
 
   const form = useForm<SignUpFormData>({
     resolver: zodResolver(signUpSchema),
@@ -78,7 +78,7 @@ export default function SignUpForm() {
   const handleInputChange = (field: keyof SignUpFormData) => (event: React.ChangeEvent<HTMLInputElement>) => {
     const value = event.currentTarget.value;
     form.setValue(field, value);
-    
+
     if (error) {
       setError(null);
     }
@@ -100,7 +100,7 @@ export default function SignUpForm() {
       setError(null);
     } catch (err: unknown) {
       console.error("Registration failed:", err);
-      let errorMessage = "Registration failed. Please try again.";
+      let errorMessage = t('Registration failed');
 
       if (isAxiosError(err)) {
         const responseData = err.response?.data;
@@ -121,12 +121,12 @@ export default function SignUpForm() {
             errorMessage = responseData;
           }
         } else if (err.request) {
-          errorMessage = "Could not connect to the server. Please check your connection.";
+          errorMessage = t('Connection error');
         }
       } else if (err instanceof Error) {
         errorMessage = err.message;
       }
-      
+
       setError(errorMessage);
       setRegistrationSuccess(false);
     } finally {
@@ -140,15 +140,15 @@ export default function SignUpForm() {
         <div className="flex justify-center">
           <CheckCircle className="h-12 w-12 text-green-600" />
         </div>
-        <h3 className="text-xl font-semibold text-foreground">Registration Successful!</h3>
+        <h3 className="text-xl font-semibold text-foreground">{t('Registration Successful!')}</h3>
         <p className="text-muted-foreground">
-          Please check your email inbox (and spam folder) for a verification <strong className="font-medium">link</strong> to activate your account.
+          {t('Check email for verification')}
         </p>
         <p className="text-sm text-muted-foreground">
-          Click the link in the email to complete the process.
+          {t('Click verification link')}
         </p>
         <Link href="/sign-in" className="inline-block mt-4 font-medium text-primary hover:text-primary/80">
-          Go to Login (after verifying)
+          {t('Go to Login')}
         </Link>
       </div>
     );
@@ -165,11 +165,11 @@ export default function SignUpForm() {
 
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
         <div className="space-y-2">
-          <Label htmlFor="username" className="text-foreground">Username</Label>
+          <Label htmlFor="username" className="text-foreground">{t('Username')}</Label>
           <Input
             id="username"
             type="text"
-            placeholder="Enter your username"
+            placeholder={t('Username input placeholder')}
             {...form.register('username')}
             onChange={handleInputChange('username')}
             disabled={isLoading}
@@ -181,11 +181,11 @@ export default function SignUpForm() {
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="email" className="text-foreground">Email</Label>
+          <Label htmlFor="email" className="text-foreground">{t('Email')}</Label>
           <Input
             id="email"
             type="email"
-            placeholder="your@email.com"
+            placeholder={t('Email placeholder')}
             {...form.register('email')}
             onChange={handleInputChange('email')}
             disabled={isLoading}
@@ -197,11 +197,11 @@ export default function SignUpForm() {
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="password" className="text-foreground">Password</Label>
+          <Label htmlFor="password" className="text-foreground">{t('Password')}</Label>
           <Input
             id="password"
             type="password"
-            placeholder="Create a password"
+            placeholder={t('Create password placeholder')}
             {...form.register('password')}
             onChange={handleInputChange('password')}
             disabled={isLoading}
@@ -213,11 +213,11 @@ export default function SignUpForm() {
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="confirmPassword" className="text-foreground">Confirm Password</Label>
+          <Label htmlFor="confirmPassword" className="text-foreground">{t('Confirm Password')}</Label>
           <Input
             id="confirmPassword"
             type="password"
-            placeholder="Confirm your password"
+            placeholder={t('Confirm password placeholder')}
             {...form.register('confirmPassword')}
             onChange={handleInputChange('confirmPassword')}
             disabled={isLoading}
@@ -229,7 +229,7 @@ export default function SignUpForm() {
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="role" className="text-foreground">Register As</Label>
+          <Label htmlFor="role" className="text-foreground">{t('Register As')}</Label>
           <Select
             value={form.watch('role')}
             onValueChange={(value) => {
@@ -239,45 +239,29 @@ export default function SignUpForm() {
             disabled={isLoading}
           >
             <SelectTrigger className="bg-background border-border text-foreground">
-              <SelectValue placeholder="Choose your role" />
+              <SelectValue placeholder={t('Choose role placeholder')} />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="CUSTOMER">Customer</SelectItem>
-              <SelectItem value="VENDOR">Vendor</SelectItem>
-              {/* <SelectItem value="AFFILIATE">Affiliate</SelectItem> */}
+              <SelectItem value="CUSTOMER">{t('Customer')}</SelectItem>
+              <SelectItem value="VENDOR">{t('Vendor')}</SelectItem>
             </SelectContent>
           </Select>
           {form.formState.errors.role && (
             <p className="text-sm text-destructive">{form.formState.errors.role.message}</p>
           )}
         </div>
-        {/* Legal Text Section - Replaces the checkbox */}
-          <div className="a-row a-spacing-top-medium a-size-small pt-2 text-xs text-muted-foreground">
-            By creating an account, you agree to Greenland&apos;s{' '}
-            <a href="/terms" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">
-              Conditions of Use & Sale
-            </a>
-            . Please see our{' '}
-            <a href="/privacy" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">
-              Privacy Notice
-            </a>
-            , our{' '}
-            <a href="/cookies" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">
-              Cookies Notice
-            </a>{' '}
-            and our{' '}
-            <a href="/ads" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">
-              Interest-Based Ads Notice
-            </a>
-            .
-          </div>
 
-        <Button 
-          type="submit" 
-          disabled={isLoading} 
+        {/* Legal Text Section */}
+        <div className="a-row a-spacing-top-medium a-size-small pt-2 text-xs text-muted-foreground">
+          {t('Legal text')}
+        </div>
+
+        <Button
+          type="submit"
+          disabled={isLoading}
           className="w-full bg-primary text-primary-foreground hover:bg-primary/90"
         >
-          {isLoading ? 'Creating Account...' : 'Create Account'}
+          {isLoading ? t('Creating Account') : t('Create Account')}
         </Button>
       </form>
     </div>

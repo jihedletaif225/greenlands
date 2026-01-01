@@ -13,29 +13,32 @@ const nextConfig: NextConfig = {
   // Performance optimizations
   experimental: {
     optimizePackageImports: ['lucide-react', '@radix-ui/react-icons'],
+    serverActions: {
+      bodySizeLimit: '10mb',
+    },
   },
 
   // Enable compression
   compress: true,
 
   // Optimize images
-images: {
-  // Allow remote optimized images
-  remotePatterns: [
-    {
-      protocol: 'https',
-      hostname: 'res.cloudinary.com',
-    },
-    {
-      protocol: 'https',
-      hostname: 'flagcdn.com',
-    },
-  ],
+  images: {
+    // Allow remote optimized images
+    remotePatterns: [
+      {
+        protocol: 'https',
+        hostname: 'res.cloudinary.com',
+      },
+      {
+        protocol: 'https',
+        hostname: 'flagcdn.com',
+      },
+    ],
 
-  // 🚨 REMOVE these (they break optimizer)
-  // contentSecurityPolicy ❌
-  // dangerouslyAllowSVG ❌
-},
+    // 🚨 REMOVE these (they break optimizer)
+    // contentSecurityPolicy ❌
+    // dangerouslyAllowSVG ❌
+  },
 
 
   // Optimize bundle size

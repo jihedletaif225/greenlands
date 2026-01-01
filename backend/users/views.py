@@ -30,8 +30,8 @@ from .serializers import (
     UserSerializer,
     ProfileSerializer,
     AddressSerializer,
-    # Remove VerifyAccountSerializer, ResendVerificationSerializer imports
-    CustomTokenObtainPairSerializer # Keep your custom token serializer
+    ResendVerificationSerializer,
+    CustomTokenObtainPairSerializer
 )
 from .permissions import IsRole
 
@@ -65,6 +65,7 @@ from .serializers import (
     UserSerializer,
     ProfileSerializer,
     AddressSerializer,
+    ResendVerificationSerializer,
     CustomTokenObtainPairSerializer
 )
 # Import the modified permission CLASS
@@ -132,7 +133,7 @@ def send_verification_email(user):
 
 # --- Registration View ---
 
-@method_decorator(rate_limit(max_attempts=3, window_minutes=60), name='post')
+@method_decorator(rate_limit(max_attempts=10, window_minutes=60), name='post')
 class RegisterView(generics.CreateAPIView):
     """
     Handles user registration. Creates an inactive user and triggers

@@ -20,16 +20,16 @@ export default async function AffiliateApplyPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
+    <div className="min-h-screen bg-gray-50">
       {/* Hero Section - Amazon-like */}
       <AffiliateHero />
-      
+
       {/* Benefits Section */}
       <AffiliateBenefits />
-      
+
       {/* Requirements Section */}
       <AffiliateRequirements />
-      
+
       {/* Application Form */}
       <section className="py-16 bg-white">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -41,7 +41,7 @@ export default async function AffiliateApplyPage() {
               Fill out the application below and we'll review your submission within 2-3 business days.
             </p>
           </div>
-          
+
           <Suspense fallback={<div className="text-center">Loading application form...</div>}>
             <AffiliateApplicationForm currentStatus={status} />
           </Suspense>

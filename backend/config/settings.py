@@ -10,11 +10,15 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/5.1/ref/settings/
 """
 
+from dotenv import load_dotenv
 from pathlib import Path
 from datetime import timedelta
 import os
 from decimal import Decimal # Import Decimal
 import cloudinary
+
+# Load environment variables from .env file
+load_dotenv()
 
 import environ # Use django-environ
 
@@ -192,16 +196,14 @@ AUTH_PASSWORD_VALIDATORS = [
 import os # Make sure 'os' is imported at the top
 
 
-# Email Settings (using SendGrid via Anymail)
-EMAIL_BACKEND = "anymail.backends.sendgrid.EmailBackend"
+# Email Settings (using Brevo via Anymail)
+EMAIL_BACKEND = "anymail.backends.brevo.EmailBackend"
 ANYMAIL = {
-    # Get API Key from SendGrid dashboard
-    # IMPORTANT: Use environment variables in production!
-    "SENDGRID_API_KEY": os.environ.get("SENDGRID_API_KEY"),
+    "BREVO_API_KEY": os.environ.get("BREVO_API_KEY"),
 }
-# Use an email address from your VERIFIED domain/sender on SendGrid
-DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "saiyan.gogo.7@gmail.com")
-SERVER_EMAIL = DEFAULT_FROM_EMAIL # For Django error emails
+# Use your VERIFIED sender email from Mailjet
+DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "info@greenland.tn")
+SERVER_EMAIL = DEFAULT_FROM_EMAIL  # For Django error emails
 # Internationalization
 # https://docs.djangoproject.com/en/5.1/topics/i18n/
 LANGUAGE_CODE = 'en-us'
@@ -279,14 +281,19 @@ REST_FRAMEWORK = {
     'EXCEPTION_HANDLER': 'users.exceptions.custom_exception_handler'
 }
 
-# Simple JWT Settings
+# Simple JWT Settings (Industry Best Practice)
 SIMPLE_JWT = {
-    "ACCESS_TOKEN_LIFETIME": timedelta(minutes=env.int('JWT_ACCESS_TOKEN_LIFETIME_MINUTES', 20)), # Read lifetime from env
-    "REFRESH_TOKEN_LIFETIME": timedelta(days=env.int('JWT_REFRESH_TOKEN_LIFETIME_DAYS', 1)),   # Read lifetime from env
-    "ROTATE_REFRESH_TOKENS": False,
+    # Access token is short-lived for security
+    "ACCESS_TOKEN_LIFETIME": timedelta(minutes=env.int('JWT_ACCESS_TOKEN_LIFETIME_MINUTES', 30)), 
+    
+    # Refresh token allows the user to stay logged in for 30 days
+    "REFRESH_TOKEN_LIFETIME": timedelta(days=env.int('JWT_REFRESH_TOKEN_LIFETIME_DAYS', 30)),   
+    
+    # Security: Every time the token refreshes, the user gets a NEW refresh token (Token Rotation)
+    "ROTATE_REFRESH_TOKENS": True,
     "BLACKLIST_AFTER_ROTATION": True,
     "AUTH_TOKEN_CLASSES": ("rest_framework_simplejwt.tokens.AccessToken",),
-    "TOKEN_BLACKLIST_ENABLED": True, # Requires 'rest_framework_simplejwt.token_blacklist' in INSTALLED_APPS
+    "TOKEN_BLACKLIST_ENABLED": True,
 }
 
 # CORS Settings (automatically configured based on DEBUG mode)

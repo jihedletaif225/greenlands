@@ -1,0 +1,26 @@
+[
+  {
+    "id": "banner1",
+    "titleKey": "banner1_title",
+    "buttonKey": "banner1_button",
+    "image": "/images/banner1.jpg",
+    "url": "/search?category=shoes",
+    "isPublished": true
+  },
+  {
+    "id": "banner2",
+    "titleKey": "banner2_title",
+    "buttonKey": "banner2_button",
+    "image": "/images/banner2.jpg",
+    "url": "/search?category=t-shirts",
+    "isPublished": true
+  },
+  {
+    "id": "banner3",
+    "titleKey": "banner3_title",
+    "buttonKey": "banner3_button",
+    "image": "/images/banner3.jpg",
+    "url": "/search?category=wrist-watches",
+    "isPublished": true
+  }
+]

@@ -12,14 +12,19 @@ import { AlertCircle, CheckCircle, Mail } from 'lucide-react'
 import Link from 'next/link'
 import api from '@/utils/axios'
 import { isAxiosError } from 'axios'
-
-const forgotPasswordSchema = z.object({
-  email: z.string().email('Please enter a valid email address'),
-})
-
-type ForgotPasswordFormData = z.infer<typeof forgotPasswordSchema>
+import { useTranslations } from 'next-intl'
 
 export default function ForgotPasswordForm() {
+  const t = useTranslations('Auth')
+
+  const forgotPasswordSchema = z.object({
+    email: z.string()
+      .min(1, t('Email required'))
+      .email(t('Email invalid')),
+  })
+
+  type ForgotPasswordFormData = z.infer<typeof forgotPasswordSchema>
+
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState(false)
@@ -44,14 +49,18 @@ export default function ForgotPasswordForm() {
       setError(null)
     } catch (err: unknown) {
       console.error('Password reset request failed:', err)
-      let errorMessage = 'Failed to send reset email. Please try again.'
+      let errorMessage = t('Reset link failed')
 
       if (isAxiosError(err)) {
-        const responseData = err.response?.data
-        if (responseData?.detail) {
-          errorMessage = responseData.detail
-        } else if (responseData?.message) {
-          errorMessage = responseData.message
+        if (err.code === 'ERR_NETWORK') {
+          errorMessage = t('Connection error')
+        } else {
+          const responseData = err.response?.data
+          if (responseData?.detail) {
+            errorMessage = responseData.detail
+          } else if (responseData?.message) {
+            errorMessage = responseData.message
+          }
         }
       }
 
@@ -68,12 +77,14 @@ export default function ForgotPasswordForm() {
         <div className="flex justify-center">
           <CheckCircle className="h-12 w-12 text-green-600" />
         </div>
-        <h3 className="text-xl font-semibold text-gray-900">Check Your Email</h3>
+        <h3 className="text-xl font-semibold text-gray-900">{t('Check Your Email')}</h3>
         <p className="text-gray-600">
-          We've sent a password reset link to <strong>{form.getValues('email')}</strong>
+          {t.rich('Reset Link Success', {
+            email: (chunks) => <strong key="email">{form.getValues('email')}</strong>
+          })}
         </p>
         <p className="text-sm text-gray-500">
-          If you don't see the email, check your spam folder. The link will expire in 1 hour.
+          {t('Reset Link Spam Note')}
         </p>
         <div className="pt-4">
           <Button
@@ -84,7 +95,7 @@ export default function ForgotPasswordForm() {
             variant="outline"
             className="w-full"
           >
-            Send Another Email
+            {t('Send Another Email')}
           </Button>
         </div>
       </div>
@@ -103,14 +114,14 @@ export default function ForgotPasswordForm() {
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
         <div className="space-y-2">
           <Label htmlFor="email" className="text-gray-700">
-            Email Address
+            {t('Email Address')}
           </Label>
           <div className="relative">
             <Mail className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
             <Input
               id="email"
               type="email"
-              placeholder="Enter your email address"
+              placeholder={t('Enter your email address')}
               {...form.register('email')}
               disabled={isLoading}
               className="pl-10 bg-white border-gray-300 text-gray-900 focus:border-green-500 focus:ring-green-500"
@@ -126,15 +137,15 @@ export default function ForgotPasswordForm() {
           disabled={isLoading}
           className="w-full bg-green-600 hover:bg-green-700 text-white"
         >
-          {isLoading ? 'Sending Reset Link...' : 'Send Reset Link'}
+          {isLoading ? t('Sending Reset Link') : t('Send Reset Link')}
         </Button>
       </form>
 
       <div className="text-center">
         <p className="text-sm text-gray-600">
-          Remember your password?{' '}
+          {t('Already have an account?')} {' '}
           <Link href="/sign-in" className="font-medium text-green-600 hover:text-green-500">
-            Sign in instead
+            {t('Sign In')}
           </Link>
         </p>
       </div>

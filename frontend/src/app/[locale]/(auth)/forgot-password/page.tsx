@@ -1,13 +1,20 @@
 import { Metadata } from 'next'
 import Link from 'next/link'
 import ForgotPasswordForm from './forgot-password-form'
+import { useTranslations } from 'next-intl'
+import { getTranslations } from 'next-intl/server'
 
-export const metadata: Metadata = {
-  title: 'Forgot Password - GreenLands',
-  description: 'Reset your GreenLands account password',
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('Auth')
+  return {
+    title: `${t('Forgot password?')} - GreenLands`,
+    description: t('Forgot Password Description'),
+  }
 }
 
 export default function ForgotPasswordPage() {
+  const t = useTranslations('Auth')
+
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-md w-full space-y-8">
@@ -16,31 +23,31 @@ export default function ForgotPasswordPage() {
             <span className="text-2xl">🌱</span>
           </div>
           <h2 className="mt-6 text-center text-3xl font-extrabold text-gray-900">
-            Forgot your password?
+            {t('Forgot Password Title')}
           </h2>
           <p className="mt-2 text-center text-sm text-gray-600">
-            No worries! Enter your email address and we'll send you a link to reset your password.
+            {t('Forgot Password Description')}
           </p>
         </div>
 
         <div className="bg-white py-8 px-6 shadow rounded-lg">
           <ForgotPasswordForm />
-          
+
           <div className="mt-6 text-center">
-            <Link 
-              href="/sign-in" 
+            <Link
+              href="/sign-in"
               className="text-sm text-green-600 hover:text-green-500 font-medium"
             >
-              ← Back to Sign In
+              {t('Back to Sign In link')}
             </Link>
           </div>
         </div>
 
         <div className="text-center">
           <p className="text-sm text-gray-600">
-            Don't have an account?{' '}
+            {t('Dont have an account?')} {' '}
             <Link href="/sign-up" className="font-medium text-green-600 hover:text-green-500">
-              Sign up here
+              {t('Sign Up')}
             </Link>
           </p>
         </div>

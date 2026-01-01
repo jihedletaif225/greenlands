@@ -68,7 +68,7 @@ export default function UserButton() {
                 {t('Header.Your orders')}
               </Link>
               {user.role === 'ADMIN' && (
-                <Link href='/admin/overview' className='block text-sm text-[#0f1111] hover:text-foreground'>
+                <Link href='/account/admin' className='block text-sm text-[#0f1111] hover:text-foreground'>
                   {t('Header.Admin')}
                 </Link>
               )}
