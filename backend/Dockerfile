@@ -21,9 +21,6 @@ RUN apk update && \
 # Copy the entire project into the container
 COPY . .
 
-# Use Docker-specific environment file
-RUN cp .env.docker .env
-
 # Copy the wait-for-postgres.sh script into the container and make it executable
 COPY wait-for-postgres.sh /wait-for-postgres.sh
 RUN chmod +x /wait-for-postgres.sh
