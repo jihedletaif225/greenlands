@@ -16,6 +16,7 @@ services:
       custom_network:
         aliases:
           - ${PROJECT_NAME}_db.local
+    restart: unless-stopped
 
   frontend:
     build:
@@ -23,9 +24,6 @@ services:
       dockerfile: Dockerfile
     ports:
       - '3000:3000'
-    volumes:
-      - ./frontend:/app/frontend
-      - node_modules:/app/frontend/node_modules
     environment:
       - NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL}
     depends_on:
@@ -34,6 +32,7 @@ services:
       custom_network:
         aliases:
           - ${PROJECT_NAME}_react.local
+    restart: unless-stopped
 
   backend:
     build:
@@ -59,7 +58,6 @@ services:
     ports:
       - '8000:8000'
     volumes:
-      - ./backend:/app/backend
       - ./static:/app/backend/static
     depends_on:
       db:
@@ -68,6 +66,7 @@ services:
       custom_network:
         aliases:
           - ${PROJECT_NAME}_django.local
+    restart: unless-stopped
 
   nginx:
     image: nginx:latest
@@ -84,12 +83,9 @@ services:
     depends_on:
       - frontend
       - backend
+    restart: unless-stopped
 
 networks:
   custom_network:
     name: ${PROJECT_NAME}
     driver: bridge
-
-volumes:
-  node_modules:
-    driver: local
