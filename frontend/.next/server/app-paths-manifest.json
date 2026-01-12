@@ -1,5 +1,0 @@
-{
-  "/[locale]/(home)/page": "app/[locale]/(home)/page.js",
-  "/[locale]/(root)/products/[slug]/page": "app/[locale]/(root)/products/[slug]/page.js",
-  "/[locale]/(root)/search/page": "app/[locale]/(root)/search/page.js"
-}
