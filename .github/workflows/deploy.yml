@@ -1,5 +1,7 @@
 name: CI/CD Pipeline
 
+# Updated workflow - fixed syntax issues
+
 on:
   push:
     branches: [main]
@@ -7,7 +9,7 @@ on:
 
 env:
   REGISTRY: ghcr.io
-  IMAGE_NAME: ${{ github.repository.toLower() }}
+  IMAGE_NAME: ${{ github.repository }}
 
 
 
@@ -37,7 +39,7 @@ jobs:
       with:
         context: ./frontend
         push: true
-        tags: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}-frontend:latest
+        tags: ${{ env.REGISTRY }}/${{ lower(env.IMAGE_NAME) }}-frontend:latest
         cache-from: type=gha
         cache-to: type=gha,mode=max
 
@@ -46,7 +48,7 @@ jobs:
       with:
         context: ./backend
         push: true
-        tags: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}-backend:latest
+        tags: ${{ env.REGISTRY }}/${{ lower(env.IMAGE_NAME) }}-backend:latest
         cache-from: type=gha
         cache-to: type=gha,mode=max
 
