@@ -32,18 +32,20 @@ export default function OrderDetailsForm({
 }) {
   const [localOrder, setLocalOrder] = useState(order)
   const { updateStatus } = useOrderUpdates()
-  
+
   // Use the utility functions for consistent status checking
-  const isPaid = isOrderPaid(localOrder.status)
-  const isDelivered = localOrder.status === 'DELIVERED'
-  const statusInfo = getOrderStatusInfo(localOrder.status)
+  // Ensure we handle case-sensitivity from backend vs frontend
+  const currentStatus = localOrder.status ? localOrder.status.toUpperCase() : '';
+  const isPaid = isOrderPaid(currentStatus)
+  const isDelivered = currentStatus === 'DELIVERED'
+  const statusInfo = getOrderStatusInfo(currentStatus)
 
   // Enhanced action handlers with optimistic updates
   const handleMarkAsPaid = async () => {
     try {
       // Optimistic update
       setLocalOrder(prev => ({ ...prev, status: 'PAID' }))
-      
+
       const result = await updateStatus(localOrder.id, 'PAID', 'mark-paid')
       if (!result.success) {
         // Revert on failure
@@ -62,7 +64,7 @@ export default function OrderDetailsForm({
     try {
       // Optimistic update
       setLocalOrder(prev => ({ ...prev, status: 'DELIVERED' }))
-      
+
       const result = await updateStatus(localOrder.id, 'DELIVERED', 'mark-delivered')
       if (!result.success) {
         // Revert on failure
@@ -84,7 +86,7 @@ export default function OrderDetailsForm({
         <Card>
           <CardContent className='p-4 gap-4'>
             <h2 className='text-xl pb-4'>Order Status</h2>
-            <Badge 
+            <Badge
               className={`${statusInfo.color} ${statusInfo.bgColor} ${statusInfo.borderColor} border`}
               variant="outline"
             >
@@ -136,10 +138,10 @@ export default function OrderDetailsForm({
                 {localOrder.items.map((item) => {
                   // Calculate price outside of the component to avoid hook rules violation
                   const itemPrice = parseFloat(item.price);
-                  const displayPrice = item.product && typeof item.product === 'object' && item.product.current_price !== undefined 
-                    ? parseFloat(item.product.current_price) 
+                  const displayPrice = item.product && typeof item.product === 'object' && item.product.current_price !== undefined
+                    ? parseFloat(item.product.current_price)
                     : itemPrice;
-                  
+
                   return (
                     <TableRow key={item.id}>
                       <TableCell>
@@ -178,15 +180,15 @@ export default function OrderDetailsForm({
                   // Calculate total using current prices for display
                   const total = localOrder.items.reduce((sum, item) => {
                     let itemPrice = parseFloat(item.price); // Default to order price
-                    
+
                     // Use current_price if available (for display purposes)
                     if (item.product && typeof item.product === 'object' && item.product.current_price !== undefined) {
                       itemPrice = parseFloat(item.product.current_price);
                     }
-                    
+
                     return sum + (itemPrice * item.quantity);
                   }, 0);
-                  
+
                   return total;
                 })()} plain />
               </div>

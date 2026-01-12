@@ -74,18 +74,18 @@ export default function Footer() {
   ]
 
   return (
-    <footer className='bg-black text-white'>
+    <footer className='bg-amazon-primary text-white'>
       {/* Back to Top Button */}
       <Button
         variant='ghost'
-        className='bg-gray-800 w-full rounded-none hover:bg-gray-700'
+        className='bg-amazon-secondary w-full rounded-none hover:bg-gray-700'
         onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
       >
         <ChevronUp className='mr-2 h-4 w-4' /> Back to top
       </Button>
 
       {/* Social Media Section - Top */}
-      <div className='bg-gray-900 py-6'>
+      <div className='bg-amazon-secondary py-6'>
         <div className='max-w-7xl mx-auto px-4'>
           <div className='flex flex-wrap justify-center gap-4'>
             {socialLinks.map((social) => {
@@ -262,7 +262,7 @@ export default function Footer() {
                     Subscribe
                   </button>
                 </form>
-                
+
                 {/* Contact Methods */}
                 <div className='pt-4'>
                   <p className='text-sm font-medium mb-3'>Quick Contact:</p>

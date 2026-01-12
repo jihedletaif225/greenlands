@@ -46,17 +46,13 @@ SECRET_KEY = env('SECRET_KEY')
 DEBUG = env.bool('DEBUG', default=False)
 
 # Ensure ALLOWED_HOSTS is always set for safety
-if DEBUG:
-    # Development settings
-    FRONTEND_URL = env('LOCAL_FRONTEND_URL', default='http://localhost:3000')
-    CORS_ALLOWED_ORIGINS = env.list('LOCAL_CORS_ORIGINS', default=['http://localhost:3000'])
-    ALLOWED_HOSTS = env.list('LOCAL_ALLOWED_HOSTS', default=['localhost', '127.0.0.1'])
-else:
-    # Production settings
-    FRONTEND_URL = env('PROD_FRONTEND_URL', default='https://greenland.tn')
-    CORS_ALLOWED_ORIGINS = env.list('PROD_CORS_ORIGINS', default=['https://greenland.tn'])
-    ALLOWED_HOSTS = env.list('PROD_ALLOWED_HOSTS', default=['greenland.tn', '69.62.110.48'])
+# Clean, environment-driven settings
+ALLOWED_HOSTS = env.list('ALLOWED_HOSTS', default=['localhost', '127.0.0.1', 'backend'])
+CORS_ALLOWED_ORIGINS = env.list('CORS_ALLOWED_ORIGINS', default=['http://localhost:3000'])
+CSRF_TRUSTED_ORIGINS = env.list('CSRF_TRUSTED_ORIGINS', default=['http://localhost:3000'])
 
+# Useful for building URLs in emails or redirects
+FRONTEND_URL = env('FRONTEND_URL', default='http://localhost:3000')
 # Fallback ALLOWED_HOSTS if not set properly
 if not ALLOWED_HOSTS:
     ALLOWED_HOSTS = ['localhost', '127.0.0.1']
@@ -175,12 +171,20 @@ WSGI_APPLICATION = 'config.wsgi.application'
 
 # Database
 # https://docs.djangoproject.com/en/5.1/ref/settings/#databases
-# Uses DATABASE_URL from .env file e.g. postgres://user:password@host:port/name
-DATABASES = {
-    'default': env.db('DATABASE_URL', default=f'sqlite:///{BASE_DIR / "db.sqlite3"}') # Provide a fallback if needed
-    # Example for PostgreSQL:
-    # 'default': env.db('DATABASE_URL', default='postgres://user:password@localhost:5432/mydatabase')
-}
+# This will automatically parse the DATABASE_URL from your .env
+# Locally: postgres://postgres:password@db:5432/greenLands
+
+# Check for environment variable first (Docker), then fall back to .env file
+import os
+database_url = os.environ.get('DATABASE_URL')
+if database_url:
+    DATABASES = {
+        'default': env.db_url('DATABASE_URL', default=database_url)
+    }
+else:
+    DATABASES = {
+        'default': env.db('DATABASE_URL')
+    }
 
 
 # Password validation
@@ -193,16 +197,12 @@ AUTH_PASSWORD_VALIDATORS = [
 ]
 
 
-import os # Make sure 'os' is imported at the top
 
-
-# Email Settings (using Brevo via Anymail)
 EMAIL_BACKEND = "anymail.backends.brevo.EmailBackend"
 ANYMAIL = {
-    "BREVO_API_KEY": os.environ.get("BREVO_API_KEY"),
+    "BREVO_API_KEY": env("BREVO_API_KEY", default=""),
 }
-# Use your VERIFIED sender email from Mailjet
-DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "info@greenland.tn")
+DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="info@greenland.tn")
 SERVER_EMAIL = DEFAULT_FROM_EMAIL  # For Django error emails
 # Internationalization
 # https://docs.djangoproject.com/en/5.1/topics/i18n/
@@ -314,3 +314,11 @@ if DEBUG and not STRIPE_SECRET_KEY.startswith('sk_test_'):
     print("WARNING: STRIPE_SECRET_KEY does not look like a test key.")
 if DEBUG and not STRIPE_PUBLISHABLE_KEY.startswith('pk_test_'):
     print("WARNING: STRIPE_PUBLISHABLE_KEY does not look like a test key.")
+
+
+# Secure Cookie settings for Production
+if not DEBUG:
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+    SECURE_SSL_REDIRECT = True

@@ -15,7 +15,7 @@ export default function OrderDetailsPage(props: {
 }) {
   const { user, isLoading } = useUser()
   const [orderId, setOrderId] = useState<string | null>(null)
-  
+
   // Use the new order updates hook for better state management
   const { order, isLoading: orderLoading, error, refetch } = useOrderUpdates({
     orderId: orderId ? parseInt(orderId) : undefined,
@@ -91,7 +91,7 @@ export default function OrderDetailsPage(props: {
       <h1 className='h1-bold py-4'>Order {formatId(order.id.toString())}</h1>
       <OrderDetailsForm
         order={order}
-        isAdmin={user.role === 'ADMIN' || false}
+        isAdmin={false} // Customer view is always read-only
       />
     </>
   )

@@ -6,14 +6,22 @@ import useIsMounted from '@/hooks/use-is-mounted'
 import useCartStore from '@/hooks/use-cart-store'
 import { useTranslations } from 'next-intl'
 
-export default function CartButton() {
+interface CartButtonProps {
+  onClose?: () => void
+}
+
+export default function CartButton({ onClose }: CartButtonProps) {
   const isMounted = useIsMounted()
   const { items } = useCartStore()
   const cartItemsCount = items.reduce((sum, item) => sum + item.quantity, 0)
   const t = useTranslations()
 
+  const handleClick = () => {
+    onClose?.()
+  }
+
   return (
-    <Link href='/cart' className='header-button flex items-center gap-1 hover:text-foreground'>
+    <Link href='/cart' className='header-button flex items-center gap-1 text-white hover:text-white hover:outline hover:outline-1 hover:outline-white rounded-sm p-1 transition-all duration-150' onClick={handleClick}>
       <div className='relative'>
         <ShoppingCartIcon className='h-6 w-6' />
         {isMounted && cartItemsCount > 0 && (

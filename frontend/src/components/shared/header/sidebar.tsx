@@ -49,7 +49,7 @@ export default function Sidebar({
             className="header-button flex items-center !p-2"
             onClick={() => setOpen(true)}
           >
-           <MenuIcon className="h-5 w-5 sm:mr-1" />
+            <MenuIcon className="h-5 w-5 sm:mr-1" />
             <span className="hidden sm:inline">{t('Header.All')}</span>
 
           </button>
@@ -61,7 +61,7 @@ export default function Sidebar({
           <div className="flex flex-col h-full">
 
             {/* User Header */}
-            <div className="dark bg-gray-800 text-foreground flex items-center justify-between">
+            <div className="bg-amazon-secondary text-white flex items-center justify-between">
               <DrawerHeader>
                 <DrawerTitle className="flex items-center">
                   <UserCircle className="h-6 w-6 mr-2" />
@@ -138,17 +138,17 @@ export default function Sidebar({
                 </Link>
               </DrawerClose>
 
-             {user ? (
-            <DrawerClose asChild>
-            <Button
-          onClick={handleSignOut}
-          className="w-full justify-start item-button text-base"
-          variant="ghost"
-          >
-        {t('Header.Sign out')}
-      </Button>
-    </DrawerClose>
-  ) : (
+              {user ? (
+                <DrawerClose asChild>
+                  <Button
+                    onClick={handleSignOut}
+                    className="w-full justify-start item-button text-base"
+                    variant="ghost"
+                  >
+                    {t('Header.Sign out')}
+                  </Button>
+                </DrawerClose>
+              ) : (
 
                 <DrawerClose asChild>
                   <Link href="/sign-in" className="item-button">

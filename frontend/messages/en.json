@@ -1,4 +1,7 @@
 {
+  "Common": {
+    "Home": "Home"
+  },
   "Header": {
     "Hello": "Hello",
     "sign in": "sign in",
@@ -103,6 +106,8 @@
     "Best Deals on Wrist Watches": "Best Deals on Wrist Watches"
   },
   "Product": {
+    "Added": "Added",
+    "Adding": "Adding...",
     "Added to Cart": "Added to Cart",
     "Go to Cart": "Go to Cart",
     "Deleted User": "Deleted User",

@@ -1,0 +1,19 @@
+
+# Virtual environments
+venv/
+env/
+
+# Environment variables
+.env
+.env*
+
+
+# Data directory
+data/
+
+# Static files
+**/static/
+
+node_modules
+
+dist

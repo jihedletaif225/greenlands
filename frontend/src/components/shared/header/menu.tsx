@@ -1,3 +1,6 @@
+'use client'
+
+import { useState } from 'react'
 import { Menu as MenuIcon } from 'lucide-react'
 import {
   Sheet,
@@ -12,6 +15,10 @@ import UserButton from './user-button'
 import LanguageSwitcher from './language-switcher'
 
 const Menu = ({ forAdmin = false }: { forAdmin?: boolean }) => {
+  const [isOpen, setIsOpen] = useState(false)
+
+  const closeSheet = () => setIsOpen(false)
+
   return (
     <div className='flex items-center gap-2'>
       {/* Desktop Menu */}
@@ -23,7 +30,7 @@ const Menu = ({ forAdmin = false }: { forAdmin?: boolean }) => {
 
       {/* Mobile Menu */}
       <nav className='md:hidden'>
-        <Sheet>
+        <Sheet open={isOpen} onOpenChange={setIsOpen}>
           <SheetTrigger className='header-button'>
             <MenuIcon className='h-6 w-6' />
           </SheetTrigger>
@@ -35,9 +42,9 @@ const Menu = ({ forAdmin = false }: { forAdmin?: boolean }) => {
               </SheetDescription>
             </SheetHeader>
             <div className='flex flex-col gap-4 mt-6'>
-              <LanguageSwitcher />
-              <UserButton />
-              {!forAdmin && <CartButton />}
+              <LanguageSwitcher onClose={closeSheet} />
+              <UserButton onClose={closeSheet} />
+              {!forAdmin && <CartButton onClose={closeSheet} />}
             </div>
           </SheetContent>
         </Sheet>

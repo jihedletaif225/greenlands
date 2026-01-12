@@ -38,7 +38,7 @@ import { getTranslations } from 'next-intl/server'
 
 
 // Add caching for better performance
-export const revalidate = 300; // Revalidate every 5 minutes
+// Add caching for better performance
 // const t = await getTranslations('Product');
 
 
@@ -58,7 +58,7 @@ export async function generateMetadata(props: {
 }) {
   const searchParams = await props.searchParams
   const t = await getTranslations()
-  
+
 
   // New translated sortOrders array
   const {
@@ -77,11 +77,7 @@ export async function generateMetadata(props: {
     price !== 'all'
   ) {
     return {
-       title: `${t('Search.Search')} ${q !== 'all' ? q : ''}
-          ${category !== 'all' ? ` : ${t('Search.Category')} ${category}` : ''}
-          ${tag !== 'all' ? ` : ${t('Search.Tag')} ${tag}` : ''}
-          ${price !== 'all' ? ` : ${t('Search.Price')} ${price}` : ''}
-          ${rating !== 'all' ? ` : ${t('Search.Rating')} ${rating}` : ''}`,
+      title: `${t('Search.Search')} ${q !== 'all' ? q : ''} ${category !== 'all' ? ` : ${category}` : ''}`
     }
   } else {
     return {
@@ -90,9 +86,11 @@ export async function generateMetadata(props: {
   }
 }
 
-export default async function SearchPage(props: {
+export const revalidate = 60 // ISR: Cache for 1 minute
 
-  
+export default async function SearchPage({
+  searchParams,
+}: {
   searchParams: Promise<{
     q: string
     category: string
@@ -115,7 +113,7 @@ export default async function SearchPage(props: {
     { value: 'best-selling', name: t('Product.Best selling') },
   ]
 
-  const searchParams = await props.searchParams
+  const resolvedSearchParams = await searchParams
 
   const {
     q = 'all',
@@ -125,7 +123,7 @@ export default async function SearchPage(props: {
     rating = 'all',
     sort = 'best-selling',
     page = '1',
-  } = searchParams
+  } = resolvedSearchParams
 
   const params = { q, category, tag, price, rating, sort, page }
 
@@ -140,7 +138,7 @@ export default async function SearchPage(props: {
     max_price: price !== 'all' ? parseInt(price.split('-')[1]) : undefined,
     sort: sort !== 'best-selling' ? sort : undefined,
   })
-  
+
   // Handle the case where data might be null
   if (!data) {
     return (
@@ -151,23 +149,22 @@ export default async function SearchPage(props: {
       </div>
     )
   }
-  
+
   return (
-    <div className="amazon-container amazon-p-md">
-      <div className='my-2 bg-card md:border-b amazon-p-sm'>
-        <div className='flex flex-col md:flex-row md:items-center md:justify-between gap-4'>
+    <div className="container mx-auto px-4 py-4">
+      <div className='my-2 bg-card md:border-b py-1.5 px-4'>
+        <div className='flex flex-col md:flex-row md:items-center md:justify-between gap-2'>
           <div className='flex-1 amazon-text-secondary amazon-results-text'>
             {data.count === 0
               ? t('Search.No')
-              : `${((Number(page) - 1) * 20) + 1}-${Math.min(Number(page) * 20, data.count)} ${t('Search.of')} ${
-                  data.count
-                }`}{' '}
+              : `${((Number(page) - 1) * 20) + 1} -${Math.min(Number(page) * 20, data.count)} ${t('Search.of')} ${data.count
+              } `}{' '}
             {t('Search.results')}
             {(q !== 'all' && q !== '') ||
-            (category !== 'all' && category !== '') ||
-            (tag !== 'all' && tag !== '') ||
-            rating !== 'all' ||
-            price !== 'all'
+              (category !== 'all' && category !== '') ||
+              (tag !== 'all' && tag !== '') ||
+              rating !== 'all' ||
+              price !== 'all'
               ? ` ${t('Search.for')} `
               : null}
             {q !== 'all' && q !== '' && '"' + q + '"'}
@@ -177,13 +174,13 @@ export default async function SearchPage(props: {
             {tag !== 'all' && tag !== '' && `   ${t('Search.Tag')}: ` + tag}
             {price !== 'all' && <PriceDisplay priceRange={price} />}
             {rating !== 'all' &&
-              `    ${t('Search.Rating')}: ` + rating + ` & ${t('Search.up')}`}
+              `    ${t('Search.Rating')}: ` + rating + ` & ${t('Search.up')} `}
             &nbsp;
             {(q !== 'all' && q !== '') ||
-            (category !== 'all' && category !== '') ||
-            (tag !== 'all' && tag !== '') ||
-            rating !== 'all' ||
-            price !== 'all' ? (
+              (category !== 'all' && category !== '') ||
+              (tag !== 'all' && tag !== '') ||
+              rating !== 'all' ||
+              price !== 'all' ? (
               <Button variant={'link'} asChild>
                 <Link href='/search' className="amazon-link">{t('Search.Clear')}</Link>
               </Button>
@@ -198,17 +195,16 @@ export default async function SearchPage(props: {
           </div>
         </div>
       </div>
-      <div className='bg-card grid md:grid-cols-5 md:gap-4 amazon-grid'>
+      <div className='bg-card grid md:grid-cols-5 md:gap-4'>
         <CollapsibleOnMobile title={t('Search.Filters')}>
-          <div className='space-y-4 amazon-p-sm'>
+          <div className='space-y-4 p-4'>
             <div>
-              <div className='font-bold amazon-text-primary amazon-p-xs'>{t('Search.Department')}</div>
+              <div className='font-bold amazon-text-primary p-2'>{t('Search.Department')}</div>
               <ul className='space-y-1'>
                 <li>
                   <Link
-                    className={`amazon-filter-link ${
-                      ('all' === category || '' === category) && 'active'
-                    }`}
+                    className={`amazon-filter-link ${('all' === category || '' === category) && 'active'
+                      } `}
                     href={getFilterUrl({ category: 'all', params })}
                   >
                     {t('Search.All')}
@@ -217,7 +213,7 @@ export default async function SearchPage(props: {
                 {categories.map((c) => (
                   <li key={c.slug}>
                     <Link
-                      className={`amazon-filter-link ${c.slug === category && 'active'}`}
+                      className={`amazon-filter-link ${c.slug === category && 'active'} `}
                       href={getFilterUrl({ category: c.slug, params })}
                     >
                       {c.name}
@@ -228,13 +224,12 @@ export default async function SearchPage(props: {
             </div>
             <PriceFilters currentPrice={price} params={params} />
             <div>
-              <div className='font-bold amazon-text-primary amazon-p-xs'>{t('Search.Tag')}</div>
+              <div className='font-bold amazon-text-primary p-2'>{t('Search.Tag')}</div>
               <ul className='space-y-1'>
                 <li>
                   <Link
-                    className={`amazon-filter-link ${
-                      ('all' === tag || '' === tag) && 'active'
-                    }`}
+                    className={`amazon-filter-link ${('all' === tag || '' === tag) && 'active'
+                      } `}
                     href={getFilterUrl({ tag: 'all', params })}
                   >
                     {t('Search.All')}
@@ -243,7 +238,7 @@ export default async function SearchPage(props: {
                 {tags.map((t: string) => (
                   <li key={t}>
                     <Link
-                      className={`amazon-filter-link ${toSlug(t) === tag && 'active'}`}
+                      className={`amazon-filter-link ${toSlug(t) === tag && 'active'} `}
                       href={getFilterUrl({ tag: t, params })}
                     >
                       {t}
@@ -255,17 +250,17 @@ export default async function SearchPage(props: {
           </div>
         </CollapsibleOnMobile>
 
-        <div className='md:col-span-4 space-y-4 amazon-p-sm'>
-          <div className="amazon-p-sm">
+        <div className='md:col-span-4 space-y-4 p-4'>
+          <div className="p-4">
             <div className='font-bold text-xl amazon-text-primary'>{t('Search.Results')}</div>
             <div className="amazon-text-secondary">
               {t('Search.Check each product page for other buying options')}
             </div>
           </div>
 
-          <div className='amazon-grid amazon-grid-cols-1 amazon-grid-sm-2 amazon-grid-md-3 amazon-grid-lg-4 amazon-grid-xl-5'>
+          <div className='amazon-grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4'>
             {data.results.length === 0 && (
-              <div className="amazon-text-primary">{t('Search.No product found')}</div>
+              <div className="amazon-text-primary col-span-full text-center py-8">{t('Search.No product found')}</div>
             )}
             {data.results.map((product: Product) => (
               <ProductCard key={product.id} product={product} variant="search" />

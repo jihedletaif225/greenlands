@@ -1,6 +1,6 @@
 'use server'
 
-import { serverFetch, serverFetchJson } from '@/lib/server-fetch'
+import { serverFetch } from '@/lib/server-fetch'
 
 export interface Order {
   id: number;
@@ -58,7 +58,8 @@ export const getOrders = async (params: GetOrdersParams = {}): Promise<{
 }> => {
   const { page = 1, limit = 10 } = params;
   
-  const data: OrdersResponse = await serverFetchJson(`/orders/?page=${page}&limit=${limit}`)
+  const response = await serverFetch(`/orders/?page=${page}&limit=${limit}`)
+  const data: OrdersResponse = await response.json()
   const totalPages = Math.ceil(data.count / limit);
   
   return {
@@ -70,7 +71,8 @@ export const getOrders = async (params: GetOrdersParams = {}): Promise<{
 
 // Get a specific order by ID
 export const getOrderById = async (orderId: number | string): Promise<Order> => {
-  return serverFetchJson(`/orders/${orderId}/`)
+  const response = await serverFetch(`/orders/${orderId}/`)
+  return response.json()
 };
 
 // Update order to paid status (Admin only)

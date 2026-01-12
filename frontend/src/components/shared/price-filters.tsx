@@ -14,7 +14,7 @@ interface PriceFiltersProps {
 export default function PriceFilters({ currentPrice, params }: PriceFiltersProps) {
   const { currentCurrency } = useLanguage();
   const currencySymbol = getCurrencySymbol(currentCurrency);
-  
+
   const prices = [
     {
       name: `DT1 to DT20`,
@@ -42,10 +42,10 @@ export default function PriceFilters({ currentPrice, params }: PriceFiltersProps
     },
   ]
   const t = useTranslations();
-  
+
   return (
     <div>
-      <div className='font-bold amazon-text-primary amazon-p-xs'>{t('Search.Price')}</div>
+      <div className='font-bold amazon-text-primary p-amazon-xs'>{t('Search.Price')}</div>
       <ul className='space-y-1'>
         <li>
           <Link

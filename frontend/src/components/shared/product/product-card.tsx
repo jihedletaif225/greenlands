@@ -5,7 +5,8 @@ import React from 'react'
 import { Product, ProductImage as ProductImageType } from '@/types'
 import ProductPrice from './product-price'
 import AddToCart from './add-to-cart'
-import { Star, Check, ExternalLink, Link2 } from 'lucide-react'
+import Rating from './rating'
+import { Check, ExternalLink, Link2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useLanguage } from '@/contexts/LanguageContext'
 import { getCurrencySymbol } from '@/utils/currency'
@@ -46,14 +47,21 @@ const ProductCard = ({
   const rating = 4.5
   const reviewCount = 18
 
-  // Variant-based styling using Amazon CSS classes
+  // Amazon-exact styling using the Amazon CSS classes
   const getCardClasses = () => {
-    const baseClasses = 'amazon-product-card h-full flex flex-col'
-    return `${baseClasses} ${variant}-variant`
+    const base = 'amazon-product-card'
+    return `${base} ${variant}-variant`
   }
 
   const getImageContainerClasses = () => {
-    return `amazon-product-image-${variant}`
+    const imageClasses = {
+      search: 'amazon-product-image-search',
+      carousel: 'amazon-product-image-carousel',
+      grid: 'amazon-product-image-grid',
+      affiliate: 'amazon-product-image-affiliate'
+    }
+
+    return imageClasses[variant]
   }
 
   // Calculate commission amount for affiliate variant
@@ -84,21 +92,22 @@ const ProductCard = ({
   return (
     <div className={getCardClasses()}>
       {/* Product Image */}
-      <Link href={`/products/${product.slug}`} className="block p-4">
+      <Link href={`/products/${product.slug}`} className="block p-amazon">
         <div className={getImageContainerClasses()}>
           <Image
             src={getImageUrl(product.images?.[0]) || '/placeholder.svg'}
             alt={product.title}
             fill
-            className="object-contain p-2"
+            className="object-contain p-amazon-xs"
+            sizes="(max-width: 768px) 50vw, (max-width: 1200px) 33vw, 25vw"
           />
         </div>
       </Link>
 
       {/* Product Details */}
       {!hideDetails && (
-        <div className="px-3 pb-3 flex-1 flex flex-col justify-between">
-          <div className="space-y-2">
+        <div className="px-3 pb-amazon flex-1 flex flex-col justify-between">
+          <div className="space-y-amazon-sm">
             {/* Product Title */}
             <Link
               href={`/products/${product.slug}`}
@@ -110,40 +119,24 @@ const ProductCard = ({
             {/* Rating - Hide for affiliate variant to save space */}
             {variant !== 'affiliate' && (
               <div className="amazon-product-rating">
-                <div className="flex items-center">
-                  <span className="amazon-product-rating-number">{rating}</span>
-                  <div className="flex">
-                    {[...Array(5)].map((_, i) => (
-                      <Star
-                        key={i}
-                        className={`w-4 h-4 ${i < Math.floor(rating)
-                            ? 'fill-[#ffa41c] text-[#ffa41c]'
-                            : i < rating
-                              ? 'fill-[#ffa41c] text-[#ffa41c]'
-                              : 'fill-gray-300 text-gray-300'
-                          }`}
-                      />
-                    ))}
-                  </div>
-                </div>
-                <Link
-                  href={`/products/${product.slug}#reviews`}
-                  className="amazon-product-rating-link"
-                >
-                  ({reviewCount})
-                </Link>
+                <Rating
+                  rating={rating}
+                  count={reviewCount}
+                  colorClass="text-yellow-400 fill-yellow-400"
+                  size={4}
+                />
               </div>
             )}
 
             {/* Price - Minimal for affiliate variant */}
             {variant === 'affiliate' ? (
-              <div className="mb-3">
-                <span className="text-sm amazon-text-secondary">
+              <div className="m-amazon-lg">
+                <span className="text-sm text-gray-600">
                   {currencySymbol}{product.current_price}
                 </span>
               </div>
             ) : (
-              <div className="mb-2">
+              <div className="m-amazon">
                 <ProductPrice
                   isDeal={product.tags?.includes('todays-deal')}
                   price={product.current_price}
@@ -195,8 +188,8 @@ const ProductCard = ({
                   onClick={() => onCopyAffiliateLink(product)}
                   size="sm"
                   className={`flex-1 transition-all duration-200 ${isLinkCopied
-                      ? 'bg-green-500 hover:bg-green-600 text-white shadow-md'
-                      : 'bg-[#007185] hover:bg-[#005a6b] text-white shadow-sm hover:shadow-md'
+                    ? 'bg-green-600 hover:bg-green-700 text-white shadow-md'
+                    : 'bg-blue-600 hover:bg-blue-700 text-white shadow-sm hover:shadow-md'
                     }`}
                   disabled={isLinkCopied}
                 >
@@ -216,7 +209,7 @@ const ProductCard = ({
                   asChild
                   variant="outline"
                   size="sm"
-                  className="flex-shrink-0 border-[#d5d9d9] hover:border-[#007185] hover:text-[#007185]"
+                  className="flex-shrink-0 border-gray-300 hover:border-blue-600 hover:text-blue-600"
                 >
                   <Link
                     href={`/products/${product.slug}`}

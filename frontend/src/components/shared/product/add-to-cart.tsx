@@ -14,6 +14,7 @@ import { useTranslations } from 'next-intl'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { toast } from 'sonner'
+import { Check, Loader2, ShoppingCart } from 'lucide-react'
 
 export default function AddToCart({
   product,
@@ -27,6 +28,8 @@ export default function AddToCart({
   const { addItem } = useCartStore()
   const router = useRouter()
   const [quantity, setQuantity] = useState(1)
+  const [isAdding, setIsAdding] = useState(false)
+  const [isAdded, setIsAdded] = useState(false)
   const stock = product.stock ?? 0
 
   const buildPayload = (): AddToCartPayload => ({
@@ -43,10 +46,17 @@ export default function AddToCart({
   })
 
   const handleAddToCart = async (qty: number) => {
+    setIsAdding(true)
     try {
       await addItem(buildPayload(), qty)
+      setIsAdding(false)
+      setIsAdded(true)
       toast.success(`${product.title} has been added to your cart.`)
+
+      // Reset "Added" state after 2 seconds
+      setTimeout(() => setIsAdded(false), 2000)
     } catch (error: unknown) {
+      setIsAdding(false)
       if (error instanceof Error) {
         toast.error(error.message || 'Failed to add item to cart.')
       } else {
@@ -68,15 +78,35 @@ export default function AddToCart({
     }
   }
   const t = useTranslations()
+
+  const AddToCartContent = () => {
+    if (isAdded) {
+      return (
+        <>
+          <Check className="mr-2 h-4 w-4" />
+          {t('Product.Added')}
+        </>
+      )
+    }
+    if (isAdding) {
+      return (
+        <>
+          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+          {t('Product.Adding')}
+        </>
+      )
+    }
+    return stock === 0 ? t('Product.Out of Stock') : t('Product.Add to Cart')
+  }
+
   return minimal ? (
 
     <Button
-      className='rounded-full w-auto'
+      className={`rounded-full w-auto ${isAdded ? 'bg-green-600 hover:bg-green-700' : ''}`}
       onClick={() => handleAddToCart(1)}
-
-      disabled={stock === 0}
+      disabled={stock === 0 || isAdding}
     >
-      {stock === 0 ? t('Product.Out of Stock') : t('Product.Add to Cart')}
+      <AddToCartContent />
     </Button>
   ) : (
     <div className='w-full space-y-2'>
@@ -98,12 +128,12 @@ export default function AddToCart({
       </Select>
 
       <Button
-        className='rounded-full w-full'
+        className={`rounded-full w-full ${isAdded ? 'bg-green-600 hover:bg-green-700' : ''}`}
         type='button'
-        disabled={stock === 0}
+        disabled={stock === 0 || isAdding}
         onClick={() => handleAddToCart(quantity)}
       >
-        {stock === 0 ? t('Product.Out of Stock') : t('Product.Add to Cart')}
+        <AddToCartContent />
       </Button>
       <Button
         variant='secondary'

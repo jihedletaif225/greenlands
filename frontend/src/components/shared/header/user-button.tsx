@@ -6,7 +6,11 @@ import { useUser } from '@/components/providers/client-user-provider'
 import { useState, useEffect } from 'react'
 import { useTranslations } from 'next-intl'
 
-export default function UserButton() {
+interface UserButtonProps {
+  onClose?: () => void
+}
+
+export default function UserButton({ onClose }: UserButtonProps) {
   const { user, signOut } = useUser()
   const [isHovered, setIsHovered] = useState(false)
   const [isMounted, setIsMounted] = useState(false)
@@ -16,6 +20,15 @@ export default function UserButton() {
   useEffect(() => {
     setIsMounted(true)
   }, [])
+
+  const handleLinkClick = () => {
+    onClose?.()
+  }
+
+  const handleSignOut = () => {
+    signOut()
+    onClose?.()
+  }
 
   if (!isMounted) {
     return (
@@ -36,7 +49,7 @@ export default function UserButton() {
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
-      <div className='header-button flex items-center gap-1 hover:text-foreground'>
+      <div className='header-button flex items-center gap-1 text-white hover:text-white hover:outline hover:outline-1 hover:outline-white rounded-sm p-1 transition-all duration-150'>
         <UserIcon className='h-6 w-6' />
         <div className='flex flex-col text-xs'>
           <span className='text-xs leading-tight'>
@@ -61,21 +74,21 @@ export default function UserButton() {
               {user.username}
             </div>
             <div className='space-y-2'>
-              <Link href='/account' className='block text-sm text-[#0f1111] hover:text-foreground'>
+              <Link href='/account' className='block text-sm text-[#0f1111] hover:text-foreground' onClick={handleLinkClick}>
                 {t('Header.Your account')}
               </Link>
-              <Link href='/account/customer/orders' className='block text-sm text-[#0f1111] hover:text-foreground'>
+              <Link href='/account/customer/orders' className='block text-sm text-[#0f1111] hover:text-foreground' onClick={handleLinkClick}>
                 {t('Header.Your orders')}
               </Link>
               {user.role === 'ADMIN' && (
-                <Link href='/account/admin' className='block text-sm text-[#0f1111] hover:text-foreground'>
+                <Link href='/account/admin' className='block text-sm text-[#0f1111] hover:text-foreground' onClick={handleLinkClick}>
                   {t('Header.Admin')}
                 </Link>
               )}
             </div>
             <div className='border-t border-gray-200 my-3'></div>
             <button
-              onClick={() => signOut()}
+              onClick={handleSignOut}
               className='text-sm text-[#0f1111] hover:text-foreground w-full text-left'
             >
               {t('Header.Sign out')}
@@ -86,12 +99,13 @@ export default function UserButton() {
             <Link
               href='/sign-in'
               className='block w-full py-2 px-4 text-center bg-primary hover:bg-primary/90 text-primary-foreground rounded border border-primary font-medium mb-3 transition-colors'
+              onClick={handleLinkClick}
             >
               {t('Header.Sign in')}
             </Link>
             <div className='text-xs text-center text-[#565959]'>
               {t('Header.New Customer')}{' '}
-              <Link href='/sign-up' className='text-[#0066c0] hover:text-foreground'>
+              <Link href='/sign-up' className='text-[#0066c0] hover:text-foreground' onClick={handleLinkClick}>
                 {t('Header.Sign up')}
               </Link>
             </div>

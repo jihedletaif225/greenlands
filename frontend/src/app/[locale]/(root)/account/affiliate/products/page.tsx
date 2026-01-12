@@ -4,9 +4,9 @@ import React, { useState, useEffect, useCallback } from 'react'
 import { useUser } from '@/components/providers/client-user-provider'
 import { Product, PaginatedResponse as ApiPaginatedResponse } from '@/types'
 import { Button } from '@/components/ui/button'
-import { 
-  Loader2, 
-  RefreshCw, 
+import {
+  Loader2,
+  RefreshCw,
   PackageOpen,
   BarChart3
 } from 'lucide-react'
@@ -118,7 +118,7 @@ const AffiliateProductsPage: React.FC = () => {
 
   if (error && products.length === 0) {
     return (
-      <div className="amazon-container amazon-p-md">
+      <div className="amazon-container p-amazon">
         <div className="flex flex-col items-center justify-center min-h-[60vh] text-center">
           <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mb-4">
             <RefreshCw className="w-8 h-8 text-red-600" />
@@ -135,7 +135,7 @@ const AffiliateProductsPage: React.FC = () => {
   }
 
   return (
-    <div className="amazon-container amazon-p-md">
+    <div className="amazon-container p-amazon">
       {/* Simple Header */}
       <div className="mb-8">
         <div className="flex items-center justify-between mb-4">
@@ -156,7 +156,7 @@ const AffiliateProductsPage: React.FC = () => {
 
       {/* Loading State */}
       {isLoading && products.length === 0 && (
-        <div className="amazon-grid amazon-grid-cols-1 amazon-grid-sm-2 amazon-grid-md-4 amazon-grid-lg-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-amazon-lg">
           {Array.from({ length: 12 }).map((_, index) => (
             <div key={`skeleton-${index}`} className="amazon-product-card affiliate-variant animate-pulse">
               <div className="p-4">
@@ -192,7 +192,7 @@ const AffiliateProductsPage: React.FC = () => {
       {/* Products Grid - Responsive: Desktop 4-5, Tablet 2-3, Mobile 1-2 */}
       {products.length > 0 && (
         <>
-          <div className="amazon-grid amazon-grid-cols-1 amazon-grid-sm-2 amazon-grid-md-4 amazon-grid-lg-5 mb-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-amazon-lg mb-8">
             {products.map((product) => (
               <ProductCard
                 key={product.id}

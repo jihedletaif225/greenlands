@@ -30,7 +30,7 @@ export default function CartPage() {
   const router = useRouter();
   const itemsPrice = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
 
- const t = useTranslations()
+  const t = useTranslations()
   return (
     <div>
       <div className='grid grid-cols-1 md:grid-cols-4  md:gap-4'>
@@ -169,7 +169,7 @@ export default function CartPage() {
                     {items.reduce((acc, item) => acc + item.quantity, 0)}{' '}
                     {t('Cart.Items')}):{' '}
                     <span className='font-bold ml-1'>
-                      <ProductPrice price={itemsPrice} plain />
+                      <ProductPrice price={itemsPrice} />
                     </span>{' '}
                   </div>
                 </CardContent>
@@ -182,28 +182,27 @@ export default function CartPage() {
                   {itemsPrice < SHIPPING_CONFIG.FREE_SHIPPING_MIN_PRICE ? (
                     <div className='flex-1'>
                       Add{' '}
-                      <span className='text-green-700'>
+                      <span className='text-amazon-green font-bold'>
                         <ProductPrice
                           price={SHIPPING_CONFIG.FREE_SHIPPING_MIN_PRICE - itemsPrice}
-                          plain
                         />
                       </span>{' '}
                       of eligible items to your order to qualify for FREE Shipping
                     </div>
                   ) : (
                     <div className='flex-1'>
-                      <span className='text-green-700'>
+                      <span className='text-amazon-green font-bold'>
                         {t('Cart.Your order qualifies for FREE Shipping')}
                       </span>{' '}
-                       {t('Cart.Choose this option at checkout')}
+                      {t('Cart.Choose this option at checkout')}
                     </div>
                   )}
                   <div className='text-lg'>
                     {t('Cart.Subtotal')} (
                     {items.reduce((acc, item) => acc + item.quantity, 0)}{' '}
-                     {t('Cart.items')}):{' '}
+                    {t('Cart.items')}):{' '}
                     <span className='font-bold'>
-                      <ProductPrice price={itemsPrice} plain />
+                      <ProductPrice price={itemsPrice} />
                     </span>{' '}
                   </div>
                   <Button

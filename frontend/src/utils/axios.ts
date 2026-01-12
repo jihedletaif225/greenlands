@@ -19,7 +19,7 @@ const getApiUrl = () => {
   if (process.env.NEXT_PUBLIC_API_URL) {
     return process.env.NEXT_PUBLIC_API_URL;
   }
-  
+
   // Auto-select based on NODE_ENV
   if (process.env.NODE_ENV === 'production') {
     return process.env.NEXT_PUBLIC_PROD_API_URL || 'https://greenland.tn/api/v1';
@@ -109,11 +109,11 @@ api.interceptors.response.use(
       } catch (refreshError) {
         // Refresh failed, redirect to sign-in
         processQueue(refreshError, null);
-        
+
         if (typeof window !== 'undefined' && !window.location.pathname.includes('/sign-in')) {
           window.location.href = '/sign-in';
         }
-        
+
         return Promise.reject(refreshError);
       } finally {
         isRefreshing = false;

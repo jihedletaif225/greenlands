@@ -1,68 +1,36 @@
-# Backend Dockerfile for GreenLands Django Application
-FROM python:3.11-alpine AS base
+# Use a lightweight Python image
+FROM python:3.10-alpine
 
-# Set environment variables
-ENV PYTHONDONTWRITEBYTECODE=1
+# Set environment variables to ensure Python outputs are directed to the console and no bytecode files are generated
 ENV PYTHONUNBUFFERED=1
-ENV PIP_NO_CACHE_DIR=1
-ENV PIP_DISABLE_PIP_VERSION_CHECK=1
+ENV PYTHONDONTWRITEBYTECODE=1
 
-# Install system dependencies
-RUN apk update && apk add --no-cache \
-    postgresql-dev \
-    gcc \
-    python3-dev \
-    musl-dev \
-    libffi-dev \
-    jpeg-dev \
-    zlib-dev \
-    freetype-dev \
-    lcms2-dev \
-    openjpeg-dev \
-    tiff-dev \
-    tk-dev \
-    tcl-dev \
-    harfbuzz-dev \
-    fribidi-dev \
-    libimagequant-dev \
-    libxcb-dev \
-    libpng-dev \
-    && rm -rf /var/cache/apk/*
+# Set the working directory for the container
+WORKDIR /app/backend
 
-# Create non-root user early
-RUN addgroup -g 1001 -S django && \
-    adduser -S django -u 1001 -G django
+# Copy the Python dependency file into the container
+COPY requirements.txt .
 
-# Set work directory and change ownership
-WORKDIR /app
-RUN chown django:django /app
+# Install system dependencies required for Django and PostgreSQL
+RUN apk update && \
+    apk add --no-cache --virtual .build-deps gcc musl-dev postgresql-dev python3-dev linux-headers && \
+    apk add --no-cache postgresql-client && \
+    pip install --no-cache-dir -r requirements.txt && \
+    apk del .build-deps
 
-# Switch to non-root user for remaining operations
-USER django
+# Copy the entire project into the container
+COPY . .
 
-# Install Python dependencies
-COPY --chown=django:django requirements-local.txt .
-RUN pip install --upgrade pip
-RUN pip install -r requirements-local.txt
+# Use Docker-specific environment file
+RUN cp .env.docker .env
 
-# Copy project
-COPY --chown=django:django . .
+# Copy the wait-for-postgres.sh script into the container and make it executable
+COPY wait-for-postgres.sh /wait-for-postgres.sh
+RUN chmod +x /wait-for-postgres.sh
 
-# Create staticfiles directory
-RUN mkdir -p /app/staticfiles
+# Copy the entrypoint.sh script into the container and make it executable
+COPY entrypoint.sh /entrypoint.sh
+RUN chmod +x /entrypoint.sh
 
-# Create media directory
-RUN mkdir -p /app/media
-
-# Collect static files (skip if it fails due to missing files)
-RUN python manage.py collectstatic --noinput || echo "Static files collection failed, will collect at runtime"
-
-# Expose port
-EXPOSE 8000
-
-# Health check
-HEALTHCHECK --interval=30s --timeout=30s --start-period=5s --retries=3 \
-    CMD python -c "import requests; requests.get('http://localhost:8000/api/v1/health/', timeout=10)" || exit 1
-
-# Run the application
-CMD ["sh", "-c", "python manage.py collectstatic --noinput --clear && gunicorn --bind 0.0.0.0:8000 --workers 3 --timeout 120 config.wsgi:application"]
+# Set the container's entrypoint to the entrypoint.sh script
+ENTRYPOINT ["/entrypoint.sh"]

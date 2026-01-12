@@ -110,7 +110,11 @@ import {
 import { useLocale } from 'next-intl'; // Correct import for useLocale
 import { usePathname, Link } from '@/i18n/navigation'; // Your existing imports
 
-export default function LanguageSwitcher() {
+interface LanguageSwitcherProps {
+  onClose?: () => void
+}
+
+export default function LanguageSwitcher({ onClose }: LanguageSwitcherProps) {
   const currentLocale = useLocale();
   const pathname = usePathname();
 
@@ -131,9 +135,15 @@ export default function LanguageSwitcher() {
   ];
   const setCurrency = (code: string) => {
     // Implement your currency change logic here
+    onClose?.()
   };
 
   const currentLanguageData = languages.find((l) => l.code === currentLocale);
+
+  const handleLanguageClick = () => {
+    // Close the parent sheet when language is changed
+    onClose?.()
+  }
 
   return (
     <DropdownMenu>
@@ -159,6 +169,7 @@ export default function LanguageSwitcher() {
               href={pathname}
               locale={language.code}
               className="hover:bg-gray-100 px-2 py-1 cursor-pointer flex justify-between items-center w-full"
+              onClick={handleLanguageClick}
             >
               <div className="flex items-center gap-2 text-sm">
                 <Image
