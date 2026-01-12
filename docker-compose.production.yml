@@ -5,11 +5,16 @@ services:
     image: ghcr.io/jihedletaif225/greenlands-frontend:latest
     ports:
       - '3000:3000'
+    environment:
+      - NODE_ENV=production
 
   backend:
     image: ghcr.io/jihedletaif225/greenlands-backend:latest
     ports:
       - '8000:8000'
+    environment:
+      - GUNICORN_WORKERS=4
+      - DJANGO_SETTINGS_MODULE=config.settings
 
   nginx:
     ports:

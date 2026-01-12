@@ -14,7 +14,7 @@ COPY requirements.txt .
 # Install system dependencies required for Django and PostgreSQL
 RUN apk update && \
     apk add --no-cache --virtual .build-deps gcc musl-dev postgresql-dev python3-dev linux-headers && \
-    apk add --no-cache postgresql-client && \
+    apk add --no-cache postgresql-client libevent-dev && \
     pip install --no-cache-dir -r requirements.txt && \
     apk del .build-deps
 
