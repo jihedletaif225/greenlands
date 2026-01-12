@@ -1,0 +1,15 @@
+services:
+  frontend:
+    image: ghcr.io/jihedletaif225/greenlands-frontend:latest
+    ports:
+      - '3000:3000'
+
+  backend:
+    image: ghcr.io/jihedletaif225/greenlands-backend:latest
+    ports:
+      - '8000:8000'
+
+  nginx:
+    ports:
+      - "80:80"
+      - "443:443"
