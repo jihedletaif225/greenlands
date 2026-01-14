@@ -1,23 +1,60 @@
-# Use the Alpine version of the Node.js image
-FROM node:22-alpine
+# ============================================
+# Stage 1: Dependencies
+# ============================================
+FROM node:22-alpine AS deps
+WORKDIR /app
 
-# Set the working directory
-WORKDIR /app/frontend/
+# Install libc6-compat for compatibility with native modules
+RUN apk add --no-cache libc6-compat
 
-# First copy package.json and package-lock.json
-COPY package*.json .
+# Copy package files
+COPY package.json package-lock.json* ./
 
-# Install dependencies
-RUN npm install
+# Install dependencies (production only)
+RUN npm ci --only=production --ignore-scripts
 
-# Copy all source code to the working directory
+# ============================================
+# Stage 2: Builder
+# ============================================
+FROM node:22-alpine AS builder
+WORKDIR /app
+
+# Copy dependencies from deps stage
+COPY --from=deps /app/node_modules ./node_modules
 COPY . .
+
+# Disable telemetry during build
+ENV NEXT_TELEMETRY_DISABLED=1
+ENV NODE_ENV=production
 
 # Build the application
 RUN npm run build
 
-# Next.js listens on port 3000 by default
+# ============================================
+# Stage 3: Runner (Production)
+# ============================================
+FROM node:22-alpine AS runner
+WORKDIR /app
+
+# Set production environment
+ENV NODE_ENV=production
+ENV NEXT_TELEMETRY_DISABLED=1
+ENV HOSTNAME=0.0.0.0
+ENV PORT=3000
+
+# Create non-root user for security
+RUN addgroup --system --gid 1001 nodejs && \
+    adduser --system --uid 1001 nextjs
+
+# Copy only necessary files from builder
+COPY --from=builder /app/public ./public
+COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
+COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
+
+# Switch to non-root user
+USER nextjs
+
 EXPOSE 3000
 
-# Run in production mode for better performance
-CMD ["npm", "start"]
+# Use standalone server (much faster than npm start)
+CMD ["node", "server.js"]
