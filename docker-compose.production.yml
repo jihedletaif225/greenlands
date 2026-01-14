@@ -9,6 +9,8 @@ services:
 
   backend:
     image: ghcr.io/jihedletaif225/greenlands-backend:latest
+    env_file:    
+      - .env
     ports:
       - "8000:8000"
 

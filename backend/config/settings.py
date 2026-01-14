@@ -173,14 +173,19 @@ WSGI_APPLICATION = 'config.wsgi.application'
 # https://docs.djangoproject.com/en/5.1/ref/settings/#databases
 # This will automatically parse the DATABASE_URL from your .env
 # Locally: postgres://postgres:password@db:5432/greenLands
+# settings.py
 
-# Database configuration
+# 1. Try to parse the URL
 DATABASES = {
     "default": env.db(
         "DATABASE_URL",
-        default="postgresql://postgres:postgres@db:5432/postgres"
+        default="postgres://postgres:postgres@db:5432/postgres"
     )
 }
+
+# 2. Manual Fallback: If the parser failed to set the ENGINE, force it.
+if DATABASES["default"] and not DATABASES["default"].get("ENGINE"):
+    DATABASES["default"]["ENGINE"] = "django.db.backends.postgresql"
 
 
 # Password validation
