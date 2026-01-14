@@ -10,8 +10,8 @@ RUN apk add --no-cache libc6-compat
 # Copy package files
 COPY package.json package-lock.json* ./
 
-# Install dependencies (production only)
-RUN npm ci --only=production --ignore-scripts
+# Install ALL dependencies (needed for build)
+RUN npm ci
 
 # ============================================
 # Stage 2: Builder
