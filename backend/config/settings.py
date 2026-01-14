@@ -168,26 +168,33 @@ TEMPLATES = [
 ]
 
 WSGI_APPLICATION = 'config.wsgi.application'
-
-# Database
-# https://docs.djangoproject.com/en/5.1/ref/settings/#databases
-# This will automatically parse the DATABASE_URL from your .env
-# Locally: postgres://postgres:password@db:5432/greenLands
 # settings.py
 
-# 1. Try to parse the URL
-DATABASES = {
-    "default": env.db(
-        "DATABASE_URL",
-        default="postgres://postgres:postgres@db:5432/postgres"
-    )
-}
+# 1. Try to get the URL
+database_url = os.environ.get('DATABASE_URL')
 
-# 2. Manual Fallback: If the parser failed to set the ENGINE, force it.
-if DATABASES["default"] and not DATABASES["default"].get("ENGINE"):
-    DATABASES["default"]["ENGINE"] = "django.db.backends.postgresql"
+if database_url:
+    # PRODUCTION: Parse the URL
+    DATABASES = {
+        'default': env.db('DATABASE_URL') # Standard django-environ method
+    }
+    
+    # SAFETY NET: If the parser failed to find the engine, set it manually
+    if not DATABASES['default'].get('ENGINE'):
+        DATABASES['default']['ENGINE'] = 'django.db.backends.postgresql'
 
-
+else:
+    # LOCAL: Use individual variables
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.postgresql',
+            'NAME': os.environ.get('DB_NAME', 'greenLands'),
+            'USER': os.environ.get('DB_USER', 'postgres'),
+            'PASSWORD': os.environ.get('DB_PASSWORD', ''),
+            'HOST': os.environ.get('DB_HOST', 'localhost'),
+            'PORT': os.environ.get('DB_PORT', '5432'),
+        }
+    }
 # Password validation
 # https://docs.djangoproject.com/en/5.1/ref/settings/#auth-password-validators
 AUTH_PASSWORD_VALIDATORS = [
