@@ -174,17 +174,13 @@ WSGI_APPLICATION = 'config.wsgi.application'
 # This will automatically parse the DATABASE_URL from your .env
 # Locally: postgres://postgres:password@db:5432/greenLands
 
-# Check for environment variable first (Docker), then fall back to .env file
-import os
-database_url = os.environ.get('DATABASE_URL')
-if database_url:
-    DATABASES = {
-        'default': env.db_url('DATABASE_URL', default=database_url)
-    }
-else:
-    DATABASES = {
-        'default': env.db('DATABASE_URL')
-    }
+# Database configuration
+DATABASES = {
+    "default": env.db(
+        "DATABASE_URL",
+        default="postgresql://postgres:postgres@db:5432/postgres"
+    )
+}
 
 
 # Password validation
