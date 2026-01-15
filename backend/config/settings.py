@@ -265,14 +265,17 @@ STATIC_URL = '/static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 
 # Django 4.2+ STORAGES configuration (replaces deprecated STATICFILES_STORAGE)
+# Since NGINX serves our static files directly in production, we don't need
+# Whitenoise's compression or manifest features. We use the same simple storage
+# for both dev and prod to maintain dev/prod parity.
 STORAGES = {
     "default": {
         "BACKEND": "cloudinary_storage.storage.MediaCloudinaryStorage",
     },
     "staticfiles": {
-        # Use CompressedStaticFilesStorage instead of CompressedManifestStaticFilesStorage
-        # to avoid issues with missing DRF font files
-        "BACKEND": "whitenoise.storage.CompressedStaticFilesStorage",
+        # Use basic StaticFilesStorage since NGINX handles compression and caching
+        # This ensures dev/prod parity and avoids issues with missing third-party files
+        "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
     },
 }
 
@@ -280,7 +283,7 @@ STORAGES = {
 # The cloudinary_storage package needs to be updated to work with the new STORAGES setting
 # HOWEVER, some packages still access settings.STATICFILES_STORAGE directly, causing crashes.
 # We re-add it here for compatibility.
-STATICFILES_STORAGE = "whitenoise.storage.CompressedStaticFilesStorage"
+STATICFILES_STORAGE = "django.contrib.staticfiles.storage.StaticFilesStorage"
 # Media files (User-uploaded content) - Now handled by STORAGES
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
