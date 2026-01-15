@@ -3,7 +3,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
-import { Inter as FontSans } from "next/font/google";
+import localFont from 'next/font/local';
 import "./globals.css";
 import { getDirection } from '@/i18n-config'
 
@@ -26,12 +26,22 @@ import AffiliateTracker from "@/components/AffiliateTracker";
 // Performance Components
 import RoutePrefetcher from "@/components/shared/route-prefetcher";
 
-// Font with performance optimizations
-const inter = FontSans({
-  subsets: ["latin"],
+// Local font - Docker-safe, no network dependency
+const inter = localFont({
+  src: [
+    {
+      path: '../../assets/fonts/Inter-Regular.woff2',
+      weight: '400',
+      style: 'normal',
+    },
+    {
+      path: '../../assets/fonts/Inter-Bold.woff2',
+      weight: '700',
+      style: 'normal',
+    },
+  ],
+  variable: '--font-inter',
   display: 'swap',
-  preload: true,
-  fallback: ['system-ui', 'arial']
 });
 
 export const metadata: Metadata = {
@@ -97,7 +107,7 @@ export default async function LocaleLayout({ children, params }: Props) {
         {/* Remove logo preload - it's not critical and causes warnings */}
         {/* <link rel="preload" href="/icons/logo.svg" as="image" type="image/svg+xml" /> */}
       </head>
-      <body className={`${inter.className} bg-gray-50 text-gray-900`} suppressHydrationWarning>
+      <body className={`${inter.variable} font-sans bg-gray-50 text-gray-900`} suppressHydrationWarning>
         <ColorProvider
           attribute="class"
           // defaultTheme="system"

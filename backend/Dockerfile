@@ -34,13 +34,13 @@ RUN pip install --no-cache /wheels/*
 RUN addgroup --system --gid 1001 django && \
     adduser --system --uid 1001 --ingroup django djangouser
 
+# Copy scripts first (before switching user)
+COPY wait-for-postgres.sh /wait-for-postgres.sh
+COPY entrypoint.sh /entrypoint.sh
+RUN chmod +x /wait-for-postgres.sh /entrypoint.sh
+
 # Copy application code
 COPY --chown=djangouser:django . .
-
-# Copy and set permissions for scripts
-COPY --chown=djangouser:django wait-for-postgres.sh /wait-for-postgres.sh
-COPY --chown=djangouser:django entrypoint.sh /entrypoint.sh
-RUN chmod +x /wait-for-postgres.sh /entrypoint.sh
 
 # Switch to non-root user
 USER djangouser

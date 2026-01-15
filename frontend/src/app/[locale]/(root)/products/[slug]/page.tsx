@@ -1,4 +1,10 @@
 
+// Change C: Force dynamic rendering for pages with searchParams
+export const dynamic = 'force-dynamic';
+
+// Change A: Revalidate cache every hour
+export const revalidate = 3600; // revalidate at most every hour
+
 import { notFound } from 'next/navigation'
 import AddToCart from '@/components/shared/product/add-to-cart'
 import { Card, CardContent } from '@/components/ui/card'
@@ -41,6 +47,9 @@ export async function generateStaticParams() {
   const slugs = await getAllProductSlugs(); // Should return array of { slug: string }
   return slugs.map((p: { slug: string }) => ({ slug: p.slug }));
 }
+
+// Change B: Allow dynamic rendering for slugs not pre-generated
+export const dynamicParams = true;
 
 import ProductBreadcrumbs from "@/components/shared/product/product-breadcrumbs";
 import { getCategoryBySlug } from "@/lib/actions/product.actions";

@@ -124,6 +124,7 @@ module.exports = {
       },
       fontFamily: {
         'amazon': ['"Amazon Ember"', 'Arial', 'sans-serif'],
+        'sans': ['var(--font-inter)', 'system-ui', 'sans-serif'],
       },
       boxShadow: {
         'amazon': '0px 2px 5px rgba(15, 17, 17, 0.15)',        // --amazon-shadow

@@ -1,64 +1,71 @@
 
-name: CI/CD Pipeline
+# name: CI/CD Pipeline
 
-on:
-  push:
-    branches: [main]
-  workflow_dispatch:
+# on:
+#   push:
+#     branches: [main]
+#   workflow_dispatch:
 
-env:
-  REGISTRY: ghcr.io
-  IMAGE_NAME: ${{ github.repository }}
+# env:
+#   REGISTRY: ghcr.io
+#   IMAGE_NAME: ${{ github.repository }}
 
-jobs:
-  build-and-deploy:
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      packages: write
+# jobs:
+#   build-and-deploy:
+#     runs-on: ubuntu-latest
+#     permissions:
+#       contents: read
+#       packages: write
 
-    steps:
-    - name: Checkout
-      uses: actions/checkout@v4
+#     steps:
+#     - name: Checkout
+#       uses: actions/checkout@v4
 
-    - name: Set up Docker Buildx
-      uses: docker/setup-buildx-action@v3
+#     - name: Set up Docker Buildx
+#       uses: docker/setup-buildx-action@v3
 
-    - name: Log in to Container Registry
-      uses: docker/login-action@v3
-      with:
-        registry: ${{ env.REGISTRY }}
-        username: ${{ github.actor }}
-        password: ${{ secrets.GITHUB_TOKEN }}
+#     - name: Log in to Container Registry
+#       uses: docker/login-action@v3
+#       with:
+#         registry: ${{ env.REGISTRY }}
+#         username: ${{ github.actor }}
+#         password: ${{ secrets.GITHUB_TOKEN }}
 
-    - name: Build and push Frontend
-      uses: docker/build-push-action@v5
-      with:
-        context: ./frontend
-        push: true
-        tags: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}-frontend:latest
-        cache-from: type=gha
-        cache-to: type=gha,mode=max
+#     - name: Build and push Frontend
+#       uses: docker/build-push-action@v5
+#       with:
+#         context: ./frontend
+#         push: true
+#         tags: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}-frontend:latest
+#         cache-from: type=gha
+#         cache-to: type=gha,mode=max
 
-    - name: Build and push Backend
-      uses: docker/build-push-action@v5
-      with:
-        context: ./backend
-        push: true
-        tags: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}-backend:latest
-        cache-from: type=gha
-        cache-to: type=gha,mode=max
+#     - name: Build and push Backend
+#       uses: docker/build-push-action@v5
+#       with:
+#         context: ./backend
+#         push: true
+#         tags: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}-backend:latest
+#         cache-from: type=gha
+#         cache-to: type=gha,mode=max
 
-    - name: Deploy to VPS
-      uses: appleboy/ssh-action@v1.0.3
-      with:
-        host: ${{ secrets.VPS_HOST }}
-        username: ${{ secrets.VPS_USER }}
-        key: ${{ secrets.VPS_SSH_KEY }}
-        script: |
-          set -e
-          cd /opt/app
-          echo ${{ secrets.GITHUB_TOKEN }} | docker login ghcr.io -u ${{ github.actor }} --password-stdin
-          docker-compose -f docker-compose.yml -f docker-compose.production.yml pull
-          docker-compose -f docker-compose.yml -f docker-compose.production.yml up -d --remove-orphans
-          docker system prune -f
+#     - name: Deploy to VPS
+#       uses: appleboy/ssh-action@v1.0.3
+#       with:
+#         host: ${{ secrets.VPS_HOST }}
+#         username: ${{ secrets.VPS_USER }}
+#         key: ${{ secrets.VPS_SSH_KEY }}
+#         script: |
+#           set -e
+#           cd /opt/app
+#           # Log in
+#           echo ${{ secrets.GITHUB_TOKEN }} | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+          
+#           # Pull latest images
+#           docker compose -f docker-compose.yml -f docker-compose.production.yml pull
+          
+#           # Restart containers (Up -d automatically recreates changed containers)
+#           docker compose -f docker-compose.yml -f docker-compose.production.yml up -d --remove-orphans
+          
+#           # Cleanup unused images to save disk space
+#           docker image prune -f

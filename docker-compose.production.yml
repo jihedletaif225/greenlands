@@ -1,26 +1,23 @@
-
 services:
-  frontend:
-    image: ghcr.io/jihedletaif225/greenlands-frontend:latest
-    env_file:
-      - .env
-    ports:
-      - "3000:3000"
-    environment:
-      NODE_ENV: production
+  db:
+    ports: !reset [] # Closes the DB port to the public internet
+    restart: always
 
   backend:
     image: ghcr.io/jihedletaif225/greenlands-backend:latest
-    env_file:
-      - .env
-    ports:
-      - "8000:8000"
+    volumes:
+      - static_volume:/app/backend/staticfiles # Keep only the shared static folder
+    ports: !reset [] # Closes port 8000: Security Requirement
+    restart: always
 
-  db:
-    env_file:
-      - .env
+  frontend:
+    image: ghcr.io/jihedletaif225/greenlands-frontend:latest
+    volumes: !reset [] # Removes the local code sync
+    ports: !reset []   # Closes port 3000: Security Requirement
+    restart: always
+    environment:
+      NODE_ENV: production
 
   nginx:
-    ports:
-      - "80:80"
-      - "443:443"
+    restart: always
+    # Nginx keeps its ports 80/443 because they are defined in the base file
