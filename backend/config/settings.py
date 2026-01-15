@@ -270,8 +270,9 @@ STORAGES = {
         "BACKEND": "cloudinary_storage.storage.MediaCloudinaryStorage",
     },
     "staticfiles": {
-        "BACKEND": "whitenoise.storage.StaticFilesStorage" if DEBUG 
-        else "whitenoise.storage.CompressedManifestStaticFilesStorage",
+        # Use CompressedStaticFilesStorage instead of CompressedManifestStaticFilesStorage
+        # to avoid issues with missing DRF font files
+        "BACKEND": "whitenoise.storage.CompressedStaticFilesStorage",
     },
 }
 
@@ -279,7 +280,7 @@ STORAGES = {
 # The cloudinary_storage package needs to be updated to work with the new STORAGES setting
 # HOWEVER, some packages still access settings.STATICFILES_STORAGE directly, causing crashes.
 # We re-add it here for compatibility.
-STATICFILES_STORAGE = "whitenoise.storage.CompressedManifestStaticFilesStorage"
+STATICFILES_STORAGE = "whitenoise.storage.CompressedStaticFilesStorage"
 # Media files (User-uploaded content) - Now handled by STORAGES
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
