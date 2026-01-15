@@ -10,29 +10,33 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/5.1/ref/settings/
 """
 
-from dotenv import load_dotenv
 from pathlib import Path
 from datetime import timedelta
 import os
-from decimal import Decimal # Import Decimal
+from decimal import Decimal
 import cloudinary
+import environ
 
-# Load environment variables from .env file
-load_dotenv()
+# Build paths inside the project like this: BASE_DIR / 'subdir'.
+# BASE_DIR points to backend/ folder
+BASE_DIR = Path(__file__).resolve().parent.parent
 
-import environ # Use django-environ
+# PROJECT_ROOT points to the root of the project (one level up from backend/)
+PROJECT_ROOT = BASE_DIR.parent
 
 # Initialize django-environ
 env = environ.Env(
-    # set casting, default value - removed DEBUG from here to avoid conflicts
+    DEBUG=(bool, False)  # Default to False for safety
 )
 
-# Build paths inside the project like this: BASE_DIR / 'subdir'.
-BASE_DIR = Path(__file__).resolve().parent.parent
-
-# Take environment variables from .env file
-environ.Env.read_env(os.path.join(BASE_DIR, '.env')) # Reads .env file located at the project root
-
+# Read .env file from project root
+# This works for both local development and Docker (if .env is copied into container)
+env_file_path = PROJECT_ROOT / '.env'
+if env_file_path.exists():
+    environ.Env.read_env(str(env_file_path))
+    print(f"✓ Loaded environment from: {env_file_path}")
+else:
+    print(f"⚠ No .env file found at {env_file_path}, using system environment variables")
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.1/howto/deployment/checklist/
@@ -168,33 +172,63 @@ TEMPLATES = [
 ]
 
 WSGI_APPLICATION = 'config.wsgi.application'
-# settings.py
 
-# 1. Try to get the URL
+# Database Configuration - Bulletproof approach
+# Priority: DATABASE_URL > Individual env vars > Defaults
 database_url = os.environ.get('DATABASE_URL')
 
 if database_url:
-    # PRODUCTION: Parse the URL
-    DATABASES = {
-        'default': env.db('DATABASE_URL') # Standard django-environ method
-    }
-    
-    # SAFETY NET: If the parser failed to find the engine, set it manually
-    if not DATABASES['default'].get('ENGINE'):
-        DATABASES['default']['ENGINE'] = 'django.db.backends.postgresql'
-
+    # Parse DATABASE_URL using django-environ
+    try:
+        DATABASES = {
+            'default': env.db('DATABASE_URL')
+        }
+        
+        # CRITICAL: Force ENGINE if parsing failed to detect it
+        if not DATABASES['default'].get('ENGINE'):
+            DATABASES['default']['ENGINE'] = 'django.db.backends.postgresql'
+            print("WARNING: DATABASE_URL parsed but ENGINE was missing. Forcing postgresql.")
+        
+        # Ensure other required fields exist with sensible defaults
+        DATABASES['default'].setdefault('NAME', os.environ.get('POSTGRES_DB', 'greenLands'))
+        DATABASES['default'].setdefault('USER', os.environ.get('POSTGRES_USER', 'postgres'))
+        DATABASES['default'].setdefault('PASSWORD', os.environ.get('POSTGRES_PASSWORD', ''))
+        DATABASES['default'].setdefault('HOST', os.environ.get('DATABASE_HOST', 'db'))
+        DATABASES['default'].setdefault('PORT', '5432')
+        
+    except Exception as e:
+        # If parsing completely fails, fall back to manual construction
+        print(f"WARNING: Failed to parse DATABASE_URL: {e}. Using fallback configuration.")
+        DATABASES = {
+            'default': {
+                'ENGINE': 'django.db.backends.postgresql',
+                'NAME': os.environ.get('POSTGRES_DB', os.environ.get('DB_NAME', 'greenLands')),
+                'USER': os.environ.get('POSTGRES_USER', os.environ.get('DB_USER', 'postgres')),
+                'PASSWORD': os.environ.get('POSTGRES_PASSWORD', os.environ.get('DB_PASSWORD', '')),
+                'HOST': os.environ.get('DATABASE_HOST', os.environ.get('DB_HOST', 'db')),
+                'PORT': os.environ.get('DB_PORT', '5432'),
+            }
+        }
 else:
-    # LOCAL: Use individual variables
+    # No DATABASE_URL: Use individual environment variables
+    # Try Docker-style vars first (POSTGRES_*), then fall back to DB_* vars
     DATABASES = {
         'default': {
             'ENGINE': 'django.db.backends.postgresql',
-            'NAME': os.environ.get('DB_NAME', 'greenLands'),
-            'USER': os.environ.get('DB_USER', 'postgres'),
-            'PASSWORD': os.environ.get('DB_PASSWORD', ''),
-            'HOST': os.environ.get('DB_HOST', 'localhost'),
+            'NAME': os.environ.get('POSTGRES_DB', os.environ.get('DB_NAME', 'greenLands')),
+            'USER': os.environ.get('POSTGRES_USER', os.environ.get('DB_USER', 'postgres')),
+            'PASSWORD': os.environ.get('POSTGRES_PASSWORD', os.environ.get('DB_PASSWORD', '')),
+            'HOST': os.environ.get('DATABASE_HOST', os.environ.get('DB_HOST', 'localhost')),
             'PORT': os.environ.get('DB_PORT', '5432'),
         }
     }
+
+# Debug output in development
+if DEBUG:
+    print(f"Database Configuration: ENGINE={DATABASES['default'].get('ENGINE')}, "
+          f"HOST={DATABASES['default'].get('HOST')}, "
+          f"NAME={DATABASES['default'].get('NAME')}, "
+          f"USER={DATABASES['default'].get('USER')}")
 # Password validation
 # https://docs.djangoproject.com/en/5.1/ref/settings/#auth-password-validators
 AUTH_PASSWORD_VALIDATORS = [
