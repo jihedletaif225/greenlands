@@ -4,14 +4,14 @@ services:
     restart: always
 
   backend:
-    image: ghcr.io/jihedletaif225/greenlands-backend:latest
+    # Build from source instead of pulling pre-built image
     volumes:
       - static_volume:/app/backend/staticfiles # Keep only the shared static folder
     ports: !reset [] # Closes port 8000: Security Requirement
     restart: always
 
   frontend:
-    image: ghcr.io/jihedletaif225/greenlands-frontend:latest
+    # Build from source instead of pulling pre-built image
     volumes: !reset [] # Removes the local code sync
     ports: !reset []   # Closes port 3000: Security Requirement
     restart: always
