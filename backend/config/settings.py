@@ -29,14 +29,16 @@ env = environ.Env(
     DEBUG=(bool, False)  # Default to False for safety
 )
 
-# Read .env file from project root
-# This works for both local development and Docker (if .env is copied into container)
+# For local development: try to read .env file from project root
+# For Docker/Production: use environment variables passed via docker-compose
 env_file_path = PROJECT_ROOT / '.env'
 if env_file_path.exists():
     environ.Env.read_env(str(env_file_path))
     print(f"✓ Loaded environment from: {env_file_path}")
 else:
-    print(f"⚠ No .env file found at {env_file_path}, using system environment variables")
+    # In Docker, environment variables are injected via docker-compose env_file
+    # This is the expected behavior in production
+    print(f"✓ Using environment variables from docker-compose")
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.1/howto/deployment/checklist/

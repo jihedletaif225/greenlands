@@ -37,10 +37,6 @@ RUN addgroup --system --gid 1001 django && \
 # Copy application code
 COPY --chown=djangouser:django . .
 
-# Copy .env file to project root location (/app/.env)
-# The .env file should be in backend/ folder during build
-COPY --chown=djangouser:django .env /app/.env
-
 # Copy and set permissions for scripts
 COPY --chown=djangouser:django wait-for-postgres.sh /wait-for-postgres.sh
 COPY --chown=djangouser:django entrypoint.sh /entrypoint.sh
