@@ -120,16 +120,15 @@ INSTALLED_APPS = [
     'rest_framework_simplejwt',
     'rest_framework_simplejwt.token_blacklist',
 
-    'cloudinary_storage',
-    'django.contrib.staticfiles', # Must be AFTER cloudinary_storage
-    'cloudinary',
-
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
     'django.contrib.sessions',
     'django.contrib.messages',
-    # 'django.contrib.staticfiles', # Already included above
+    'django.contrib.staticfiles', # Must be BEFORE cloudinary_storage
+
+    'cloudinary_storage',
+    'cloudinary',
 
     # Your apps (using AppConfig for consistency and signal loading)
     'users.apps.UsersConfig',

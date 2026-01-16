@@ -13,8 +13,8 @@ if [ -f "local_data.json" ]; then
     python manage.py loaddata local_data.json
 fi
 
-# Collect static files
-python manage.py collectstatic --noinput
+# Collect static files (clear first to ensure fresh collection into volume)
+python manage.py collectstatic --noinput --clear
 
 # Start Django (simple & stable)
 exec gunicorn config.wsgi:application \
