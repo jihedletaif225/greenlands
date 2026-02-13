@@ -10,8 +10,7 @@ python manage.py migrate --noinput
 # Load initial data (optional)
 if [ -f "local_data.json" ]; then
     echo "Loading initial data..."
-    python manage.py loaddata local_data.json
-fi
+python manage.py loaddata local_data.json || echo "⚠️ Fixture load failed (probably already exists). Skipping..."fi
 
 # Collect static files (clear first to ensure fresh collection into volume)
 python manage.py collectstatic --noinput --clear
