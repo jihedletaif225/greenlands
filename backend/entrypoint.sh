@@ -15,10 +15,6 @@ python manage.py loaddata local_data.json || echo "⚠️ Fixture load failed (p
 fi
 
 # Collect static files (clear first to ensure fresh collection into volume)
-# Ensure the staticfiles directory is writable
-mkdir -p /app/backend/staticfiles
-chmod 777 /app/backend/staticfiles
-
 python manage.py collectstatic --noinput --clear
 
 

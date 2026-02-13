@@ -42,6 +42,9 @@ RUN chmod +x /wait-for-postgres.sh /entrypoint.sh
 # Copy application code
 COPY --chown=djangouser:django . .
 
+# Fix: Give djangouser ownership of the PARENT directory so it can create new subfolders
+RUN chown djangouser:django /app/backend
+
 # Switch to non-root user
 USER djangouser
 
