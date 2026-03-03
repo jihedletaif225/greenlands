@@ -137,6 +137,7 @@ INSTALLED_APPS = [
     'products.apps.ProductsConfig',
     'orders.apps.OrdersConfig',
     'affiliates.apps.AffiliatesConfig',
+    "drf_spectacular"
 ]
 
 MIDDLEWARE = [
@@ -279,12 +280,19 @@ REST_FRAMEWORK = {
         # 'rest_framework.authentication.SessionAuthentication',  # optionally add this
         
     ),
+    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
     'DEFAULT_PERMISSION_CLASSES': (
         # Your permission classes
         'rest_framework.permissions.IsAuthenticatedOrReadOnly',
 
     ),
     'EXCEPTION_HANDLER': 'users.exceptions.custom_exception_handler'
+}
+
+SPECTACULAR_SETTINGS = {
+    "TITLE": "Greenlands API",
+    "DESCRIPTION": "E-commerce API for greenland.tn",
+    "VERSION": "1.0.0",
 }
 
 # Simple JWT Settings (Industry Best Practice)

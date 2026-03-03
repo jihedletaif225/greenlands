@@ -235,6 +235,7 @@
     "billing": {
       "title": "Billing Information",
       "sameAsShipping": "Billing address is the same as shipping address",
+      "sameAsShippingHint": "Use the same address to speed up checkout.",
       "comingSoon": "Billing address fields would go here if different from shipping"
     },
     "payment": {

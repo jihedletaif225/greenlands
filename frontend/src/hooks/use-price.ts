@@ -17,16 +17,18 @@ export interface PriceInfo {
 // 1. A new helper function for pure calculation (no hooks)
 // =================================================================
 function calculateOrderItemPrice(item: any): PriceInfo {
-  const lockedPrice = parseFloat(item.price);
+  const lockedPrice = Number(item?.price ?? 0);
   let currentPrice = lockedPrice;
   let originalPrice = null;
   let hasDiscount = false;
   let discountPercentage = 0;
 
   if (item.product && typeof item.product === 'object') {
-    if (item.product.current_price !== undefined) {
-      currentPrice = parseFloat(item.product.current_price);
-      originalPrice = parseFloat(item.product.price);
+    const productCurrent = item.product.currentPrice ?? item.product.current_price;
+    const productPrice = item.product.price;
+    if (productCurrent !== undefined && productPrice !== undefined) {
+      currentPrice = Number(productCurrent);
+      originalPrice = Number(productPrice);
       hasDiscount = currentPrice < originalPrice;
       if (hasDiscount) {
         discountPercentage = Math.round(((originalPrice - currentPrice) / originalPrice) * 100);

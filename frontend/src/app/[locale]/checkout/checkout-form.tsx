@@ -88,8 +88,8 @@ export default function CheckoutForm({
             </CardTitle>
           </div>
         </CardHeader>
-        <CardContent className='space-y-amazon-xl p-amazon-xl'>
-          <div>
+        <CardContent className='mt-amazon space-y-amazon-xl p-amazon-xl'>
+          <div className='space-y-amazon'>
             <Label htmlFor='fullName' className='text-amazon-sm font-medium text-foreground'>
               {t('shipping.fullName.label')} <span className='text-destructive'>*</span>
             </Label>
@@ -101,11 +101,11 @@ export default function CheckoutForm({
               onChange={(e) => setFullName(e.target.value)}
               required
               disabled={isLoading}
-              className='mt-amazon-sm border-border bg-background text-foreground'
+              className='border-border bg-background text-foreground'
             />
           </div>
 
-          <div>
+          <div className='space-y-amazon-sm'>
             <Label htmlFor='street' className='text-amazon-sm font-medium text-foreground'>
               {t('shipping.street.label')} <span className='text-destructive'>*</span>
             </Label>
@@ -122,7 +122,7 @@ export default function CheckoutForm({
           </div>
 
           <div className='grid grid-cols-1 gap-amazon-lg md:grid-cols-3'>
-            <div>
+            <div className='space-y-amazon-sm'>
               <Label htmlFor='city' className='text-amazon-sm font-medium text-foreground'>
                 {t('shipping.city.label')} <span className='text-destructive'>*</span>
               </Label>
@@ -137,7 +137,7 @@ export default function CheckoutForm({
                 className='mt-amazon-sm border-border bg-background text-foreground'
               />
             </div>
-            <div>
+            <div className='space-y-amazon-sm'>
               <Label htmlFor='province' className='text-amazon-sm font-medium text-foreground'>
                 {t('shipping.province.label')} <span className='text-destructive'>*</span>
               </Label>
@@ -155,7 +155,7 @@ export default function CheckoutForm({
                 </SelectContent>
               </Select>
             </div>
-            <div>
+            <div className='space-y-amazon-sm'>
               <Label htmlFor='country' className='text-amazon-sm font-medium text-foreground'>
                 {t('shipping.country.label')} <span className='text-destructive'>*</span>
               </Label>
@@ -173,7 +173,7 @@ export default function CheckoutForm({
           </div>
 
           <div className='grid grid-cols-1 gap-amazon-lg md:grid-cols-2'>
-            <div>
+            <div className='space-y-amazon-sm'>
               <Label htmlFor='postalCode' className='text-amazon-sm font-medium text-foreground'>
                 {t('shipping.postalCode.label')} <span className='text-destructive'>*</span>
               </Label>
@@ -188,7 +188,7 @@ export default function CheckoutForm({
                 className='mt-amazon-sm border-border bg-background text-foreground'
               />
             </div>
-            <div>
+            <div className='space-y-amazon-sm'>
               <Label htmlFor='phoneNumberInput' className='text-amazon-sm font-medium text-foreground'>
                 {t('shipping.phone.label')} <span className='text-destructive'>*</span>
               </Label>
@@ -218,21 +218,26 @@ export default function CheckoutForm({
             </CardTitle>
           </div>
         </CardHeader>
-        <CardContent className='p-amazon-xl'>
-          <div className='mb-amazon-lg flex items-start'>
+        <CardContent className='mt-amazon space-y-amazon-lg p-amazon-xl'>
+          <div className='flex items-start gap-amazon-sm rounded-md border border-border bg-background p-amazon-lg transition-colors hover:bg-muted/40'>
             <Checkbox
               id='useShippingForBilling'
               checked={useShippingForBilling}
               onCheckedChange={(checked) => setUseShippingForBilling(Boolean(checked))}
               disabled={isLoading}
             />
-            <Label htmlFor='useShippingForBilling' className='ml-amazon text-amazon-sm text-foreground'>
-              {t('billing.sameAsShipping')}
-            </Label>
+            <div className='space-y-amazon-xs'>
+              <Label htmlFor='useShippingForBilling' className='text-amazon-sm text-foreground'>
+                {t('billing.sameAsShipping')}
+              </Label>
+              <p className='text-amazon-xs text-muted-foreground'>
+                {t('billing.sameAsShippingHint', { default: 'Use the same address to speed up checkout.' })}
+              </p>
+            </div>
           </div>
 
           {!useShippingForBilling && (
-            <div className='space-y-amazon'>
+            <div className='space-y-amazon border-t border-border pt-amazon'>
               <p className='text-amazon-sm text-muted-foreground'>
                 {t('billing.comingSoon')}
               </p>
@@ -252,7 +257,7 @@ export default function CheckoutForm({
             </CardTitle>
           </div>
         </CardHeader>
-        <CardContent className='p-amazon-xl'>
+        <CardContent className='mt-amazon p-amazon-xl'>
           <RadioGroup
             value={paymentMethod}
             onValueChange={(value) => setPaymentMethod(value as PaymentMethod)}
@@ -287,32 +292,30 @@ export default function CheckoutForm({
             </div> */}
 
             {/* COD Payment Option */}
-            <div
-              className={`relative cursor-pointer rounded-lg border-2 p-amazon-lg transition-all duration-200 ${
+            <Label
+              htmlFor='cod'
+              className={`relative flex cursor-pointer items-center rounded-lg border-2 p-amazon-lg transition-all duration-200 ${
                 paymentMethod === 'COD'
                   ? 'border-primary bg-primary/5 ring-2 ring-primary/20'
                   : 'border-border hover:border-muted-foreground hover:bg-muted'
               }`}
-              onClick={() => !isLoading && setPaymentMethod('COD')}
             >
-              <div className='flex items-center'>
-                <RadioGroupItem
-                  value='COD'
-                  id='cod'
-                  className='h-4 w-4 border-border text-primary focus:ring-primary'
-                  disabled={isLoading}
-                />
-                <Label htmlFor='cod' className='ml-3 flex cursor-pointer items-center'>
-                  <FiShoppingCart className='mr-2 h-5 w-5 text-muted-foreground' />
-                  <span className='font-medium text-foreground'>Cash on Delivery</span>
-                </Label>
+              <RadioGroupItem
+                value='COD'
+                id='cod'
+                className='h-4 w-4 border-border text-primary focus:ring-primary'
+                disabled={isLoading}
+              />
+              <div className='ml-amazon flex items-center'>
+                <FiShoppingCart className='mr-2 h-5 w-5 text-muted-foreground' />
+                <span className='font-medium text-foreground'>Cash on Delivery</span>
               </div>
               {paymentMethod === 'COD' && (
                 <div className='absolute right-2 top-2'>
                   <FiCheck className='h-5 w-5 text-primary' />
                 </div>
               )}
-            </div>
+            </Label>
           </RadioGroup>
         </CardContent>
       </Card>

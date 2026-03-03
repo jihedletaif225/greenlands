@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { SHIPPING_CONFIG } from '@/lib/constants';
 import { ProductImage, PaymentMethod } from '@/types';
+import { getCurrentPrice } from '@/lib/utils/price';
 
 const PLACEHOLDER_IMAGE_PATH = '/images/placeholder.png';
 
@@ -72,7 +73,7 @@ export default function OrderSummary({
                     )}
                   </div>
                   <div className="text-sm font-semibold text-foreground">
-                    {formatCurrency(product.current_price * quantity)}
+                    {formatCurrency(getCurrentPrice(product) * quantity)}
                   </div>
                 </div>
               );

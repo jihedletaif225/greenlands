@@ -9,6 +9,7 @@ import { Order as OrderType, OrderItem as OrderItemType } from '@/types'
 import { formatDate, formatAddress, formatCurrency as formatCurrencyUtil } from '@/lib/utils'
 import { getStatusStyles } from '@/lib/utils/uiHelpers'
 import { SHIPPING_CONFIG } from '@/lib/constants'
+import { getCurrentPrice } from '@/lib/utils/price'
 import { FiAlertCircle, FiLoader, FiArrowLeft, FiEye } from 'react-icons/fi'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -174,18 +175,18 @@ function OrderConfirmationContent({ orderId }: { orderId: string }) {
                             <div className="space-y-3">
                                 {order.items?.map((item: OrderItemType) => {
                                     let productTitle: string | undefined = item.productTitle;
-                                    let displayPrice: number = Number(item.price);
+                                    let displayPrice: number = Number(item.price ?? 0);
                                     const productDetails = item.productDetails ?? null;
+                                    const productObject = (item as any).product && typeof (item as any).product === 'object'
+                                        ? (item as any).product
+                                        : null;
 
-                                    // Prefer nested product details if available
-                                    if (productDetails) {
-                                        productTitle = productDetails.title || productTitle;
-                                        if (productDetails.currentPrice !== undefined) {
-                                            displayPrice = Number(productDetails.currentPrice);
-                                        }
+                                    // Prefer nested product details or product object if available
+                                    const productForPrice = productDetails || productObject;
+                                    if (productForPrice) {
+                                        productTitle = productForPrice.title || productTitle;
+                                        displayPrice = getCurrentPrice(productForPrice);
                                     }
-                                    
-
 
                                     return (
                                         <div key={item.id} className="flex items-center space-x-3 p-3 bg-muted rounded border border-border">
@@ -219,12 +220,15 @@ function OrderConfirmationContent({ orderId }: { orderId: string }) {
                                     {/* Calculate subtotal from current prices for display */}
                                     {(() => {
                                         const subtotal = order.items?.reduce((sum, item) => {
-                                            let itemPrice = Number(item.price); // Default to order price
+                                            let itemPrice = Number(item.price ?? 0); // Default to order price
                                             const productDetails = item.productDetails ?? null;
+                                            const productObject = (item as any).product && typeof (item as any).product === 'object'
+                                                ? (item as any).product
+                                                : null;
 
-                                            // Use currentPrice if available (for display purposes)
-                                            if (productDetails && productDetails.currentPrice !== undefined) {
-                                                itemPrice = Number(productDetails.currentPrice);
+                                            const productForPrice = productDetails || productObject;
+                                            if (productForPrice) {
+                                                itemPrice = getCurrentPrice(productForPrice);
                                             }
                                             
                                             return sum + (itemPrice * item.quantity);

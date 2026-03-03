@@ -19,6 +19,11 @@ from django.urls import include, path
 from django.conf import settings # Import settings
 from django.conf.urls.static import static # Import static helper
 from .health import health_check # Import health check view
+from drf_spectacular.views import (
+    SpectacularAPIView,
+    SpectacularSwaggerView,
+    SpectacularRedocView,
+)
 
 from users.admin_views import download_db_backup, upload_db_backup
 
@@ -32,6 +37,10 @@ urlpatterns = [
     path('api/v1/', include('orders.urls')),
     path('api/v1/affiliates/', include('affiliates.urls')),
     path('api/v1/health/', health_check, name='health_check'),  # Health check endpoint
+
+     path("api/schema/", SpectacularAPIView.as_view(), name="schema"),
+    path("api/docs/", SpectacularSwaggerView.as_view(url_name="schema"), name="swagger-ui"),
+    path("api/redoc/", SpectacularRedocView.as_view(url_name="schema"), name="redoc"),
 ]
 
 # Serve static files in development
