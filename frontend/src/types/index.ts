@@ -1,8 +1,15 @@
-
 // src/types/index.ts
+export * from './api';
+
+/**
+ * DOMAIN TYPES
+ *
+ * All types in this file represent the stable application-wide business model.
+ * UI sections, hooks, and state management should strictly use these types.
+ */
 
 // ============================================================================
-// Core Entities: User, Address, Category
+// Core Entities
 // ============================================================================
 
 /**
@@ -21,11 +28,11 @@ export interface User {
   /** The role assigned to the user within the platform. */
   role: 'CUSTOMER' | 'VENDOR' | 'AFFILIATE' | 'ADMIN'; // Corrected to uppercase
   /** The unique code assigned if the user is an affiliate. */
-  affiliate_code?: string | null;
+  affiliateCode?: string | null;
   /** Affiliate application status - Amazon-like model */
-  affiliate_status?: 'NONE' | 'PENDING' | 'APPROVED' | 'REJECTED';
+  affiliateStatus?: 'NONE' | 'PENDING' | 'APPROVED' | 'REJECTED';
   /** ISO 8601 timestamp string indicating when the user joined. */
-  date_joined?: string;
+  dateJoined?: string;
   // Add other relevant profile fields: profile_picture_url?: string | null;
 }
 
@@ -36,7 +43,7 @@ export interface Address {
   street: string;
   city: string;
   state: string;
-  postal_code: string;
+  postalCode: string;
   country: string;
   // Optional fields:
   // name?: string; // Recipient name
@@ -55,7 +62,7 @@ export interface Category {
   /** A URL-friendly identifier for the category. */
   slug: string;
   /** The absolute URL to the category image, if one exists. */
-  image_url?: string | null;
+  imageUrl?: string | null;
   /** Parent category information (if this is a subcategory) */
   parent?: {
     id: number;
@@ -65,13 +72,19 @@ export interface Category {
   /** Child categories (if this is a parent category) */
   children?: Category[];
   /** Whether this category has children */
-  is_parent: boolean;
+  isParent: boolean;
   /** Whether this category has a parent */
-  is_child: boolean;
+  isChild: boolean;
+}
+
+export interface CategoryBreadcrumb {
+  id: number;
+  name: string;
+  slug: string;
 }
 
 // ============================================================================
-// Product Related Types
+// Product Models
 // ============================================================================
 
 /**
@@ -83,9 +96,9 @@ export interface ProductImage {
   /** The raw image identifier/path from Cloudinary. */
   image: string;
   /** The absolute URL to the image file. */
-  image_url: string;
+  imageUrl: string;
   /** Descriptive text for the image (for accessibility and SEO). */
-  alt_text?: string | null;
+  altText?: string | null;
   /** Optional field to determine the display order of images. */
   order?: number;
 }
@@ -111,7 +124,7 @@ export interface Product {
   id: number;
 
   /** The vendor ID (assumed to be always a number) */
-  vendor: number;
+  vendorId: number;
 
   /** Product title (used as name) */
   title: string;
@@ -127,16 +140,15 @@ export interface Product {
 
   /** Standard and sale pricing */
   price: number; // Original/regular price
-  sale_price?: number | null; // Discounted price (if available)
-  current_price: number; // The price customers should pay (industry standard)
-  effective_price: number; // Backward compatibility alias
+  salePrice?: number | null; // Discounted price (if available)
+  currentPrice: number; // The price customers should pay (industry standard)
 
   /** Inventory level */
   stock: number;
 
   /** Affiliate-related fields */
-  affiliate_enabled: boolean;
-  affiliate_commission_rate?: number | null;
+  affiliateEnabled: boolean;
+  affiliateCommissionRate?: number | null;
 
   /** Physical dimensions */
   weight?: number | null;
@@ -145,28 +157,13 @@ export interface Product {
   height?: number | null;
 
   /** Category info (read-only) */
-  category: {
-    id: number;
-    name: string;
-    slug: string;
-    image_url: string | null;
-  } | null;
+  category: Category | null;
 
   /** Brand info (read-only) */
-  brand: {
-    id: number;
-    name: string;
-    slug: string;
-  } | null;
+  brand: Brand | null;
 
   /** Product images (read-only) */
-  images: {
-    id: number;
-    image: string;
-    image_url: string;
-    alt_text: string;
-    order: number;
-  }[];
+  images: ProductImage[];
 
   /** Optional sizes and colors */
   sizes?: string[];
@@ -176,17 +173,17 @@ export interface Product {
   tags: string[];
 
   /** Read-only timestamps */
-  created_at: string;
-  updated_at: string;
+  createdAt: string;
+  updatedAt: string;
 
   /** Active status */
-  is_active: boolean;
+  isActive: boolean;
 
   /** Average review rating */
-  avg_rating: number;
+  avgRating: number;
 
   /** Total number of reviews */
-  reviews_count: number;
+  reviewsCount: number;
 }
 
 
@@ -195,20 +192,16 @@ export interface Product {
  */
 export interface Review {
   id: number;
-  product: number; // product id
-  user: number | { id: number; name: string };
+  productId: number; // product id
+  user: User | number; // Consistent with Order.customer
   rating: number;
   title: string;
   comment: string;
-  created_at: string;
-  updated_at: string;
-  is_verified_purchase: boolean;
+  createdAt: string;
+  updatedAt: string;
+  isVerifiedPurchase: boolean;
 }
 
-
-// ============================================================================
-// Cart Related Types
-// ============================================================================
 
 /**
  * Represents an item stored in the user's active shopping cart.
@@ -235,25 +228,8 @@ export interface CartItem {
   sku?: string | null;
 }
 
-/**
- * Represents the payload for adding an item to the cart from the client-side.
- * This is a transient type used before an item is formally added to the cart state.
- */
-export interface AddToCartPayload {
-  product_id: number;
-  name: string;
-  slug: string;
-  price: number;
-  image: string;
-  stock: number;
-  category: string;
-  size?: string;
-  color?: string;
-  sku?: string | null;
-}
-
 // ============================================================================
-// Order Related Types
+// Order Models
 // ============================================================================
 
 /** Defines the possible payment methods based on backend choices. */
@@ -282,15 +258,17 @@ export interface OrderItem {
    * Reference to the product. Often simplified in order history.
    * // NOTE: API Handling: API might return only product ID (number) or null if product deleted.
    */
-  product: Pick<Product, 'id' | 'slug' | 'title' | 'images' | 'current_price'> | number | null;
+  product: number | null;
+  /** Full product details (optional, may not be available if product deleted) */
+  productDetails?: Product | null;
   /** The quantity of the product ordered. */
   quantity: number;
   /** The price per unit *at the time the order was placed*. */
-  price: string;
+  price: number;
   /** The product title *at the time the order was placed*. */
-  product_title: string;
+  productTitle: string;
   /** The total for this line item (quantity * price). */
-  item_total: string;
+  itemTotal: number;
 }
 
 /**
@@ -311,30 +289,26 @@ export interface Order {
    */
   items: OrderItem[];
   /** The total amount charged for the order (as a string). */
-  total_amount: string;
+  totalAmount: number;
   /** The current status of the order processing. */
   status: OrderStatus;
   /** Shipping address details. */
-  shipping_address: Address | string; // Allow structured or simple string
+  shippingAddress: Address | string; // Allow structured or simple string
   /** Billing address details. */
-  billing_address: Address | string; // Allow structured or simple string
+  billingAddress: Address | string; // Allow structured or simple string
   /** The payment method used for the order. */
-  phone_number: string;
+  phoneNumber: string;
 
-  payment_method: PaymentMethod;
+  paymentMethod: PaymentMethod;
   /** The Stripe Payment Intent ID, if applicable and payment succeeded. */
-  stripe_payment_intent_id?: string | null;
+  paymentIntentId?: string | null;
   /** ISO 8601 timestamp string indicating when the order was placed. */
-  created_at: string;
+  createdAt: string;
   /** ISO 8601 timestamp string indicating when the order was last updated. */
-  updated_at: string;
+  updatedAt: string;
   /** Optional tracking code for shipped orders. */
-  tracking_code?: string | null;
+  trackingCode?: string | null;
 }
-
-// --------------------------------------------------------------------------
-// Vendor-specific order projections (derived from the canonical Order model)
-// --------------------------------------------------------------------------
 
 /**
  * A trimmed order-item view sent to vendors. It reuses the canonical `OrderItem`
@@ -342,15 +316,15 @@ export interface Order {
  */
 export type VendorOrderItem = Pick<OrderItem,
   | 'id'
-  | 'product_title'
+  | 'productTitle'
   | 'quantity'
   | 'price'
-  | 'item_total'
+  | 'itemTotal'
 > & {
   /** SKU at the time of purchase */
-  product_sku?: string | null;
+  productSku?: string | null;
   /** Thumbnail or main image URL */
-  product_image_url?: string | null;
+  productImageUrl?: string | null;
 };
 
 /**
@@ -359,22 +333,22 @@ export type VendorOrderItem = Pick<OrderItem,
  */
 export type VendorOrder = Pick<Order,
   | 'id'
-  | 'created_at'
+  | 'createdAt'
   | 'status'
-  | 'shipping_address'
-  | 'phone_number'
-  | 'payment_method'
+  | 'shippingAddress'
+  | 'phoneNumber'
+  | 'paymentMethod'
 > & {
-  customer_id: number | null;
-  customer_name?: string | null;
+  customerId: number | null;
+  customerName?: string | null;
   /** The vendor's earnings for this order */
-  vendor_total_amount: string;
+  vendorTotalAmount: number;
   /** Items that belong to this vendor */
   items: VendorOrderItem[];
 };
 
 // ============================================================================
-// Affiliate Related Types - Amazon-like Model
+// Affiliate Models
 // ============================================================================
 
 /** Affiliate application status following Amazon's model */
@@ -385,16 +359,44 @@ export interface AffiliateApplication {
   id?: number;
   user: User | number;
   status: AffiliateStatus;
-  website_urls: string[];
-  traffic_source: string;
-  content_type?: string;
-  phone_number: string;
-  payee_name: string;
-  applied_at: string;
-  reviewed_at?: string;
-  reviewed_by?: User | number;
-  rejection_reason?: string;
+  websiteUrls: string[];
+  trafficSource: string;
+  contentType?: string;
+  phoneNumber: string;
+  payeeName: string;
+  appliedAt: string;
+  reviewedAt?: string;
+  reviewedBy?: User | number;
+  rejectionReason?: string;
   notes?: string;
+}
+
+
+
+export interface AffiliateStats {
+  affiliateCode: string;
+  referralLinkBase: string;
+  totalReferrals: number;
+  pendingCommission: number;
+  approvedCommission: number;
+  paidCommission: number;
+  totalSalesFromReferrals: number;
+}
+
+export interface AffiliateBalance {
+  balances: {
+    pending: number;
+    completed: number;
+    approved: number;
+    paid: number;
+    cancelled: number;
+  };
+  payoutInfo: {
+    availableForPayout: number;
+    pendingPayouts: number;
+    canRequestPayout: boolean;
+    minimumPayout: number;
+  };
 }
 
 /**
@@ -420,7 +422,7 @@ export interface AffiliateLink {
   /** Number of conversions (sales) attributed to this link. */
   conversions: number;
   /** ISO 8601 timestamp string indicating when the link was generated. */
-  created_at: string;
+  createdAt: string;
 }
 
 /** Defines the possible statuses for affiliate commissions. */
@@ -448,43 +450,24 @@ export interface Commission {
    */
   product?: Product | number | null;
   /** The amount of commission earned (as a string). */
-  amount: string;
+  amount: number;
   /** The current status of the commission payment. */
   status: CommissionStatus;
   /** ISO 8601 timestamp string indicating when the commission was recorded. */
-  created_at: string;
+  createdAt: string;
   /** ISO 8601 timestamp string indicating when the commission was paid (if applicable). */
-  paid_at?: string | null;
+  paidAt?: string | null;
 }
-
-// Add these to src/types/index.ts
-
-/** Data sent TO the backend to create an order */
-export interface OrderCreatePayload {
-  payment_method: PaymentMethod;
-  items: { product_id: number; quantity: number }[];
-  shipping_address: string; // Must be formatted string
-  billing_address?: string; // Optional formatted string
-  phone_number: string;
-
-}
-
-/** Data received FROM the backend after creating an order */
-export interface OrderCreateResponse {
-  order_id: number;
-  stripe_checkout_url?: string; // Optional: only for STRIPE
-}
-
 
 // ============================================================================
-// Checkout / Shipping Types
+// UI & Settings Models
 // ============================================================================
 
 /**
  * Represents a shipping address entered during checkout. Field names match the
  * checkout form and `ShippingAddressSchema` (camelCase) used across the app.
  */
-export interface ShippingAddress {
+export interface ShippingAddressForm {
   fullName: string;
   street: string;
   city: string;
@@ -493,29 +476,6 @@ export interface ShippingAddress {
   phone: string;
   country: string;
 }
-
-// ============================================================================
-// Utility Types
-// ============================================================================
-
-/**
- * Represents the standard structure for paginated API responses (DRF default).
- * @template T The type of the items contained in the 'results' array.
- */
-export interface PaginatedResponse<T> {
-  /** The total number of items available across all pages. */
-  count: number;
-  /** The URL to the next page of results, or null if this is the last page. */
-  next: string | null;
-  /** The URL to the previous page of results, or null if this is the first page. */
-  previous: string | null;
-  /** An array of items for the current page. */
-  results: T[];
-}
-
-// ============================================================================
-// Settings Types (Client-side site settings, currencies, etc.)
-// ============================================================================
 
 /**
  * Represents a currency available on the site (client-side subset of backend Setting model).
@@ -535,7 +495,7 @@ export interface SiteCurrency {
  * Shape of the client-side Settings object stored in Zustand. This is a *subset* of the
  * full backend Setting schema – include only what the frontend currently consumes.
  */
-export interface ClientSetting {
+export interface ClientSettings {
   /** Currently selected currency code (e.g. "USD"). */
   currency: string;
   /** Default currency configured by the store owner. */
@@ -551,3 +511,43 @@ export interface ClientSetting {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   [key: string]: any;
 }
+
+// ============================================================================
+// UI & Layout Models
+// ============================================================================
+
+export interface ICarousel {
+  image: string;
+  url: string;
+  titleKey: string;
+  buttonKey: string;
+  isPublished: boolean;
+}
+
+export interface AdminDashboardStats {
+  totalUsers?: number;
+  customerCount?: number;
+  vendorCount?: number;
+  affiliateCount?: number;
+  totalProducts?: number;
+  totalOrders?: number;
+  pendingOrders?: number;
+}
+
+// ============================================================================
+// Utility Types
+// ============================================================================
+
+export interface AddToCartPayload {
+  productId: number;
+  name: string;
+  slug: string;
+  price: number;
+  image: string;
+  stock: number;
+  category: string;
+  size?: string;
+  color?: string;
+  sku?: string;
+}
+

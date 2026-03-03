@@ -20,8 +20,10 @@ class OrderItemInline(admin.TabularInline): # Or admin.StackedInline
         # Prevent adding new items to an existing order via admin inline
         return False
 
+from import_export.admin import ImportExportModelAdmin
+
 @admin.register(Order)
-class OrderAdmin(admin.ModelAdmin):
+class OrderAdmin(ImportExportModelAdmin, admin.ModelAdmin):
     inlines = [OrderItemInline]
     list_display = (
         'id',

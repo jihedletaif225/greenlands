@@ -1,5 +1,5 @@
 import NextAuth, { type DefaultSession } from 'next-auth'
-import authConfig from './auth.config'
+import authConfig from '@/config/auth.config'
 
 declare module 'next-auth' {
   interface Session {

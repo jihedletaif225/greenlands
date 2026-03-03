@@ -33,11 +33,11 @@ export default function AddToCart({
   const stock = product.stock ?? 0
 
   const buildPayload = (): AddToCartPayload => ({
-    product_id: product.id,
+    productId: product.id,
     name: product.title,
     slug: product.slug,
-    price: product.current_price,
-    image: product.images?.[0]?.image_url ?? '/placeholder.png',
+    price: product.currentPrice,
+    image: product.images?.[0]?.imageUrl ?? '/placeholder.png',
     stock: product.stock,
     category: product.category?.name ?? '',
     size: variants?.size,

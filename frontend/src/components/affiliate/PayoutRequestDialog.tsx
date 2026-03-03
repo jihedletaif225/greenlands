@@ -9,10 +9,11 @@ import { Input } from '@/components/ui/input';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Info, Loader2, Plus, ExternalLink, CreditCard } from 'lucide-react';
 import { toast } from 'sonner';
-import api from '@/utils/axios';
-import { formatCurrency } from '@/utils/currency';
+import { clientApi as api } from '@/lib/api/client';
+import { formatCurrency } from '@/lib/utils';
 import { useLanguage } from '@/contexts/LanguageContext';
-import { PAYOUT_CONFIG, API_ENDPOINTS } from '@/lib/constants';
+import { PAYOUT } from '@/lib/constants';
+import { API_ENDPOINTS } from '@/lib/api/endpoints';
 import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
 
@@ -92,8 +93,8 @@ export const PayoutRequestDialog: React.FC<PayoutRequestDialogProps> = ({
         }
 
         const amountValue = parseFloat(amount);
-        if (amountValue < PAYOUT_CONFIG.MINIMUM_AMOUNT) {
-            toast.error(`Minimum payout amount is ${formatCurrencyWithContext(PAYOUT_CONFIG.MINIMUM_AMOUNT)}`);
+        if (amountValue < PAYOUT.MINIMUM_AMOUNT) {
+            toast.error(`Minimum payout amount is ${formatCurrencyWithContext(PAYOUT.MINIMUM_AMOUNT)}`);
             return;
         }
 
@@ -150,17 +151,16 @@ export const PayoutRequestDialog: React.FC<PayoutRequestDialogProps> = ({
         <Dialog open={isOpen} onOpenChange={onOpenChange}>
             <DialogTrigger asChild>
                 {trigger || (
-                    <Button 
-                        className={`${
-                            canRequestPayout 
-                                ? 'bg-green-600 hover:bg-green-700 text-white' 
-                                : 'bg-gray-300 text-gray-600 cursor-not-allowed'
-                        }`}
+                    <Button
+                        className={`${canRequestPayout
+                            ? 'bg-green-600 hover:bg-green-700 text-white'
+                            : 'bg-gray-300 text-gray-600 cursor-not-allowed'
+                            }`}
                         disabled={!canRequestPayout}
                         title={
                             canRequestPayout
                                 ? "Request your payout"
-                                : `You need at least ${formatCurrencyWithContext(PAYOUT_CONFIG.MINIMUM_AMOUNT)} in approved commissions to request a payout.`
+                                : `You need at least ${formatCurrencyWithContext(PAYOUT.MINIMUM_AMOUNT)} in approved commissions to request a payout.`
                         }
                     >
                         <Plus className="mr-2 h-4 w-4" />
@@ -172,23 +172,23 @@ export const PayoutRequestDialog: React.FC<PayoutRequestDialogProps> = ({
                 <DialogHeader>
                     <DialogTitle className="text-xl">Request Payout</DialogTitle>
                     <DialogDescription className="text-base">
-                        {canRequestPayout 
+                        {canRequestPayout
                             ? `Request a payout from your approved commissions. You can request up to ${formatCurrencyWithContext(parseFloat(approvedCommission))}.`
-                            : `You need at least ${formatCurrencyWithContext(PAYOUT_CONFIG.MINIMUM_AMOUNT)} in approved commissions to request a payout.`
+                            : `You need at least ${formatCurrencyWithContext(PAYOUT.MINIMUM_AMOUNT)} in approved commissions to request a payout.`
                         }
                     </DialogDescription>
                 </DialogHeader>
-                
+
                 {!canRequestPayout && (
                     <Alert variant="destructive" className="mb-4">
                         <Info className="h-4 w-4" />
                         <AlertTitle>Not Eligible</AlertTitle>
                         <AlertDescription>
-                            You need {formatCurrencyWithContext(PAYOUT_CONFIG.MINIMUM_AMOUNT - parseFloat(approvedCommission))} more in approved commissions to request a payout.
+                            You need {formatCurrencyWithContext(PAYOUT.MINIMUM_AMOUNT - parseFloat(approvedCommission))} more in approved commissions to request a payout.
                         </AlertDescription>
                     </Alert>
                 )}
-                
+
                 <div className="grid gap-6 py-4">
                     <Alert variant="default" className="bg-blue-50 dark:bg-blue-900/30 border-blue-300 dark:border-blue-700 text-blue-800 dark:text-blue-300">
                         <Info className="h-4 w-4" />
@@ -203,18 +203,18 @@ export const PayoutRequestDialog: React.FC<PayoutRequestDialogProps> = ({
                         <Input
                             id="amount"
                             type="number"
-                            min={PAYOUT_CONFIG.MINIMUM_AMOUNT}
+                            min={PAYOUT.MINIMUM_AMOUNT}
                             max={parseFloat(approvedCommission)}
                             step="0.01"
                             value={amount}
                             onChange={(e) => setAmount(e.target.value)}
-                            placeholder={`Minimum ${formatCurrencyWithContext(PAYOUT_CONFIG.MINIMUM_AMOUNT)}`}
+                            placeholder={`Minimum ${formatCurrencyWithContext(PAYOUT.MINIMUM_AMOUNT)}`}
                             disabled={!canRequestPayout}
                             className="text-lg"
                         />
                         <div className="flex justify-between text-sm text-muted-foreground">
                             <span>Available: {formatCurrencyWithContext(parseFloat(approvedCommission))}</span>
-                            <span>Min: {formatCurrencyWithContext(PAYOUT_CONFIG.MINIMUM_AMOUNT)}</span>
+                            <span>Min: {formatCurrencyWithContext(PAYOUT.MINIMUM_AMOUNT)}</span>
                         </div>
                     </div>
 
@@ -281,8 +281,8 @@ export const PayoutRequestDialog: React.FC<PayoutRequestDialogProps> = ({
                     )}
 
                     <div className="flex items-center justify-between text-sm">
-                        <Link 
-                            href="/account/payout-settings" 
+                        <Link
+                            href="/account/payout-settings"
                             className="text-blue-600 hover:underline flex items-center gap-1"
                         >
                             <ExternalLink className="h-3 w-3" />
@@ -295,7 +295,7 @@ export const PayoutRequestDialog: React.FC<PayoutRequestDialogProps> = ({
                     <Button variant="outline" onClick={() => onOpenChange(false)}>
                         Cancel
                     </Button>
-                    <Button 
+                    <Button
                         onClick={handleSubmit}
                         disabled={isLoading || !canRequestPayout || !selectedMethod || !amount}
                         className="bg-green-600 hover:bg-green-700"

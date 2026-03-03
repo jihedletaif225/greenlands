@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-require-imports */
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   darkMode: ['class'],
@@ -96,35 +97,51 @@ module.exports = {
           '4': 'hsl(var(--chart-4))',
           '5': 'hsl(var(--chart-5))',
         },
-        // Amazon Brand Colors - Simplified
+        brand: {
+          primary: 'var(--brand-primary)',
+          'primary-foreground': 'var(--brand-primary-foreground)',
+          secondary: 'var(--brand-secondary)',
+          accent: 'var(--brand-accent)',
+          'accent-hover': 'var(--brand-accent-hover)',
+        },
+        // Amazon Brand Colors - Centralized via CSS Variables
         amazon: {
-          primary: '#0f1111',
-          secondary: '#232f3e',
+          primary: 'var(--amazon-primary)',
+          secondary: 'var(--amazon-secondary)',
           text: {
-            primary: '#0f1111',
-            secondary: '#565959',
-            muted: '#888c8c',
+            primary: 'var(--amazon-text-primary)',
+            secondary: 'var(--amazon-text-secondary)',
+            muted: 'var(--amazon-text-muted)',
+          },
+          footer: {
+            top: 'var(--amazon-footer-top)',
+            main: 'var(--amazon-footer-main)',
+            bottom: 'var(--amazon-footer-bottom)',
+            text: 'var(--amazon-footer-text)',
+            link: 'var(--amazon-footer-link)',
+            'link-hover': 'var(--amazon-footer-link-hover)',
+            divider: 'var(--amazon-footer-divider)',
           },
           link: {
-            DEFAULT: '#007185',
-            primary: '#007185',
-            hover: '#c7511f',
+            DEFAULT: 'var(--amazon-link-primary)',
+            primary: 'var(--amazon-link-primary)',
+            hover: 'var(--amazon-link-hover)',
           },
-          orange: '#ff6200',
-          'orange-dark': '#d14900',
-          blue: '#0064f9',
-          star: '#ffa41c',
-          green: '#0b7b3c',
-          red: '#cc0c39',
-          yellow: '#ffd814',
-          background: '#ffffff',
-          border: '#d5d9d9',
-          'border-light': '#f5f5f5',
+          orange: 'var(--amazon-orange)',
+          'orange-dark': 'var(--amazon-orange-dark)',
+          blue: 'var(--amazon-blue)',
+          star: 'var(--amazon-star)',
+          green: 'var(--amazon-green)',
+          red: 'var(--amazon-red)',
+          yellow: 'var(--amazon-yellow)',
+          background: 'var(--amazon-background)',
+          border: 'var(--amazon-border-light)',
+          'border-light': 'var(--amazon-border-faint)',
         },
       },
       fontFamily: {
         'amazon': ['"Amazon Ember"', 'Arial', 'sans-serif'],
-        'sans': ['var(--font-inter)', 'system-ui', 'sans-serif'],
+        'sans': ['"Amazon Ember"', 'Arial', 'sans-serif'],
       },
       boxShadow: {
         'amazon': '0px 2px 5px rgba(15, 17, 17, 0.15)',        // --amazon-shadow

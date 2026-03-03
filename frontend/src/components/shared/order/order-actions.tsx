@@ -5,21 +5,21 @@ import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { 
-  canCancelOrder, 
-  canRefundOrder, 
+import {
+  canCancelOrder,
+  canRefundOrder,
   getOrderStatusInfo,
-  getNextPossibleStatuses 
-} from '@/lib/order-status-utils';
+  getNextPossibleStatuses
+} from '@/lib/utils/order-status-utils';
 import { useOrderUpdates } from '@/hooks/use-order-updates';
-import { Order } from '@/lib/actions/order.actions';
-import { 
-  CreditCard, 
-  Truck, 
-  CheckCircle, 
-  XCircle, 
+import { Order, OrderStatus } from '@/types';
+import {
+  CreditCard,
+  Truck,
+  CheckCircle,
+  XCircle,
   Loader2,
-  AlertTriangle 
+  AlertTriangle
 } from 'lucide-react';
 import {
   AlertDialog,
@@ -39,10 +39,10 @@ interface OrderActionsProps {
   onOrderUpdate?: (updatedOrder: Order) => void;
 }
 
-export default function OrderActions({ 
-  order, 
-  isAdmin, 
-  onOrderUpdate 
+export default function OrderActions({
+  order,
+  isAdmin,
+  onOrderUpdate
 }: OrderActionsProps) {
   const { updateStatus } = useOrderUpdates();
   const [isUpdating, setIsUpdating] = useState<string | null>(null);
@@ -54,7 +54,7 @@ export default function OrderActions({
 
   const handleStatusUpdate = async (
     action: 'mark-paid' | 'mark-delivered' | 'cancel',
-    newStatus: string,
+    newStatus: OrderStatus,
     confirmationMessage?: string
   ) => {
     if (confirmationMessage && !window.confirm(confirmationMessage)) {
@@ -67,12 +67,12 @@ export default function OrderActions({
 
     try {
       const result = await updateStatus(order.id, newStatus, action);
-      
+
       if (result.success) {
         setSuccess(`Order successfully updated to ${newStatus}`);
         // Clear success message after 3 seconds
         setTimeout(() => setSuccess(null), 3000);
-        
+
         // Notify parent component
         if (onOrderUpdate) {
           onOrderUpdate({ ...order, status: newStatus });
@@ -94,9 +94,9 @@ export default function OrderActions({
     return (
       <div className="space-y-3">
         {/* Payment button for unpaid orders */}
-        {statusInfo.showPaymentButton && ['STRIPE', 'PAYPAL'].includes(order.payment_method) && (
-          <Button 
-            className="w-full" 
+        {statusInfo.showPaymentButton && ['STRIPE', 'PAYPAL'].includes(order.paymentMethod) && (
+          <Button
+            className="w-full"
             size="lg"
             onClick={() => window.location.href = `/checkout/${order.id}`}
           >
@@ -161,7 +161,7 @@ export default function OrderActions({
         </div>
 
         {/* Mark as paid (COD orders) */}
-        {!statusInfo.canRefund && order.payment_method === 'COD' && order.status === 'PENDING' && (
+        {!statusInfo.canRefund && order.paymentMethod === 'COD' && order.status === 'PENDING' && (
           <Button
             onClick={() => handleStatusUpdate('mark-paid', 'PAID')}
             disabled={isUpdating === 'mark-paid'}

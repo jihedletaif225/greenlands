@@ -1,6 +1,11 @@
-import api from '@/utils/axios';
-import { API_ENDPOINTS } from '@/lib/constants';
+'use server'
+
+import { serverApi as api } from '@/lib/api/server';
+import { User } from '@/types';
+import * as DTO from '@/types/api';
+import { mapUserDTOToUser } from '@/lib/api/mapping';
 import { UserNameSchema } from '@/lib/validator';
+import { API_ENDPOINTS } from '@/lib/api/endpoints';
 import { z } from 'zod';
 
 // =================================================================
@@ -14,29 +19,21 @@ import { z } from 'zod';
  */
 export async function updateUserName(data: z.infer<typeof UserNameSchema>) {
   try {
-    // Get current user from auth context or session
-    const userResponse = await api.get('/auth/me/');
+    const userResponse = await api.get<DTO.UserDTO>(API_ENDPOINTS.AUTH.ME);
     const userId = userResponse.data.id;
 
-    // Update the user's name - use the correct endpoint
-    const response = await api.patch(`/auth/users/${userId}/`, {
+    const response = await api.patch<DTO.UserDTO>(API_ENDPOINTS.USERS.UPDATE(userId), {
       name: data.name,
     });
 
     return {
       success: true,
       message: 'Name updated successfully.',
-      data: response.data,
+      data: mapUserDTOToUser(response.data),
     };
-  } catch (error: unknown) {
-    if (error instanceof Error) {
-      console.error('Failed to update user name:', error.message);
-    } else {
-      console.error('Unknown error updating user name:', error);
-    }
-    const errorMessage =
-      (error as { response?: { data?: { detail?: string } } })?.response?.data?.detail ||
-      'An unknown error occurred while updating your name.';
+  } catch (error: any) {
+    console.error('Failed to update user name:', error.message || error);
+    const errorMessage = error.response?.data?.detail || 'An unknown error occurred while updating your name.';
     return { success: false, message: errorMessage };
   }
 }
@@ -48,50 +45,38 @@ export async function updateUserName(data: z.infer<typeof UserNameSchema>) {
  */
 export async function updateUserEmail(data: { email: string }) {
   try {
-    // Get current user from auth context or session
-    const userResponse = await api.get('/auth/me/');
+    const userResponse = await api.get<DTO.UserDTO>(API_ENDPOINTS.AUTH.ME);
     const userId = userResponse.data.id;
 
-    // Update the user's email - use the correct endpoint
-    const response = await api.patch(`/auth/users/${userId}/`, {
+    const response = await api.patch<DTO.UserDTO>(API_ENDPOINTS.USERS.UPDATE(userId), {
       email: data.email,
     });
 
     return {
       success: true,
       message: 'Email updated successfully.',
-      data: response.data,
+      data: mapUserDTOToUser(response.data),
     };
-  } catch (error: unknown) {
-    if (error instanceof Error) {
-      console.error('Failed to update user email:', error.message);
-    } else {
-      console.error('Unknown error updating user email:', error);
-    }
-    const errorMessage =
-      (error as { response?: { data?: { detail?: string } } })?.response?.data?.detail ||
-      'An unknown error occurred while updating your email.';
+  } catch (error: any) {
+    console.error('Failed to update user email:', error.message || error);
+    const errorMessage = error.response?.data?.detail || 'An unknown error occurred while updating your email.';
     return { success: false, message: errorMessage };
   }
 }
 
 /**
  * Updates the user's password
- * @param data - The password data
- * @returns A success or error object with a message
  */
-export async function updateUserPassword(data: { 
-  currentPassword: string; 
-  newPassword: string; 
-  confirmPassword: string; 
+export async function updateUserPassword(data: {
+  currentPassword: string;
+  newPassword: string;
+  confirmPassword: string;
 }) {
   try {
-    // Get current user from auth context or session
-    const userResponse = await api.get('/auth/me/');
+    const userResponse = await api.get<DTO.UserDTO>(API_ENDPOINTS.AUTH.ME);
     const userId = userResponse.data.id;
 
-    // Update the user's password - use the correct endpoint
-    const response = await api.patch(`/auth/users/${userId}/`, {
+    const response = await api.patch(API_ENDPOINTS.USERS.UPDATE(userId), {
       current_password: data.currentPassword,
       new_password: data.newPassword,
       confirm_password: data.confirmPassword,
@@ -102,15 +87,9 @@ export async function updateUserPassword(data: {
       message: 'Password updated successfully.',
       data: response.data,
     };
-  } catch (error: unknown) {
-    if (error instanceof Error) {
-      console.error('Failed to update user password:', error.message);
-    } else {
-      console.error('Unknown error updating user password:', error);
-    }
-    const errorMessage =
-      (error as { response?: { data?: { detail?: string } } })?.response?.data?.detail ||
-      'An unknown error occurred while updating your password.';
+  } catch (error: any) {
+    console.error('Failed to update user password:', error.message || error);
+    const errorMessage = error.response?.data?.detail || 'An unknown error occurred while updating your password.';
     return { success: false, message: errorMessage };
   }
 }
@@ -119,23 +98,19 @@ export async function updateUserPassword(data: {
  * Gets the current user's profile information
  * @returns The user profile data
  */
-export async function getUserProfile() {
+export async function getUserProfile(): Promise<{ success: boolean; data: User | null; message?: string }> {
   try {
-    const response = await api.get('/auth/me/');
+    const response = await api.get<DTO.UserDTO>(API_ENDPOINTS.AUTH.ME);
     return {
       success: true,
-      data: response.data,
+      data: mapUserDTOToUser(response.data),
     };
-  } catch (error: unknown) {
-    if (error instanceof Error) {
-      console.error('Failed to get user profile:', error.message);
-    } else {
-      console.error('Unknown error getting user profile:', error);
-    }
-    return { 
-      success: false, 
+  } catch (error: any) {
+    console.error('Failed to get user profile:', error.message || error);
+    return {
+      success: false,
       message: 'Failed to load user profile.',
-      data: null 
+      data: null
     };
   }
-} 
+}

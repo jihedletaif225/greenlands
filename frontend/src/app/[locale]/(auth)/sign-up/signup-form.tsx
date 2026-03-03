@@ -17,9 +17,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import api from '@/utils/axios';
+import { clientApi as api } from '@/lib/api/client';
 import { isAxiosError } from 'axios';
-import { API_ENDPOINTS } from '@/lib/constants';
+import { API_ENDPOINTS } from '@/lib/api/endpoints';
 import { useTranslations } from 'next-intl';
 
 export default function SignUpForm() {
@@ -138,7 +138,7 @@ export default function SignUpForm() {
     return (
       <div className="p-4 text-center space-y-4">
         <div className="flex justify-center">
-          <CheckCircle className="h-12 w-12 text-green-600" />
+          <CheckCircle className="h-12 w-12 text-brand-primary" />
         </div>
         <h3 className="text-xl font-semibold text-foreground">{t('Registration Successful!')}</h3>
         <p className="text-muted-foreground">

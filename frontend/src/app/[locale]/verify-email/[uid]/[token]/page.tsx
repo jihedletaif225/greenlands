@@ -5,13 +5,13 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import axios, { AxiosError } from 'axios';
-import api from '@/utils/axios';
+import { clientApi as api } from '@/lib/api/client';
 import Link from 'next/link';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { CheckCircle, XCircle } from 'lucide-react';
 import GlobalLoadingSpinner from '@/components/GlobalLoadingSpinner';
-import { BRAND_CONFIG } from '@/lib/constants';
+import { BRAND } from '@/lib/constants';
 
 // --- Types ---
 type VerifyApiErrorResponse = {
@@ -57,11 +57,11 @@ export default function VerifyEmailPage() {
     // --- Set document title dynamically ---
     useEffect(() => {
         if (status === 'pending') {
-            document.title = `Verifying Email... - ${BRAND_CONFIG.NAME}`;
+            document.title = `Verifying Email... - ${BRAND.NAME}`;
         } else if (status === 'success') {
-            document.title = `Account Verified! - ${BRAND_CONFIG.NAME}`;
+            document.title = `Account Verified! - ${BRAND.NAME}`;
         } else if (status === 'error') {
-            document.title = `Verification Failed - ${BRAND_CONFIG.NAME}`;
+            document.title = `Verification Failed - ${BRAND.NAME}`;
         }
     }, [status]);
 

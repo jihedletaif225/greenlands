@@ -6,7 +6,9 @@ from django import forms
 from taggit.models import Tag
 from .models import Category, Product, ProductImage, Brand, Review, Color, Size # <-- Import Color and Size
 
-class CategoryAdmin(admin.ModelAdmin):
+from import_export.admin import ImportExportModelAdmin
+
+class CategoryAdmin(ImportExportModelAdmin, admin.ModelAdmin):
     prepopulated_fields = {"slug": ("name",)}
     fields = ['name', 'slug', 'image']
 
@@ -75,7 +77,7 @@ class ReviewInline(admin.TabularInline):
     readonly_fields = ('user', 'created_at', 'is_verified_purchase')
 
 @admin.register(Product)
-class ProductAdmin(admin.ModelAdmin):
+class ProductAdmin(ImportExportModelAdmin, admin.ModelAdmin):
     form = ProductAdminForm
     list_display = (
         'title', 'sku', 'vendor', 'category', 'brand',

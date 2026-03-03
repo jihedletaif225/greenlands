@@ -1,8 +1,35 @@
 import type { NextConfig } from "next";
 import createNextIntlPlugin from 'next-intl/plugin';
 
+const privateApiBase = (process.env.NEXT_PRIVATE_API_URL || 'http://127.0.0.1:8000/api/v1')
+  .replace(/\/+$/, '');
+
 const nextConfig: NextConfig = {
-  /* config options here */
+  // Proxy API requests (BFF Architecture)
+  async rewrites() {
+    return [
+      // Ensure trailing slash for /api/v1 routes (Django expects it)
+      {
+        source: "/api/v1/:path*/",
+        destination: `${privateApiBase}/:path*/`,
+      },
+      {
+        source: "/api/v1/:path*",
+        destination: `${privateApiBase}/:path*/`,
+      },
+
+      // Ensure trailing slash for /api routes (Django expects it)
+      {
+        source: "/api/:path*/",
+        destination: `${privateApiBase}/:path*/`,
+      },
+      {
+        source: "/api/:path*",
+        destination: `${privateApiBase}/:path*/`,
+      },
+
+    ];
+  },
 
   // ✅ DOCKER OPTIMIZATION: Enable standalone output
   output: 'standalone',

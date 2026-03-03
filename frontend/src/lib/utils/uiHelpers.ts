@@ -12,11 +12,11 @@ export const getImageUrl = (images: ProductImage[] | undefined): string => {
     if (!images || images.length === 0) return PLACEHOLDER_IMAGE_PATH;
     // Prefer an image with order=1 as the primary
     const primaryImage = images.find(img => img.order === 1);
-    if (primaryImage?.image_url) return primaryImage.image_url;
-    
+    if (primaryImage?.imageUrl) return primaryImage.imageUrl;
+
     // Fallback to the first valid image URL
-    const validImage = images.find(img => img.image_url);
-    return validImage?.image_url || PLACEHOLDER_IMAGE_PATH;
+    const validImage = images.find(img => img.imageUrl);
+    return validImage?.imageUrl || PLACEHOLDER_IMAGE_PATH;
 };
 
 /**

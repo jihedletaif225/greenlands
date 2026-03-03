@@ -48,7 +48,7 @@ export default async function HomePage() {
   // Create the simplified bestSellers array from the full product data
   const bestSellers = bestSellingProducts.slice(0, 4).map((product) => ({
     name: product.title,
-    image: product.images?.[0]?.image_url || '/placeholder.jpg',
+    image: product.images?.[0]?.imageUrl || '/placeholder.jpg',
     href: `/products/${product.slug}`,
   }));
 
@@ -60,7 +60,7 @@ export default async function HomePage() {
       items: categories.map((category) => ({
         name: category.name, // display name
         slug: category.slug, // ensure slug is available
-        image: category.image_url || `/images/${category.slug}.jpg`,
+        image: category.imageUrl || `/images/${category.slug}.jpg`,
         href: `/search?category=${category.slug}`,
       })),
     },

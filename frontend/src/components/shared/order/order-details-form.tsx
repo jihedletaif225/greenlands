@@ -13,13 +13,12 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
-import { Order } from '@/lib/actions/order.actions'
-import { cn, formatDateTime } from '@/lib/utils'
-import { formatAddress } from '@/utils/formatters'
+import { Order } from '@/types'
+import { cn, formatDateTime, formatAddress, formatCurrency } from '@/lib/utils'
 import { buttonVariants } from '@/components/ui/button'
 import ProductPrice from '../product/product-price'
 import ActionButton from '../action-button'
-import { isOrderPaid, getOrderStatusInfo } from '@/lib/order-status-utils'
+import { isOrderPaid, getOrderStatusInfo } from '@/lib/utils/order-status-utils'
 import { useOrderUpdates } from '@/hooks/use-order-updates'
 
 
@@ -98,11 +97,11 @@ export default function OrderDetailsForm({
         <Card>
           <CardContent className='p-4 gap-4'>
             <h2 className='text-xl pb-4'>Shipping Address</h2>
-            <p className="whitespace-pre-line">{formatAddress(localOrder.shipping_address)}</p>
+            <p className="whitespace-pre-line">{formatAddress(localOrder.shippingAddress)}</p>
 
             {isDelivered ? (
               <Badge>
-                Delivered at {formatDateTime(new Date(localOrder.updated_at)).dateTime}
+                Delivered at {formatDateTime(new Date(localOrder.updatedAt)).dateTime}
               </Badge>
             ) : (
               <div>
@@ -114,9 +113,9 @@ export default function OrderDetailsForm({
         <Card>
           <CardContent className='p-4 gap-4'>
             <h2 className='text-xl pb-4'>Payment Method</h2>
-            <p>{localOrder.payment_method}</p>
+            <p>{localOrder.paymentMethod}</p>
             {isPaid ? (
-              <Badge>Paid at {formatDateTime(new Date(localOrder.updated_at)).dateTime}</Badge>
+              <Badge>Paid at {formatDateTime(new Date(localOrder.updatedAt)).dateTime}</Badge>
             ) : (
               <Badge variant='destructive'>Not paid</Badge>
             )}
@@ -135,21 +134,21 @@ export default function OrderDetailsForm({
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {localOrder.items.map((item) => {
+                {localOrder.items?.map((item) => {
                   // Calculate price outside of the component to avoid hook rules violation
-                  const itemPrice = parseFloat(item.price);
-                  const displayPrice = item.product && typeof item.product === 'object' && item.product.current_price !== undefined
-                    ? parseFloat(item.product.current_price)
+                  const itemPrice = typeof item.price === 'string' ? parseFloat(item.price) : item.price;
+                  const displayPrice = item.productDetails && item.productDetails.currentPrice !== undefined
+                    ? item.productDetails.currentPrice
                     : itemPrice;
 
                   return (
                     <TableRow key={item.id}>
                       <TableCell>
                         <Link
-                          href={`/products/${item.product.id}`}
+                          href={`/products/${item.productDetails?.slug || item.product}`}
                           className='flex items-center'
                         >
-                          <span className='px-2'>{item.product_title}</span>
+                          <span className='px-2'>{item.productTitle}</span>
                         </Link>
                       </TableCell>
                       <TableCell>
@@ -163,7 +162,11 @@ export default function OrderDetailsForm({
                       </TableCell>
                     </TableRow>
                   );
-                })}
+                }) || (
+                    <TableRow>
+                      <TableCell colSpan={4} className="text-center">No items found.</TableCell>
+                    </TableRow>
+                  )}
               </TableBody>
             </Table>
           </CardContent>
@@ -178,12 +181,12 @@ export default function OrderDetailsForm({
               <div>
                 <ProductPrice price={(() => {
                   // Calculate total using current prices for display
-                  const total = localOrder.items.reduce((sum, item) => {
-                    let itemPrice = parseFloat(item.price); // Default to order price
+                  const total = (localOrder.items || []).reduce((sum, item) => {
+                    let itemPrice = typeof item.price === 'string' ? parseFloat(item.price) : item.price; // Default to order price
 
-                    // Use current_price if available (for display purposes)
-                    if (item.product && typeof item.product === 'object' && item.product.current_price !== undefined) {
-                      itemPrice = parseFloat(item.product.current_price);
+                    // Use currentPrice if available (for display purposes)
+                    if (item.productDetails && item.productDetails.currentPrice !== undefined) {
+                      itemPrice = item.productDetails.currentPrice;
                     }
 
                     return sum + (itemPrice * item.quantity);
@@ -194,7 +197,7 @@ export default function OrderDetailsForm({
               </div>
             </div>
 
-            {!isPaid && ['STRIPE', 'PAYPAL'].includes(localOrder.payment_method) && (
+            {!isPaid && ['STRIPE', 'PAYPAL'].includes(localOrder.paymentMethod) && (
               <Link
                 className={cn(buttonVariants(), 'w-full')}
                 href={`/checkout/${localOrder.id}`}
@@ -203,7 +206,7 @@ export default function OrderDetailsForm({
               </Link>
             )}
 
-            {isAdmin && !isPaid && localOrder.payment_method === 'COD' && (
+            {isAdmin && !isPaid && localOrder.paymentMethod === 'COD' && (
               <ActionButton
                 caption='Mark as paid'
                 action={handleMarkAsPaid}

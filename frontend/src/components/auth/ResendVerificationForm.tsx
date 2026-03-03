@@ -10,6 +10,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { CheckCircle, AlertCircle } from 'lucide-react';
+import { clientApi as api } from '@/lib/api/client';
 
 // --- Types ---
 type ResendApiErrorResponse = { error?: string; detail?: string; message?: string; email?: string[]; } | string;
@@ -17,7 +18,7 @@ type ResendSuccessResponse = { message?: string; };
 
 // --- Helper Function ---
 const parseApiError = (err: unknown): string => {
-     let errorMessage = "An unexpected error occurred. Please try again.";
+    let errorMessage = "An unexpected error occurred. Please try again.";
     if (axios.isAxiosError(err)) {
         const axiosError = err as AxiosError<ResendApiErrorResponse>;
         const data = axiosError.response?.data;
@@ -57,8 +58,7 @@ export default function ResendVerificationForm() {
 
         setIsLoading(true);
         try {
-            const resendUrl = `${process.env.NEXT_PUBLIC_API_URL}/auth/verify/resend/`;
-            const response = await axios.post<ResendSuccessResponse>(resendUrl, { email });
+            const response = await api.post<ResendSuccessResponse>('/auth/verify/resend/', { email });
             setSuccess(response.data.message || "If an account with this email exists and requires verification, a new link has been sent.");
             setEmail(''); // Clear email field on success
         } catch (err) {
@@ -77,7 +77,7 @@ export default function ResendVerificationForm() {
                     <AlertDescription>{success}</AlertDescription>
                 </Alert>
             )}
-            
+
             {error && (
                 <Alert variant="destructive">
                     <AlertCircle className="h-4 w-4" />
@@ -98,10 +98,10 @@ export default function ResendVerificationForm() {
                         className="bg-background border-border text-foreground"
                         placeholder="Enter your registration email"
                         value={email}
-                        onChange={(e) => { 
-                            setEmail(e.target.value); 
-                            setError(null); 
-                            setSuccess(null); 
+                        onChange={(e) => {
+                            setEmail(e.target.value);
+                            setError(null);
+                            setSuccess(null);
                         }}
                         required
                         disabled={isLoading}
@@ -113,9 +113,9 @@ export default function ResendVerificationForm() {
 
             {/* Submit Button */}
             {!success && (
-                <Button 
-                    type="submit" 
-                    disabled={isLoading} 
+                <Button
+                    type="submit"
+                    disabled={isLoading}
                     className="w-full bg-primary text-primary-foreground hover:bg-primary/90"
                 >
                     {isLoading ? 'Sending...' : 'Send New Verification Link'}

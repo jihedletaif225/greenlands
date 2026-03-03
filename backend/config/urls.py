@@ -20,7 +20,12 @@ from django.conf import settings # Import settings
 from django.conf.urls.static import static # Import static helper
 from .health import health_check # Import health check view
 
+from users.admin_views import download_db_backup, upload_db_backup
+
 urlpatterns = [
+    # Custom Admin Views (Must be before admin.site.urls)
+    path('admin/backup/', download_db_backup, name='admin_backup'),
+    path('admin/import/', upload_db_backup, name='admin_import'),
     path('admin/', admin.site.urls),
     path('api/v1/auth/', include('users.urls')),
     path('api/v1/', include('products.urls')),

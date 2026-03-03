@@ -10,8 +10,9 @@ import { Label } from '@/components/ui/label'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { AlertCircle, CheckCircle, Mail, Loader2 } from 'lucide-react'
 import Link from 'next/link'
-import api from '@/utils/axios'
+import { clientApi as api } from '@/lib/api/client'
 import { isAxiosError } from 'axios'
+import { API_ENDPOINTS } from '@/lib/api/endpoints'
 
 const resendVerificationSchema = z.object({
   email: z.string().email('Please enter a valid email address'),
@@ -36,7 +37,7 @@ export default function ResendVerificationForm() {
     setError(null)
 
     try {
-      await api.post('/auth/verify/resend/', {
+      await api.post(API_ENDPOINTS.AUTH.RESEND_VERIFICATION, {
         email: values.email,
       })
 
@@ -66,7 +67,7 @@ export default function ResendVerificationForm() {
     return (
       <div className="text-center space-y-4">
         <div className="flex justify-center">
-          <CheckCircle className="h-12 w-12 text-green-600" />
+          <CheckCircle className="h-12 w-12 text-brand-primary" />
         </div>
         <h3 className="text-xl font-semibold text-gray-900">Verification Email Sent!</h3>
         <p className="text-gray-600">
@@ -119,7 +120,7 @@ export default function ResendVerificationForm() {
               placeholder="Enter your email address"
               {...form.register('email')}
               disabled={isLoading}
-              className="pl-10 bg-white border-gray-300 text-gray-900 focus:border-green-500 focus:ring-green-500"
+              className="pl-10 bg-white border-gray-300 text-gray-900 focus:border-brand-primary focus:ring-brand-primary"
             />
           </div>
           {form.formState.errors.email && (
@@ -130,7 +131,7 @@ export default function ResendVerificationForm() {
         <Button
           type="submit"
           disabled={isLoading}
-          className="w-full bg-green-600 hover:bg-green-700 text-white"
+          className="w-full bg-brand-primary hover:bg-brand-secondary text-white"
         >
           {isLoading ? (
             <>
@@ -146,7 +147,7 @@ export default function ResendVerificationForm() {
       <div className="text-center">
         <p className="text-sm text-gray-600">
           Remember your password?{' '}
-          <Link href="/sign-in" className="font-medium text-green-600 hover:text-green-500">
+          <Link href="/sign-in" className="font-medium text-brand-primary hover:text-brand-secondary">
             Sign in instead
           </Link>
         </p>

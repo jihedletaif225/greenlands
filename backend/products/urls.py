@@ -16,10 +16,10 @@ urlpatterns = [
     path('categories/tree/', CategoryTreeView.as_view(), name='category-tree'),
     path('categories/<slug:slug>/', CategoryDetailView.as_view(), name='category-detail'),
     path('brands/', BrandListView.as_view(), name='brand-list'),
-    path('products/', ProductListCreateView.as_view(), name='product-list-create'),
-    path('products/<slug:slug>/', ProductDetailView.as_view(), name='product-detail'),
     path('products/stock-check/', ProductStockCheckView.as_view(), name='product-stock-check'),
     path('products/browsing-history/', BrowsingHistoryView.as_view(), name='product-browsing-history'),
+    path('products/', ProductListCreateView.as_view(), name='product-list-create'),
+    path('products/<slug:slug>/', ProductDetailView.as_view(), name='product-detail'),
     # --- Review endpoints ---
     path('products/<int:product_id>/reviews/', ProductReviewListCreateView.as_view(), name='product-reviews'),
     path('products/<int:product_id>/reviews/<int:pk>/', ProductReviewDetailView.as_view(), name='product-review-detail'),

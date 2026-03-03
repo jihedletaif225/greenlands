@@ -5,8 +5,8 @@ import { useRouter } from 'next/navigation';
 import useCartStore from '@/hooks/use-cart-store';
 import { useUser } from '@/components/providers/client-user-provider';
 import { useLanguage } from '@/contexts/LanguageContext';
-import { formatCurrency as formatCurrencyUtil } from '@/utils/currency';
-import api from '@/utils/axios';
+import { formatCurrency as formatCurrencyUtil } from '@/lib/utils';
+import { clientApi } from '@/lib/api/client';
 import { FiAlertCircle } from 'react-icons/fi';
 import Link from 'next/link';
 
@@ -33,15 +33,15 @@ const LOGIN_PATH = '/sign-in';
 
 // --- Helper Functions ---
 const getImageUrl = (images: ProductImage[] | undefined): string => {
-    const validImage = images?.find(img => img.image_url);
-    return validImage?.image_url || PLACEHOLDER_IMAGE_PATH;
+    const validImage = images?.find(img => img.imageUrl);
+    return validImage?.imageUrl || PLACEHOLDER_IMAGE_PATH;
 };
 
 // --- Component ---
 export default function CheckoutClient() {
     // --- Hooks ---
     const { items, clearCart } = useCartStore();
-    const { user, isAuthenticated, isLoading: isLoadingAuth } = useUser();
+    const { isAuthenticated, isLoading: isLoadingAuth } = useUser();
     const { currentCurrency } = useLanguage();
     const router = useRouter();
 
@@ -163,28 +163,28 @@ export default function CheckoutClient() {
 
         const orderPayload: OrderCreatePayload = {
             items: items.map(item => ({
-                product_id: item.product.id,
+                productId: item.product.id,
                 quantity: item.quantity,
             })),
-            shipping_address: shippingAddress,
-            billing_address: billingAddress,
-            payment_method: paymentMethod,
-            phone_number: phoneNumber, 
+            shippingAddress: shippingAddress,
+            billingAddress: billingAddress,
+            paymentMethod: paymentMethod,
+            phoneNumber: phoneNumber, 
         };
 
         console.log("Sending order payload:", JSON.stringify(orderPayload, null, 2));
 
         // --- API Call ---
         try {
-            const response = await api.post<OrderCreateResponse>('/orders/create/', orderPayload);
+            const response = await clientApi.post<OrderCreateResponse>('orders/create/', orderPayload);
             console.log("Order creation response:", response.data);
 
-            if (response.status === 201 && response.data?.order_id) {
-                const orderId = response.data.order_id;
+            if (response.status === 201 && response.data?.orderId) {
+                const orderId = response.data.orderId;
 
-                if (paymentMethod === 'STRIPE' && response.data.stripe_checkout_url) {
+                if (paymentMethod === 'STRIPE' && response.data.stripeCheckoutUrl) {
                     clearCart();
-                    window.location.href = response.data.stripe_checkout_url;
+                    window.location.href = response.data.stripeCheckoutUrl;
                 } else if (paymentMethod === 'COD') {
                     console.log(`COD Order ${orderId} created successfully.`);
                     clearCart();

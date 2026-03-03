@@ -1,12 +1,8 @@
-// frontend/src/hooks/use-order-updates.ts
-/**
- * Custom hook for real-time order updates and optimistic UI updates
- */
-'use client';
-
 import { useState, useEffect, useCallback } from 'react';
-import { Order } from '@/lib/actions/order.actions';
-import api from '@/utils/axios';
+import { Order, PaginatedResponse } from '@/types';
+import * as DTO from '@/types/api';
+import { clientApi as api } from '@/lib/api/client';
+import { mapOrderDTOToOrder } from '@/lib/api/mapping';
 
 interface UseOrderUpdatesOptions {
   orderId?: number;
@@ -36,16 +32,17 @@ export function useOrderUpdates({
   // Fetch order data
   const fetchOrder = useCallback(async (id: number) => {
     setState(prev => ({ ...prev, isLoading: true, error: null }));
-    
+
     try {
-      const response = await api.get<Order>(`/orders/${id}/`);
+      const response = await api.get<DTO.OrderDTO>(`orders/${id}/`);
+      const mappedOrder = mapOrderDTOToOrder(response.data);
       setState(prev => ({
         ...prev,
-        order: response.data,
+        order: mappedOrder,
         isLoading: false,
         lastUpdated: new Date(),
       }));
-      return response.data;
+      return mappedOrder;
     } catch (error: any) {
       const errorMessage = error.response?.data?.detail || 'Failed to fetch order';
       setState(prev => ({
@@ -59,7 +56,7 @@ export function useOrderUpdates({
 
   // Optimistic update for admin actions
   const updateOrderStatus = useCallback(async (
-    id: number, 
+    id: number,
     newStatus: string,
     action: 'mark-paid' | 'mark-delivered' | 'cancel'
   ) => {
@@ -68,28 +65,28 @@ export function useOrderUpdates({
       ...prev,
       order: prev.order ? {
         ...prev.order,
-        status: newStatus,
-        updated_at: new Date().toISOString(),
+        status: newStatus as any,
+        updatedAt: new Date().toISOString(),
       } : null,
     }));
 
     try {
       // Use the admin endpoint for status updates
-      await api.patch(`/admin/orders/${id}/`, {
+      await api.patch(`admin/orders/${id}/`, {
         status: newStatus
       });
-      
+
       // Fetch fresh data to confirm
       await fetchOrder(id);
-      
+
       return { success: true };
     } catch (error: any) {
       // Revert optimistic update on error
       await fetchOrder(id);
-      
+
       const errorMessage = error.response?.data?.detail || 'Failed to update order';
       setState(prev => ({ ...prev, error: errorMessage }));
-      
+
       return { success: false, error: errorMessage };
     }
   }, [fetchOrder]);
@@ -141,17 +138,18 @@ export function useOrderList(filters: {
 
   const fetchOrders = useCallback(async () => {
     setState(prev => ({ ...prev, isLoading: true, error: null }));
-    
+
     try {
-      const params = new URLSearchParams();
-      if (filters.page) params.append('page', filters.page.toString());
-      if (filters.status) params.append('status', filters.status);
-      if (filters.search) params.append('search', filters.search);
-      
-      const response = await api.get(`/orders/?${params.toString()}`);
-      
+      const response = await api.get<DTO.PaginatedResponse<DTO.OrderDTO>>(`orders/`, {
+        params: {
+          page: filters.page,
+          status: filters.status,
+          search: filters.search
+        }
+      });
+
       setState({
-        orders: response.data.results,
+        orders: response.data.results.map(mapOrderDTOToOrder),
         totalCount: response.data.count,
         totalPages: Math.ceil(response.data.count / 10),
         isLoading: false,

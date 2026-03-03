@@ -369,12 +369,20 @@ class AdminDashboardView(APIView):
     permission_classes = [IsAuthenticated, IsRole] # <-- CORRECTED
 
     def get(self, request):
-        # --- Your existing stats logic (looks correct) ---
+        print("DEBUG: AdminDashboardView.get started")
         try:
             # Get basic stats
+            print("DEBUG: Counting users...")
             total_users = User.objects.count()
+            print(f"DEBUG: Found {total_users} users")
+            
+            print("DEBUG: Counting products...")
             total_products = Product.objects.count() if Product else 0
+            print(f"DEBUG: Found {total_products} products")
+            
+            print("DEBUG: Counting orders...")
             total_orders = Order.objects.count() if Order else 0
+            print(f"DEBUG: Found {total_orders} orders")
             
             # Get recent activity (last 7 days)
             from django.utils import timezone
@@ -391,10 +399,11 @@ class AdminDashboardView(APIView):
                 'recent_users': recent_users,
                 'recent_orders': recent_orders,
             }
-            
+            print("DEBUG: AdminDashboardView.get finished successfully")
             return Response(stats)
         except Exception as e:
             logger.error(f"Error in admin dashboard: {e}")
+            print(f"DEBUG: AdminDashboardView.get error: {e}")
             return Response({"error": "Failed to load dashboard stats"}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
 

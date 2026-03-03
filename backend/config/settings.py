@@ -16,6 +16,7 @@ import os
 from decimal import Decimal
 import cloudinary
 import environ
+import dj_database_url
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 # BASE_DIR points to backend/ folder
@@ -119,6 +120,7 @@ INSTALLED_APPS = [
     'django_filters',
     'rest_framework_simplejwt',
     'rest_framework_simplejwt.token_blacklist',
+    'import_export',
 
     'django.contrib.admin',
     'django.contrib.auth',
@@ -159,7 +161,7 @@ ROOT_URLCONF = 'config.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [],
+        'DIRS': [BASE_DIR / 'templates'],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
@@ -174,62 +176,19 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'config.wsgi.application'
 
-# Database Configuration - Bulletproof approach
-# Priority: DATABASE_URL > Individual env vars > Defaults
-database_url = os.environ.get('DATABASE_URL')
-
-if database_url:
-    # Parse DATABASE_URL using django-environ
-    try:
-        DATABASES = {
-            'default': env.db('DATABASE_URL')
-        }
-        
-        # CRITICAL: Force ENGINE if parsing failed to detect it
-        if not DATABASES['default'].get('ENGINE'):
-            DATABASES['default']['ENGINE'] = 'django.db.backends.postgresql'
-            print("WARNING: DATABASE_URL parsed but ENGINE was missing. Forcing postgresql.")
-        
-        # Ensure other required fields exist with sensible defaults
-        DATABASES['default'].setdefault('NAME', os.environ.get('POSTGRES_DB', 'greenLands'))
-        DATABASES['default'].setdefault('USER', os.environ.get('POSTGRES_USER', 'postgres'))
-        DATABASES['default'].setdefault('PASSWORD', os.environ.get('POSTGRES_PASSWORD', ''))
-        DATABASES['default'].setdefault('HOST', os.environ.get('DATABASE_HOST', 'db'))
-        DATABASES['default'].setdefault('PORT', '5432')
-        
-    except Exception as e:
-        # If parsing completely fails, fall back to manual construction
-        print(f"WARNING: Failed to parse DATABASE_URL: {e}. Using fallback configuration.")
-        DATABASES = {
-            'default': {
-                'ENGINE': 'django.db.backends.postgresql',
-                'NAME': os.environ.get('POSTGRES_DB', os.environ.get('DB_NAME', 'greenLands')),
-                'USER': os.environ.get('POSTGRES_USER', os.environ.get('DB_USER', 'postgres')),
-                'PASSWORD': os.environ.get('POSTGRES_PASSWORD', os.environ.get('DB_PASSWORD', '')),
-                'HOST': os.environ.get('DATABASE_HOST', os.environ.get('DB_HOST', 'db')),
-                'PORT': os.environ.get('DB_PORT', '5432'),
-            }
-        }
-else:
-    # No DATABASE_URL: Use individual environment variables
-    # Try Docker-style vars first (POSTGRES_*), then fall back to DB_* vars
-    DATABASES = {
-        'default': {
-            'ENGINE': 'django.db.backends.postgresql',
-            'NAME': os.environ.get('POSTGRES_DB', os.environ.get('DB_NAME', 'greenLands')),
-            'USER': os.environ.get('POSTGRES_USER', os.environ.get('DB_USER', 'postgres')),
-            'PASSWORD': os.environ.get('POSTGRES_PASSWORD', os.environ.get('DB_PASSWORD', '')),
-            'HOST': os.environ.get('DATABASE_HOST', os.environ.get('DB_HOST', 'localhost')),
-            'PORT': os.environ.get('DB_PORT', '5432'),
-        }
-    }
+# Database Configuration - Twelve-Factor App approach
+# Using DATABASE_URL to configure the database in all environments.
+DATABASES = {
+    'default': dj_database_url.config(
+        default=env('DATABASE_URL', default=''),
+        conn_max_age=600,
+        conn_health_checks=True,
+    )
+}
 
 # Debug output in development
 if DEBUG:
-    print(f"Database Configuration: ENGINE={DATABASES['default'].get('ENGINE')}, "
-          f"HOST={DATABASES['default'].get('HOST')}, "
-          f"NAME={DATABASES['default'].get('NAME')}, "
-          f"USER={DATABASES['default'].get('USER')}")
+    print(f"✓ Database Configuration: {DATABASES['default'].get('ENGINE')} on {DATABASES['default'].get('HOST')}")
 # Password validation
 # https://docs.djangoproject.com/en/5.1/ref/settings/#auth-password-validators
 AUTH_PASSWORD_VALIDATORS = [

@@ -5,7 +5,7 @@
 import React, { useState, useEffect } from 'react';
 import axios, { AxiosError } from 'axios';
 import { useUser } from '@/components/providers/client-user-provider';
-import api from '@/utils/axios'; // Use the robust api instance from utils
+import { clientApi as api } from '@/lib/api/client';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Loader2, AlertCircle } from "lucide-react";
@@ -39,12 +39,12 @@ export default function VendorOrdersPage() {
             } catch (err) {
                 console.error("Error fetching vendor orders:", err);
                 let errorMessage = "Failed to fetch orders. Please try again.";
-                
+
                 if (axios.isAxiosError(err)) {
-                    const axiosError = err as AxiosError<{detail?: string}>;
+                    const axiosError = err as AxiosError<{ detail?: string }>;
                     errorMessage = axiosError.response?.data?.detail || errorMessage;
                 }
-                
+
                 setError(errorMessage);
             } finally {
                 setDataLoading(false);

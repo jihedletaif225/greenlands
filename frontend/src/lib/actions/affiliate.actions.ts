@@ -1,10 +1,12 @@
 'use server'
 
-import { getSession } from '@/lib/actions/auth.actions'
-import { getAccessToken } from '@/lib/utils/cookie-handler'
+import { getAccessToken, getSession } from '@/lib/actions/auth.actions'
 import { AffiliateApplication, AffiliateStatus } from '@/types'
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000/api/v1'
+import { serverApi as api } from '@/lib/api/server'
+import { API_ENDPOINTS } from '@/lib/api/endpoints';
+import { mapAffiliateStatsDTOToStats, mapAffiliateBalanceDTOToBalance, mapProductDTOToProduct } from '@/lib/api/mapping'
+import * as Domain from '@/types'
+import * as DTO from '@/types/api'
 
 export interface AffiliateApplicationForm {
   website_urls: string[]
@@ -18,7 +20,7 @@ export interface AffiliateApplicationForm {
 export async function getAffiliateStatus(): Promise<AffiliateStatus> {
   try {
     const user = await getSession()
-    
+
     if (!user) {
       return 'NONE'
     }
@@ -30,31 +32,16 @@ export async function getAffiliateStatus(): Promise<AffiliateStatus> {
 
     // Get access token from cookies for API call
     const accessToken = await getAccessToken()
-    
+
     if (!accessToken) {
       return 'NONE'
     }
 
-    // Make API call to get affiliate status
-    const response = await fetch(`${API_URL}/affiliates/status/`, {
-      headers: {
-        'Cookie': `access_token=${accessToken}`,
-      },
-      cache: 'no-store',
-    })
-
-    if (!response.ok) {
-      // If API call fails, fall back to user session data
-      return user.affiliate_status || 'NONE'
-    }
-
-    const data = await response.json()
-    return data.status || 'NONE'
+    const response = await api.get<{ status: AffiliateStatus }>(API_ENDPOINTS.AFFILIATE.STATUS)
+    return response.data.status || 'NONE'
   } catch (error) {
     console.error('Error fetching affiliate status:', error)
-    // Fall back to user session data
-    const currentUser = await getSession()
-    return currentUser?.affiliate_status || 'NONE'
+    return 'NONE'
   }
 }
 
@@ -85,91 +72,40 @@ export async function submitAffiliateApplication(formData: AffiliateApplicationF
 
     // Get access token from cookies
     const accessToken = await getAccessToken()
-    
+
     if (!accessToken) {
       return { error: 'Authentication required. Please log in again.' }
     }
 
-    // Test backend connectivity first
-    try {
-      const testResponse = await fetch(`${API_URL}/affiliates/status/`, {
-        method: 'GET',
-        headers: {
-          'Cookie': `access_token=${accessToken}`,
-        },
-      })
-      console.log('Backend connectivity test:', testResponse.status)
-    } catch (connectError) {
-      console.log('Backend connectivity failed:', connectError)
-      return { error: 'Cannot connect to backend server. Please ensure the Django server is running on http://localhost:8000' }
-    }
-
     // Make API call to backend
-    console.log('Submitting to:', `${API_URL}/affiliates/application/`)
-    console.log('Form data:', formData)
-    
-    const response = await fetch(`${API_URL}/affiliates/application/`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Cookie': `access_token=${accessToken}`,
-      },
-      body: JSON.stringify(formData),
-    })
+    await api.post(API_ENDPOINTS.AFFILIATE.APPLICATION, formData)
 
-    console.log('Response status:', response.status)
-    console.log('Response headers:', Object.fromEntries(response.headers.entries()))
-
-    if (!response.ok) {
-      const responseText = await response.text()
-      console.log('Error response text:', responseText)
-      
-      let errorData: Record<string, unknown> = {}
-      try {
-        errorData = JSON.parse(responseText) as Record<string, unknown>
-      } catch {
-        console.log('Could not parse error response as JSON')
-      }
-      
-      // Provide more specific error messages based on status code
-      let errorMessage = 'Failed to submit application.'
-      
-      if (response.status === 404) {
-        errorMessage = 'Backend service not found. Please ensure the Django server is running.'
-      } else if (response.status === 401) {
-        errorMessage = 'Authentication failed. Please log in again.'
-      } else if (response.status === 403) {
-        errorMessage = 'Permission denied. Please check your account status.'
-      } else if (response.status === 400) {
-        // Handle validation errors
-        if (Array.isArray(errorData.website_urls)) {
-          errorMessage = `Website URLs: ${errorData.website_urls.join(', ')}`
-        } else if (Array.isArray(errorData.traffic_source)) {
-          errorMessage = `Traffic Source: ${errorData.traffic_source.join(', ')}`
-        } else if (Array.isArray(errorData.phone_number)) {
-          errorMessage = `Phone Number: ${errorData.phone_number.join(', ')}`
-        } else if (Array.isArray(errorData.payee_name)) {
-          errorMessage = `Payee Name: ${errorData.payee_name.join(', ')}`
-        } else {
-          errorMessage = (errorData.error as string) || (errorData.detail as string) || (errorData.message as string) || 'Invalid form data.'
-        }
-      } else if (response.status >= 500) {
-        errorMessage = 'Server error. Please try again later or contact support.'
-      } else {
-        errorMessage = (errorData.error as string) || (errorData.detail as string) || (errorData.message as string) || 
-                      `Server error: ${response.status} ${response.statusText}`
-      }
-      
-      return { error: errorMessage }
+    return {
+      success: true,
+      message: 'Application submitted successfully. You will receive an email notification once reviewed.'
     }
-
-    return { 
-      success: true, 
-      message: 'Application submitted successfully. You will receive an email notification once reviewed.' 
-    }
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error submitting affiliate application:', error)
-    return { error: 'Network error. Please try again.' }
+    const errorData = error.response?.data
+    let errorMessage = 'Failed to submit application.'
+
+    if (error.response?.status === 404) {
+      errorMessage = 'Backend service not found. Please ensure the Django server is running.'
+    } else if (error.response?.status === 401) {
+      errorMessage = 'Authentication failed. Please log in again.'
+    } else if (error.response?.status === 403) {
+      errorMessage = 'Permission denied. Please check your account status.'
+    } else if (error.response?.status === 400) {
+      if (errorData) {
+        const details = Object.entries(errorData)
+          .map(([key, value]) => `${key}: ${Array.isArray(value) ? value.join(', ') : value}`)
+          .join('; ')
+        errorMessage = details || 'Invalid form data.'
+      }
+    } else if (error.response?.status && error.response.status >= 500) {
+      errorMessage = 'Server error. Please try again later or contact support.'
+    }
+    return { error: errorMessage }
   }
 }
 
@@ -177,35 +113,10 @@ export async function submitAffiliateApplication(formData: AffiliateApplicationF
 export async function getAffiliateApplication(): Promise<AffiliateApplication | null> {
   try {
     const user = await getSession()
-    
-    if (!user) {
-      return null
-    }
+    if (!user) return null
 
-    // Get access token from cookies
-    const accessToken = await getAccessToken()
-    
-    if (!accessToken) {
-      return null
-    }
-
-    // Make API call to get application details
-    const response = await fetch(`${API_URL}/affiliates/application/`, {
-      headers: {
-        'Cookie': `access_token=${accessToken}`,
-      },
-      cache: 'no-store',
-    })
-
-    if (!response.ok) {
-      if (response.status === 404) {
-        // No application found
-        return null
-      }
-      throw new Error('Failed to fetch application')
-    }
-
-    return await response.json()
+    const response = await api.get<DTO.AffiliateApplicationRequest>(API_ENDPOINTS.AFFILIATE.APPLICATION)
+    return response.data as unknown as AffiliateApplication
   } catch (error) {
     console.error('Error fetching affiliate application:', error)
     return null
@@ -216,4 +127,123 @@ export async function getAffiliateApplication(): Promise<AffiliateApplication | 
 export async function canAccessAffiliateFeatures(): Promise<boolean> {
   const status = await getAffiliateStatus()
   return status === 'APPROVED'
+}
+
+export async function getAffiliateDashboardData(
+  range: string = '30d'
+): Promise<{
+  stats: Domain.AffiliateStats | null
+  balance: Domain.AffiliateBalance | null
+  reports: {
+    summary: {
+      orderedItems: number
+      confirmedItems: number
+      clicks: number | null
+      conversionRate: number | null
+    }
+    rows: Array<{
+      reference: string
+      orderTotal: number
+      commissionRate: number
+      commissionAmount: number
+      status: string
+      productTitle: string
+      createdAt: string
+    }>
+  } | null
+  error: string | null
+}> {
+  try {
+    const [statsResponse, balanceResponse, reportsResponse] = await Promise.all([
+      api.get<DTO.AffiliateStatsDTO>(API_ENDPOINTS.AFFILIATE.DASHBOARD),
+      api.get<DTO.AffiliateBalanceDTO>(API_ENDPOINTS.AFFILIATE.BALANCE),
+      api.get<{
+        summary: {
+          ordered_items: number
+          confirmed_items: number
+          clicks: number | null
+          conversion_rate: number | null
+        }
+        rows: Array<{
+          reference: string
+          order_total: string | number
+          commission_rate: string | number
+          commission_amount: string | number
+          status: string
+          product_title: string
+          created_at: string
+        }>
+      }>(API_ENDPOINTS.AFFILIATE.REPORTS, { params: { range } }),
+    ])
+
+    return {
+      stats: mapAffiliateStatsDTOToStats(statsResponse.data),
+      balance: mapAffiliateBalanceDTOToBalance(balanceResponse.data),
+      reports: {
+        summary: {
+          orderedItems: reportsResponse.data.summary.ordered_items,
+          confirmedItems: reportsResponse.data.summary.confirmed_items,
+          clicks: reportsResponse.data.summary.clicks,
+          conversionRate: reportsResponse.data.summary.conversion_rate,
+        },
+        rows: reportsResponse.data.rows.map((row) => ({
+          reference: row.reference,
+          orderTotal: Number(row.order_total),
+          commissionRate: Number(row.commission_rate),
+          commissionAmount: Number(row.commission_amount),
+          status: row.status,
+          productTitle: row.product_title,
+          createdAt: row.created_at,
+        })),
+      },
+      error: null,
+    }
+  } catch (error: any) {
+    const errorMessage = error?.response?.data?.detail || 'Failed to load affiliate data'
+    return {
+      stats: null,
+      balance: null,
+      reports: null,
+      error: errorMessage,
+    }
+  }
+}
+
+export async function getAffiliateProducts(params: {
+  page?: number
+  pageSize?: number
+}): Promise<{
+  results: Domain.Product[]
+  hasMore: boolean
+  count: number
+  error: string | null
+}> {
+  const page = params.page ?? 1
+  const pageSize = params.pageSize ?? 20
+
+  try {
+    const response = await api.get<DTO.PaginatedResponse<DTO.ProductDTO>>(API_ENDPOINTS.PRODUCTS.BASE, {
+      params: {
+        affiliate_enabled: true,
+        page,
+        page_size: pageSize,
+      },
+    })
+
+    const results = response.data.results.map(mapProductDTOToProduct)
+    return {
+      results,
+      hasMore: !!response.data.next,
+      count: response.data.count,
+      error: null,
+    }
+  } catch (error: any) {
+    const errorMessage = error?.response?.data?.detail || 'Failed to load products.'
+    return {
+      results: [],
+      hasMore: false,
+      count: 0,
+      error: errorMessage,
+    }
+  }
 }

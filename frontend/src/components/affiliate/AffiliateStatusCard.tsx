@@ -35,7 +35,7 @@ const statusConfig = {
 
 export default function AffiliateStatusCard({ status, application }: Props) {
   const config = statusConfig[status as keyof typeof statusConfig]
-  
+
   if (!config) return null
 
   const Icon = config.icon
@@ -51,7 +51,7 @@ export default function AffiliateStatusCard({ status, application }: Props) {
         <CardTitle className="text-2xl">{config.title}</CardTitle>
         <p className="text-gray-600">{config.description}</p>
       </CardHeader>
-      
+
       <CardContent className="space-y-6">
         <div className="flex justify-center">
           <Badge variant="secondary" className={config.color}>
@@ -65,24 +65,24 @@ export default function AffiliateStatusCard({ status, application }: Props) {
               <div>
                 <span className="font-medium text-gray-700">Applied:</span>
                 <p className="text-gray-600">
-                  {new Date(application.applied_at).toLocaleDateString()}
+                  {new Date(application.appliedAt).toLocaleDateString()}
                 </p>
               </div>
-              
-              {application.reviewed_at && (
+
+              {application.reviewedAt && (
                 <div>
                   <span className="font-medium text-gray-700">Reviewed:</span>
                   <p className="text-gray-600">
-                    {new Date(application.reviewed_at).toLocaleDateString()}
+                    {new Date(application.reviewedAt).toLocaleDateString()}
                   </p>
                 </div>
               )}
             </div>
 
-            {application.rejection_reason && (
+            {application.rejectionReason && (
               <div className="p-4 bg-red-50 rounded-lg">
                 <h4 className="font-medium text-red-800 mb-2">Rejection Reason:</h4>
-                <p className="text-red-700 text-sm">{application.rejection_reason}</p>
+                <p className="text-red-700 text-sm">{application.rejectionReason}</p>
               </div>
             )}
 
@@ -98,11 +98,11 @@ export default function AffiliateStatusCard({ status, application }: Props) {
         <div className="flex justify-center space-x-4">
           {status === 'PENDING' && (
             <p className="text-sm text-gray-600 text-center">
-              We typically review applications within 2-3 business days. 
+              We typically review applications within 2-3 business days.
               You'll receive an email notification once your application is processed.
             </p>
           )}
-          
+
           {status === 'APPROVED' && (
             <Button asChild>
               <Link href="/account/affiliate/dashboard">
@@ -110,7 +110,7 @@ export default function AffiliateStatusCard({ status, application }: Props) {
               </Link>
             </Button>
           )}
-          
+
           {status === 'REJECTED' && (
             <Button asChild variant="outline">
               <Link href="/affiliate/apply">

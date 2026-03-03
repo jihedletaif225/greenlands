@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useLanguage } from '@/contexts/LanguageContext'
-import { getCurrencySymbol } from '@/utils/currency'
+import { getCurrencySymbol } from '@/lib/utils'
 import { getFilterUrl } from '@/lib/utils'
 import { useTranslations } from 'next-intl'
 

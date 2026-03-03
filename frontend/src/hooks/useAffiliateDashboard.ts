@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useUser } from '@/components/providers/client-user-provider';
-import api from '@/utils/axios';
-import { API_ENDPOINTS } from '@/lib/constants';
+import { clientApi as api } from '@/lib/api/client';
+import { API_ENDPOINTS } from '@/lib/api/endpoints';
 
 interface PayoutRequest {
     id: number;
@@ -46,31 +46,42 @@ export const useAffiliateDashboard = (): UseAffiliateDashboardReturn => {
     const [error, setError] = useState<string | null>(null);
 
     const fetchData = useCallback(async () => {
-        if (!isAuthenticated || !user?.affiliate_code) {
+        if (!isAuthenticated) {
             setError('Authentication required');
             return;
         }
 
+        console.log('[useAffiliateDashboard] Fetching affiliate data...');
+        console.log('[useAffiliateDashboard] API Endpoints:', {
+            balance: API_ENDPOINTS.AFFILIATE.BALANCE,
+            payoutRequests: API_ENDPOINTS.AFFILIATE.PAYOUT_REQUESTS
+        });
+
         setIsLoading(true);
         setError(null);
-        
+
         try {
             const [balanceResponse, requestsResponse] = await Promise.all([
                 api.get<AffiliateBalance>(API_ENDPOINTS.AFFILIATE.BALANCE),
                 api.get<PayoutRequest[]>(API_ENDPOINTS.AFFILIATE.PAYOUT_REQUESTS)
             ]);
-            
+
+            console.log('[useAffiliateDashboard] Balance response:', balanceResponse.data);
+            console.log('[useAffiliateDashboard] Payout requests response:', requestsResponse.data);
+
             setAffiliateBalance(balanceResponse.data);
             setPayoutRequests(requestsResponse.data);
         } catch (err: unknown) {
-            console.error('Error fetching affiliate data:', err);
-            const errorResponse = err as { response?: { data?: { detail?: string } } };
+            console.error('[useAffiliateDashboard] Error fetching affiliate data:', err);
+            const errorResponse = err as { response?: { data?: { detail?: string }, status?: number } };
+            console.error('[useAffiliateDashboard] Error status:', errorResponse?.response?.status);
+            console.error('[useAffiliateDashboard] Error data:', errorResponse?.response?.data);
             const errorMessage = errorResponse?.response?.data?.detail || 'Failed to load affiliate data';
             setError(errorMessage);
         } finally {
             setIsLoading(false);
         }
-    }, [isAuthenticated, user?.affiliate_code]);
+    }, [isAuthenticated]);
 
     useEffect(() => {
         if (!authLoading) {

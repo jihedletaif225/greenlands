@@ -3,7 +3,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
-import localFont from 'next/font/local';
 import "./globals.css";
 import { getDirection } from '@/i18n-config'
 
@@ -26,30 +25,13 @@ import AffiliateTracker from "@/components/AffiliateTracker";
 // Performance Components
 import RoutePrefetcher from "@/components/shared/route-prefetcher";
 
-// Local font - Docker-safe, no network dependency
-const inter = localFont({
-  src: [
-    {
-      path: '../../assets/fonts/Inter-Regular.woff2',
-      weight: '400',
-      style: 'normal',
-    },
-    {
-      path: '../../assets/fonts/Inter-Bold.woff2',
-      weight: '700',
-      style: 'normal',
-    },
-  ],
-  variable: '--font-inter',
-  display: 'swap',
-});
+import { BRAND, ROUTES } from "@/lib/constants";
 
 export const metadata: Metadata = {
-  title: "Ecom Affiliate Platform",
-  description: "Your platform description",
-  // Preload critical resources
+  title: BRAND.NAME,
+  description: BRAND.DESCRIPTION,
   other: {
-    'theme-color': '#22c55e',
+    'theme-color': '#0b7b3c', // GreenLands Primary
   },
 };
 
@@ -59,15 +41,7 @@ export const viewport = {
   maximumScale: 1,
 };
 
-// Critical routes to prefetch
-const criticalRoutes = [
-  '/account/customer/orders',
-  '/cart',
-  '/search',
-  '/products',
-  '/sign-in',
-  '/sign-up'
-]
+// Handled via ROUTES_CONFIG
 
 import { NextIntlClientProvider, hasLocale } from 'next-intl';
 import { notFound } from 'next/navigation';
@@ -107,7 +81,7 @@ export default async function LocaleLayout({ children, params }: Props) {
         {/* Remove logo preload - it's not critical and causes warnings */}
         {/* <link rel="preload" href="/icons/logo.svg" as="image" type="image/svg+xml" /> */}
       </head>
-      <body className={`${inter.variable} font-sans bg-gray-50 text-gray-900`} suppressHydrationWarning>
+      <body className="antialiased" suppressHydrationWarning>
         <ColorProvider
           attribute="class"
           // defaultTheme="system"
@@ -119,7 +93,7 @@ export default async function LocaleLayout({ children, params }: Props) {
             <UserProvider>
               <Suspense fallback={null}>
                 <AffiliateTracker />
-                <RoutePrefetcher routes={criticalRoutes} />
+                <RoutePrefetcher routes={ROUTES.CRITICAL_ROUTES as unknown as string[]} />
               </Suspense>
               <NextIntlClientProvider locale={locale} messages={messages}>
                 <div className='flex flex-col min-h-screen' suppressHydrationWarning>

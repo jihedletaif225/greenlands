@@ -5,7 +5,7 @@ import { getSession } from '@/lib/actions/auth.actions'
 import Menu from '@/components/shared/header/menu'
 import Search from '@/components/shared/header/search'
 import Sidebar from '@/components/shared/header/sidebar'
-import { BRAND_CONFIG } from '@/lib/constants'
+import { BRAND, ROUTES } from '@/lib/constants'
 import { getTranslations } from 'next-intl/server'
 
 export default async function Header() {
@@ -14,21 +14,13 @@ export default async function Header() {
   const user = await getSession()
   const t = await getTranslations('Header')
 
-  // Base menu items for secondary nav
-  const baseMenuItems = [
-    { id: 'Today\'s Deal', href: '/search?tag=todays-deal' },
-    { id: 'New Arrivals', href: '/search?tag=new-arrival' },
-    { id: 'Featured Products', href: '/search?tag=featured' },
-    { id: 'Best Sellers', href: '/search?tag=best-seller' },
-  ]
-
-  // Add affiliate-related menu items based on user status
-  const headerMenuItems = [...baseMenuItems]
+  // Base menu items from central constants
+  const headerMenuItems: { id: string; href: string }[] = [...ROUTES.HEADER_MENU_ITEMS]
 
   if (user) {
     if (user.role === 'AFFILIATE') {
       headerMenuItems.splice(4, 0, { id: 'Affiliate Dashboard', href: '/account/affiliate/dashboard' })
-    } else if (!user.affiliate_status || user.affiliate_status === 'NONE') {
+    } else if (!user.affiliateStatus || user.affiliateStatus === 'NONE') {
       headerMenuItems.splice(4, 0, { id: 'Become an Affiliate', href: '/affiliate/apply' })
     }
   } else {
@@ -49,14 +41,15 @@ export default async function Header() {
                 href='/'
                 className='flex items-center gap-2 hover:outline hover:outline-1 hover:outline-white p-1 rounded-sm transition-all duration-150'
               >
-                <img
-                  src={`${BRAND_CONFIG.LOGO_WHITE}?v=${new Date().getTime()}`}
-                  width={32}
-                  height={32}
-                  alt={`${BRAND_CONFIG.NAME} logo`}
-                  className='w-8 h-8'
+                <Image
+                  src={BRAND.LOGO_WHITE}
+                  width={34}
+                  height={34}
+                  alt={`${BRAND.NAME} logo`}
+                  className='w-8 h-8 object-contain'
+                  priority
                 />
-                <span className='font-bold text-xl hidden sm:block'>{BRAND_CONFIG.NAME}</span>
+                <span className='font-bold text-xl hidden sm:block'>{BRAND.NAME}</span>
               </Link>
             </div>
 

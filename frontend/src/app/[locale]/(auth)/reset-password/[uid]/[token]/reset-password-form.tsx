@@ -10,7 +10,7 @@ import { Label } from '@/components/ui/label'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { AlertCircle, CheckCircle, Eye, EyeOff, Lock } from 'lucide-react'
 import { useRouter } from 'next/navigation'
-import api from '@/utils/axios'
+import { clientApi as api } from '@/lib/api/client'
 import { isAxiosError } from 'axios'
 
 // Password validation function
@@ -19,7 +19,7 @@ const validatePassword = (password: string) => {
   const hasLowercase = /[a-z]/.test(password);
   const hasNumber = /\d/.test(password);
   const hasMinLength = password.length >= 8;
-  
+
   return {
     isValid: hasUppercase && hasLowercase && hasNumber && hasMinLength,
     hasUppercase,
@@ -76,7 +76,7 @@ export default function ResetPasswordForm({ uid, token }: ResetPasswordFormProps
 
       setSuccess(true)
       setError(null)
-      
+
       // Redirect to sign-in after 3 seconds
       setTimeout(() => {
         router.push('/sign-in?message=password-reset-success')
@@ -92,7 +92,7 @@ export default function ResetPasswordForm({ uid, token }: ResetPasswordFormProps
         } else if (responseData?.message) {
           errorMessage = responseData.message
         } else if (responseData?.new_password) {
-          errorMessage = Array.isArray(responseData.new_password) 
+          errorMessage = Array.isArray(responseData.new_password)
             ? responseData.new_password.join(', ')
             : responseData.new_password
         }
@@ -109,7 +109,7 @@ export default function ResetPasswordForm({ uid, token }: ResetPasswordFormProps
     return (
       <div className="text-center space-y-4">
         <div className="flex justify-center">
-          <CheckCircle className="h-12 w-12 text-green-600" />
+          <CheckCircle className="h-12 w-12 text-brand-primary" />
         </div>
         <h3 className="text-xl font-semibold text-gray-900">Password Reset Successful!</h3>
         <p className="text-gray-600">
@@ -121,7 +121,7 @@ export default function ResetPasswordForm({ uid, token }: ResetPasswordFormProps
         <div className="pt-4">
           <Button
             onClick={() => router.push('/sign-in')}
-            className="w-full bg-green-600 hover:bg-green-700 text-white"
+            className="w-full bg-brand-primary hover:bg-brand-secondary text-white"
           >
             Go to Sign In
           </Button>
@@ -152,7 +152,7 @@ export default function ResetPasswordForm({ uid, token }: ResetPasswordFormProps
               placeholder="Enter your new password"
               {...form.register('new_password')}
               disabled={isLoading}
-              className="pl-10 pr-10 bg-white border-gray-300 text-gray-900 focus:border-green-500 focus:ring-green-500"
+              className="pl-10 pr-10 bg-white border-gray-300 text-gray-900 focus:border-brand-primary focus:ring-brand-primary"
             />
             <button
               type="button"
@@ -179,7 +179,7 @@ export default function ResetPasswordForm({ uid, token }: ResetPasswordFormProps
               placeholder="Confirm your new password"
               {...form.register('confirm_password')}
               disabled={isLoading}
-              className="pl-10 pr-10 bg-white border-gray-300 text-gray-900 focus:border-green-500 focus:ring-green-500"
+              className="pl-10 pr-10 bg-white border-gray-300 text-gray-900 focus:border-brand-primary focus:ring-brand-primary"
             />
             <button
               type="button"

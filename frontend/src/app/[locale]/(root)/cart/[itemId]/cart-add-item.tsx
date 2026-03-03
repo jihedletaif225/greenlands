@@ -11,7 +11,7 @@ import { notFound } from 'next/navigation'
 // import useSettingStore from '@/hooks/use-setting-store'
 import { useTranslations } from 'next-intl'
 import useCartStore from '@/hooks/use-cart-store'
-import { SHIPPING_CONFIG } from '@/lib/constants'
+import { SHIPPING } from '@/lib/constants'
 
 export default function CartAddItem({ itemId }: { itemId: string }) {
   // const {
@@ -64,12 +64,12 @@ export default function CartAddItem({ itemId }: { itemId: string }) {
           <CardContent className='p-4 h-full'>
             <div className='grid grid-cols-1 lg:grid-cols-2 gap-4'>
               <div className='flex justify-center items-center'>
-                {itemsPrice < SHIPPING_CONFIG.FREE_SHIPPING_MIN_PRICE ? (
+                {itemsPrice < SHIPPING.FREE_SHIPPING_MIN_PRICE ? (
                   <div className='text-center '>
-                     {t('Cart.Add')}{' '}
+                    {t('Cart.Add')}{' '}
                     <span className='text-green-700'>
                       <ProductPrice
-                        price={SHIPPING_CONFIG.FREE_SHIPPING_MIN_PRICE - itemsPrice}
+                        price={SHIPPING.FREE_SHIPPING_MIN_PRICE - itemsPrice}
                         plain
                       />
                     </span>{' '}
@@ -107,7 +107,7 @@ export default function CartAddItem({ itemId }: { itemId: string }) {
                     'rounded-full w-full'
                   )}
                 >
-                {t('Cart.Go to Cart')}
+                  {t('Cart.Go to Cart')}
                 </Link>
               </div>
             </div>

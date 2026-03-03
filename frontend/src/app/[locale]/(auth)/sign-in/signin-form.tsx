@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useTransition } from 'react';
 import { useUser } from '@/components/providers/client-user-provider';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -23,6 +23,7 @@ export default function SignInForm({ nextPath }: SignInFormProps) {
   const t = useTranslations('Auth');
   const auth = useUser();
   const { formAction, error, isPending } = auth.useLoginForm();
+  const [, startTransition] = useTransition();
   const router = useRouter();
 
   const signInSchema = z.object({
@@ -72,7 +73,7 @@ export default function SignInForm({ nextPath }: SignInFormProps) {
     form.setValue(field, event.currentTarget.value);
   };
 
-  const onSubmit = async (values: SignInFormData) => {
+  const onSubmit = (values: SignInFormData) => {
     const formData = new FormData();
     formData.append('username', values.username);
     formData.append('password', values.password);
@@ -80,7 +81,9 @@ export default function SignInForm({ nextPath }: SignInFormProps) {
       formData.append('callbackUrl', nextPath);
     }
 
-    formAction(formData);
+    startTransition(() => {
+      formAction(formData);
+    });
   };
 
   return (

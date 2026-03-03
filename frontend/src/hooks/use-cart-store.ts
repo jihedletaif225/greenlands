@@ -16,7 +16,7 @@ interface CartState {
 const initialState: CartItem[] = [];
 
 const generateCartItemId = (item: AddToCartPayload) => {
-  return `${item.product_id}-${item.size ?? ''}-${item.color ?? ''}`;
+  return `${item.productId}-${item.size ?? ''}-${item.color ?? ''}`;
 };
 
 const useCartStore = create(
@@ -39,51 +39,50 @@ const useCartStore = create(
         }
         const updatedItems = existItem
           ? get().items.map((x) =>
-              x.id === id ? { ...x, quantity: x.quantity + quantity } : x
-            )
+            x.id === id ? { ...x, quantity: x.quantity + quantity } : x
+          )
           : [
-              ...get().items,
-              {
-                id,
-                product: {
-                  id: item.product_id,
-                  title: item.name,
-                  slug: item.slug,
-                  price: item.price,
-                  sale_price: undefined,
-                  current_price: item.price,
-                  effective_price: item.price,
-                  stock: item.stock,
-                  vendor: 0,
-                  description: '',
-                  sku: item.sku ?? null,
-                  affiliate_enabled: false,
-                  tags: [],
-                  category: { id: 0, name: item.category, slug: item.category.toLowerCase(), image_url: null },
-                  brand: null,
-                  images: [{ id: 0, image: '', image_url: item.image, alt_text: item.name, order: 0 }],
-                  sizes: item.size ? [item.size] : [],
-                  colors: item.color ? [item.color] : [],
-                  weight: null,
-                  length: null,
-                  width: null,
-                  height: null,
-                  is_active: true,
-                  avg_rating: 0,
-                  reviews_count: 0,
-                  created_at: '',
-                  updated_at: '',
-                  affiliate_commission_rate: null,
-                },
-                quantity,
+            ...get().items,
+            {
+              id,
+              product: {
+                id: item.productId,
+                title: item.name,
+                slug: item.slug,
                 price: item.price,
-                name: item.name,
-                image: item.image,
-                size: item.size,
-                color: item.color,
+                salePrice: undefined,
+                currentPrice: item.price,
+                stock: item.stock,
+                vendorId: 0,
+                description: '',
                 sku: item.sku ?? null,
+                affiliateEnabled: false,
+                tags: [],
+                category: { id: 0, name: item.category, slug: item.category.toLowerCase(), imageUrl: null, isParent: false, isChild: false },
+                brand: null,
+                images: [{ id: 0, image: '', imageUrl: item.image, altText: item.name, order: 0 }],
+                sizes: item.size ? [item.size] : [],
+                colors: item.color ? [item.color] : [],
+                weight: null,
+                length: null,
+                width: null,
+                height: null,
+                isActive: true,
+                avgRating: 0,
+                reviewsCount: 0,
+                createdAt: '',
+                updatedAt: '',
+                affiliateCommissionRate: null,
               },
-            ];
+              quantity,
+              price: item.price,
+              name: item.name,
+              image: item.image,
+              size: item.size,
+              color: item.color,
+              sku: item.sku ?? null,
+            },
+          ];
         set({ items: updatedItems });
         console.log('[addItem] updated items:', updatedItems);
         return id;

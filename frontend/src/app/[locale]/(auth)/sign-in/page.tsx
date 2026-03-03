@@ -4,7 +4,6 @@ import Link from 'next/link';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import SeparatorWithOr from '@/components/shared/separator-or';
-import { BRAND_CONFIG } from '@/lib/constants';
 import SignInForm from './signin-form';
 import { useTranslations } from 'next-intl';
 import { getTranslations } from 'next-intl/server';

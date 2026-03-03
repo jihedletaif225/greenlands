@@ -69,6 +69,9 @@ export const BRAND_CONFIG = {
   ACCENT_HOVER: '#16a34a', // Darker green on hover
 } as const;
 
+// Newer modules import `BRAND`; keep both names valid.
+export const BRAND = BRAND_CONFIG;
+
 // Payout Configuration
 export const PAYOUT_CONFIG = {
   MINIMUM_AMOUNT: 50,
@@ -80,6 +83,9 @@ export const PAYOUT_CONFIG = {
   ],
 } as const;
 
+// Alias for modules importing the newer name.
+export const PAYOUT = PAYOUT_CONFIG;
+
 // Status Configuration
 export const STATUS_CONFIG = {
   PENDING: { variant: 'secondary' as const, text: 'Pending', icon: 'Clock' },
@@ -87,6 +93,9 @@ export const STATUS_CONFIG = {
   PAID: { variant: 'default' as const, text: 'Paid', icon: 'DollarSign' },
   REJECTED: { variant: 'destructive' as const, text: 'Rejected', icon: 'XCircle' },
 } as const;
+
+// Alias for modules importing the newer name.
+export const STATUS = STATUS_CONFIG;
 
 // Status Explanations
 export const STATUS_EXPLANATIONS = {
@@ -100,3 +109,84 @@ export const STATUS_EXPLANATIONS = {
 export const SHIPPING_CONFIG = {
   FREE_SHIPPING_MIN_PRICE: 500,
 } as const; 
+
+// Newer modules import `SHIPPING`; keep both names valid.
+export const SHIPPING = SHIPPING_CONFIG;
+
+// Used by the locale layout/header prefetch setup.
+export const ROUTES = {
+  CRITICAL_ROUTES: [
+    '/account/customer/orders',
+    '/cart',
+    '/search',
+    '/products',
+    '/sign-in',
+    '/sign-up',
+  ],
+  HEADER_MENU_ITEMS: [
+    { id: "Today's Deal", href: '/search?tag=todays-deal' },
+    { id: 'New Arrivals', href: '/search?tag=new-arrival' },
+    { id: 'Featured Products', href: '/search?tag=featured' },
+    { id: 'Best Sellers', href: '/search?tag=best-seller' },
+  ],
+} as const;
+
+// Checkout metadata kept in existing constants file (no new config files).
+export const CHECKOUT = {
+  DEFAULT_COUNTRY: 'Tunisia',
+  GOVERNORATES_BY_COUNTRY: {
+    Tunisia: [
+      'Ariana',
+      'Beja',
+      'Ben Arous',
+      'Bizerte',
+      'Gabes',
+      'Gafsa',
+      'Jendouba',
+      'Kairouan',
+      'Kasserine',
+      'Kebili',
+      'Kef',
+      'Mahdia',
+      'Manouba',
+      'Medenine',
+      'Monastir',
+      'Nabeul',
+      'Sfax',
+      'Sidi Bouzid',
+      'Siliana',
+      'Sousse',
+      'Tataouine',
+      'Tozeur',
+      'Tunis',
+      'Zaghouan',
+    ],
+  },
+  FEATURES: {
+    ENABLE_STRIPE: false,
+    ENABLE_COD: true,
+  },
+  PAYMENT_METHODS: [
+    {
+      value: 'COD',
+      icon: 'shoppingCart',
+      enabled: true,
+    },
+    {
+      value: 'STRIPE',
+      icon: 'creditCard',
+      enabled: false,
+    },
+  ],
+} as const;
+
+// Pagination defaults (shared across admin/affiliate pages)
+export const PAGINATION = {
+  PAGE_SIZE: 20,
+  PRODUCTS_PER_PAGE: 20,
+} as const;
+
+// UI defaults used across admin tables and filters.
+export const UI = {
+  DEBOUNCE_TIME: 300,
+} as const;

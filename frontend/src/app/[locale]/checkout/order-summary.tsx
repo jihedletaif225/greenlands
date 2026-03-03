@@ -1,4 +1,3 @@
-
 // src/app/checkout/order-summary.tsx
 import React from 'react';
 import Link from 'next/link';
@@ -12,8 +11,8 @@ import { ProductImage, PaymentMethod } from '@/types';
 const PLACEHOLDER_IMAGE_PATH = '/images/placeholder.png';
 
 const getImageUrl = (images: ProductImage[] | undefined): string => {
-  const validImage = images?.find(img => img.image_url);
-  return validImage?.image_url || PLACEHOLDER_IMAGE_PATH;
+  const validImage = images?.find(img => img.imageUrl);
+  return validImage?.imageUrl || PLACEHOLDER_IMAGE_PATH;
 };
 
 interface OrderSummaryProps {
@@ -44,22 +43,20 @@ export default function OrderSummary({
         <CardContent className="p-6">
           {/* Cart Items */}
           <div className="space-y-4 mb-6 max-h-64 overflow-y-auto">
-            {items.map(({ product, quantity }, index) => {
+            {items.map(({ product, quantity }) => {
               const itemHasStockIssue = quantity > product.stock;
-              // ✅ FIX: Use index + product.id to ensure unique keys
-              const uniqueKey = `${product.id}-${index}`;
               return (
-                <div key={uniqueKey} className={`flex items-center space-x-3 p-3 rounded-lg ${itemHasStockIssue ? 'bg-yellow-50 border border-yellow-200' : 'bg-muted'}`}>
+                <div key={product.id} className={`flex items-center space-x-3 p-3 rounded-lg ${itemHasStockIssue ? 'bg-yellow-50 border border-yellow-200' : 'bg-muted'}`}>
                   <div className="flex-shrink-0 w-16 h-16 relative rounded-lg border border-border overflow-hidden bg-background">
                     <Image
                       src={getImageUrl(product.images)}
                       alt={product.title}
-                      fill 
-                      sizes="64px" 
+                      fill
+                      sizes="64px"
                       className="object-contain p-1"
-                      onError={(e) => { 
+                      onError={(e) => {
                         const target = e.target as HTMLImageElement;
-                        target.src = PLACEHOLDER_IMAGE_PATH; 
+                        target.src = PLACEHOLDER_IMAGE_PATH;
                       }}
                     />
                   </div>
@@ -123,12 +120,12 @@ export default function OrderSummary({
                   Processing...
                 </div>
               ) : (
-                paymentMethod === 'STRIPE' 
-                  ? 'Place Order & Proceed to Payment' 
+                paymentMethod === 'STRIPE'
+                  ? 'Place Order & Proceed to Payment'
                   : 'Place Order (Cash on Delivery)'
               )}
             </Button>
-            
+
             {hasStockIssue && !isLoading && (
               <p className="mt-2 text-xs text-center text-destructive">Cannot proceed due to stock issues</p>
             )}
@@ -136,8 +133,8 @@ export default function OrderSummary({
 
           {/* Return to Cart */}
           <div className="mt-4 text-center">
-            <Link 
-              href="/cart" 
+            <Link
+              href="/cart"
               className="text-sm text-primary hover:text-primary/80 font-medium transition-colors"
             >
               Return to Cart

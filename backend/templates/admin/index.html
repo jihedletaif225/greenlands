@@ -1,0 +1,43 @@
+{% extends "admin/index.html" %}
+{% load i18n static %}
+
+{% block sidebar %}
+<div class="module" style="margin-bottom: 20px;">
+    <table style="width: 100%;">
+        <caption>
+            <a href="#" class="section" title="Models in the System Data application">System Data</a>
+        </caption>
+        <tbody>
+            <!-- Export Section -->
+            <tr class="model-group">
+                <th scope="row">
+                    <a href="{% url 'admin_backup' %}">Backup Full Database</a>
+                </th>
+                <td>
+                    <a href="{% url 'admin_backup' %}" class="addlink" style="color: var(--body-fg);">Download JSON</a>
+                </td>
+            </tr>
+
+            <!-- Import Section -->
+            <tr class="model-group">
+                <th scope="row" style="vertical-align: middle;">
+                    Restore Database
+                </th>
+                <td>
+                    <form action="{% url 'admin_import' %}" method="post" enctype="multipart/form-data"
+                        style="display: flex; align-items: center; gap: 8px;">
+                        {% csrf_token %}
+                        <label for="backup_file" class="button"
+                            style="cursor: pointer; font-size: 11px; padding: 4px 8px; height: auto; line-height: 1.2;">
+                            📂 Select File
+                        </label>
+                        <input type="file" name="backup_file" id="backup_file" accept=".json" required
+                            style="display: none;" onchange="this.form.submit();">
+                    </form>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+{{ block.super }}
+{% endblock %}

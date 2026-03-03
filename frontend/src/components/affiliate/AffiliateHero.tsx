@@ -33,8 +33,8 @@ export default function AffiliateHero() {
           </div>
 
           <div className="text-center">
-            <div className="bg-[var(--amazon-orange)]/10 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
-              <Users className="w-8 h-8 text-[var(--amazon-orange)]" />
+            <div className="bg-brand-primary/10 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+              <Users className="w-8 h-8 text-brand-primary" />
             </div>
             <h3 className="text-xl font-bold amazon-text-primary mb-2">Dedicated Support</h3>
             <p className="amazon-text-secondary">Get help from our affiliate success team</p>

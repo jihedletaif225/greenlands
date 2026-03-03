@@ -3,11 +3,10 @@
 
 import React, { useState, useEffect, useCallback } from 'react';
 import { useUser } from '@/components/providers/client-user-provider';
-import api from '@/utils/axios';
+import { clientApi as api } from '@/lib/api/client';
 import axios, { AxiosError } from 'axios';
 import { toast } from 'sonner';
-import { formatCurrency } from '@/utils/currency';
-import { formatDate } from '@/utils/formatters';
+import { formatCurrency, formatDate } from '@/lib/utils';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
@@ -22,30 +21,30 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Textarea } from '@/components/ui/textarea';
 import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge'; // Added Badge import
-import { API_ENDPOINTS } from '@/lib/constants';
+import { API_ENDPOINTS } from '@/lib/api/endpoints';
 
 // --- Types ---
 // Matches the structure of AffiliateReferralSerializer in Django
 interface Referral {
     id: number;
-    product_title: string | null; // Add if you include product details in serializer
-    referred_user_username: string | null; // Add if you include user details
-    order_id: number | null;
-    commission_amount: string; // Comes as string from DecimalField
+    productTitle: string | null; // Add if you include product details in serializer
+    referredUserUsername: string | null; // Add if you include user details
+    orderId: number | null;
+    commissionAmount: string; // Comes as string from DecimalField
     status: 'PENDING' | 'COMPLETED' | 'APPROVED' | 'PAID' | 'REJECTED'; // Match model choices
-    created_at: string; // Comes as ISO string
+    createdAt: string; // Comes as ISO string
 }
 
 // Matches the structure of AffiliateStatsSerializer in Django
 interface AffiliateStats {
-    affiliate_code: string;
-    referral_link_base: string;
-    total_referrals: number;
-    pending_commission: string; // Comes as string
-    approved_commission: string; // Comes as string
-    paid_commission: string; // Comes as string
+    affiliateCode: string;
+    referralLinkBase: string;
+    totalReferrals: number;
+    pendingCommission: string; // Comes as string
+    approvedCommission: string; // Comes as string
+    paidCommission: string; // Comes as string
     referrals: Referral[]; // List of recent referrals
-    total_sales_from_referrals: string; // Added for new stats
+    totalSalesFromReferrals: string; // Added for new stats
 }
 
 export default function AffiliateDashboardPage() {
@@ -53,7 +52,7 @@ export default function AffiliateDashboardPage() {
     const [stats, setStats] = useState<AffiliateStats | null>(null);
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
-    
+
     // Payout-related state
     const [showPayoutDialog, setShowPayoutDialog] = useState(false);
     const [requestingPayout, setRequestingPayout] = useState(false);
@@ -62,7 +61,7 @@ export default function AffiliateDashboardPage() {
         payment_method: 'PAYPAL',
         payment_details: '',
     });
-    
+
     // Payout constants
     const MINIMUM_PAYOUT = 50; // $50 minimum payout
     const PAYOUT_METHODS = [
@@ -79,7 +78,7 @@ export default function AffiliateDashboardPage() {
             setError("Please log in to view your affiliate dashboard.");
             return;
         }
-        
+
         setIsLoading(true);
         setError(null);
         try {
@@ -89,17 +88,17 @@ export default function AffiliateDashboardPage() {
         } catch (err: unknown) {
             console.error("Error fetching affiliate dashboard:", err);
             let errorMessage = 'Failed to load dashboard data.';
-            
+
             if (axios.isAxiosError(err)) {
-                const axiosError = err as AxiosError<{detail?: string}>;
+                const axiosError = err as AxiosError<{ detail?: string }>;
                 errorMessage = axiosError.response?.data?.detail || errorMessage;
-                
+
                 if (axiosError.response?.status === 404 && errorMessage.includes('Affiliate code not found')) {
                     setError("Your affiliate account is not yet fully active. Please contact support if this persists.");
                     return;
                 }
             }
-            
+
             setError(errorMessage);
         } finally {
             setIsLoading(false);
@@ -137,7 +136,7 @@ export default function AffiliateDashboardPage() {
             return;
         }
 
-        const approvedAmount = parseFloat(stats?.approved_commission || '0');
+        const approvedAmount = parseFloat(stats?.approvedCommission || '0');
         if (amount > approvedAmount) {
             toast.error("Amount exceeds your available approved balance");
             return;
@@ -145,7 +144,7 @@ export default function AffiliateDashboardPage() {
 
         try {
             setRequestingPayout(true);
-            
+
             await api.post(API_ENDPOINTS.ORDERS.AFFILIATE_PAYOUT_REQUESTS, {
                 amount: amount,
                 payment_method: payoutForm.payment_method,
@@ -159,12 +158,12 @@ export default function AffiliateDashboardPage() {
         } catch (error: unknown) {
             console.error('Error requesting payout:', error);
             let errorMessage = "Failed to submit payout request";
-            
+
             if (axios.isAxiosError(error)) {
-                const axiosError = error as AxiosError<{error?: string}>;
+                const axiosError = error as AxiosError<{ error?: string }>;
                 errorMessage = axiosError.response?.data?.error || errorMessage;
             }
-            
+
             toast.error(errorMessage);
         } finally {
             setRequestingPayout(false);
@@ -260,18 +259,18 @@ export default function AffiliateDashboardPage() {
             <Card>
                 <CardHeader>
                     <CardTitle className="flex items-center"><LinkIcon className="mr-2 h-5 w-5" /> Your Referral Link</CardTitle>
-                    <CardDescription>Share this link to earn commissions. It tracks users who visit via your code: <code>{stats.affiliate_code}</code></CardDescription>
+                    <CardDescription>Share this link to earn commissions. It tracks users who visit via your code: <code>{stats.affiliateCode}</code></CardDescription>
                 </CardHeader>
                 <CardContent className="flex items-center space-x-2">
-                    <Input value={stats.referral_link_base} readOnly className="flex-grow" />
-                    <Button variant="outline" size="icon" onClick={() => handleCopyLink(stats.referral_link_base)}>
+                    <Input value={stats.referralLinkBase} readOnly className="flex-grow" />
+                    <Button variant="outline" size="icon" onClick={() => handleCopyLink(stats.referralLinkBase)}>
                         <Copy className="h-4 w-4" />
                     </Button>
                 </CardContent>
             </Card>
 
             {/* Test Div - Remove this after debugging */}
-            <div style={{backgroundColor: 'red', color: 'white', padding: '10px', margin: '10px 0'}}>
+            <div style={{ backgroundColor: 'red', color: 'white', padding: '10px', margin: '10px 0' }}>
                 TEST: Affiliate Statistics Component Should Be Here
             </div>
 
@@ -285,19 +284,19 @@ export default function AffiliateDashboardPage() {
                         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                             <div className="bg-blue-50 p-4 rounded-lg">
                                 <h3 className="text-sm font-medium text-blue-600">Total Referrals</h3>
-                                <p className="text-2xl font-bold text-blue-900">{stats.total_referrals}</p>
+                                <p className="text-2xl font-bold text-blue-900">{stats.totalReferrals}</p>
                             </div>
                             <div className="bg-green-50 p-4 rounded-lg">
                                 <h3 className="text-sm font-medium text-green-600">Sales via Your Links</h3>
-                                <p className="text-2xl font-bold text-green-900">{formatCurrency(parseFloat(stats.total_sales_from_referrals))}</p>
+                                <p className="text-2xl font-bold text-green-900">{formatCurrency(parseFloat(stats.totalSalesFromReferrals))}</p>
                             </div>
                             <div className="bg-orange-50 p-4 rounded-lg">
                                 <h3 className="text-sm font-medium text-orange-600">Pending Commission</h3>
-                                <p className="text-2xl font-bold text-orange-900">{formatCurrency(parseFloat(stats.pending_commission))}</p>
+                                <p className="text-2xl font-bold text-orange-900">{formatCurrency(parseFloat(stats.pendingCommission))}</p>
                             </div>
                             <div className="bg-teal-50 p-4 rounded-lg">
                                 <h3 className="text-sm font-medium text-teal-600">Approved Commission</h3>
-                                <p className="text-2xl font-bold text-teal-900">{formatCurrency(parseFloat(stats.approved_commission))}</p>
+                                <p className="text-2xl font-bold text-teal-900">{formatCurrency(parseFloat(stats.approvedCommission))}</p>
                             </div>
                         </div>
                         {stats.referrals && stats.referrals.length > 0 && (
@@ -315,8 +314,8 @@ export default function AffiliateDashboardPage() {
                                         <TableBody>
                                             {stats.referrals.map((ref) => (
                                                 <TableRow key={ref.id}>
-                                                    <TableCell>{formatDate(ref.created_at)}</TableCell>
-                                                    <TableCell>{formatCurrency(parseFloat(ref.commission_amount))}</TableCell>
+                                                    <TableCell>{formatDate(ref.createdAt)}</TableCell>
+                                                    <TableCell>{formatCurrency(parseFloat(ref.commissionAmount))}</TableCell>
                                                     <TableCell>
                                                         <Badge>{ref.status}</Badge>
                                                     </TableCell>
@@ -339,37 +338,37 @@ export default function AffiliateDashboardPage() {
                         <Users className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold">{stats.total_referrals}</div>
+                        <div className="text-2xl font-bold">{stats.totalReferrals}</div>
                         <p className="text-xs text-muted-foreground">Successful orders via your link</p>
                     </CardContent>
                 </Card>
-                 <Card>
+                <Card>
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                         <CardTitle className="text-sm font-medium">Pending Commission</CardTitle>
                         <Clock className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold">{formatCurrency(parseFloat(stats.pending_commission))}</div>
+                        <div className="text-2xl font-bold">{formatCurrency(parseFloat(stats.pendingCommission.toString()))}</div>
                         <p className="text-xs text-muted-foreground">Earned, awaiting approval</p>
                     </CardContent>
                 </Card>
-                 <Card>
+                <Card>
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                         <CardTitle className="text-sm font-medium">Approved Commission</CardTitle>
                         <CheckCircle className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold">{formatCurrency(parseFloat(stats.approved_commission))}</div>
+                        <div className="text-2xl font-bold">{formatCurrency(parseFloat(stats.approvedCommission.toString()))}</div>
                         <p className="text-xs text-muted-foreground">Approved, awaiting payout</p>
                     </CardContent>
                 </Card>
-                 <Card>
+                <Card>
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                         <CardTitle className="text-sm font-medium">Total Paid</CardTitle>
                         <DollarSign className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold">{formatCurrency(parseFloat(stats.paid_commission))}</div>
+                        <div className="text-2xl font-bold">{formatCurrency(parseFloat(stats.paidCommission.toString()))}</div>
                         <p className="text-xs text-muted-foreground">Commission already paid out</p>
                     </CardContent>
                 </Card>
@@ -391,15 +390,15 @@ export default function AffiliateDashboardPage() {
                     <div className="space-y-2">
                         <div className="flex justify-between text-sm">
                             <span>Approved Balance</span>
-                            <span className="font-medium">{formatCurrency(parseFloat(stats.approved_commission))}</span>
+                            <span className="font-medium">{formatCurrency(parseFloat(stats.approvedCommission.toString()))}</span>
                         </div>
-                        <Progress 
-                            value={Math.min((parseFloat(stats.approved_commission) / MINIMUM_PAYOUT) * 100, 100)} 
+                        <Progress
+                            value={Math.min((parseFloat(stats.approvedCommission.toString()) / MINIMUM_PAYOUT) * 100, 100)}
                             className="h-2"
                         />
                         <div className="flex justify-between text-xs text-muted-foreground">
                             <span>Minimum: ${MINIMUM_PAYOUT}</span>
-                            <span>{parseFloat(stats.approved_commission) >= MINIMUM_PAYOUT ? 'Eligible' : 'Insufficient'}</span>
+                            <span>{parseFloat(stats.approvedCommission.toString()) >= MINIMUM_PAYOUT ? 'Eligible' : 'Insufficient'}</span>
                         </div>
                     </div>
 
@@ -407,22 +406,22 @@ export default function AffiliateDashboardPage() {
                     <div className="flex items-center justify-between">
                         <div className="flex-1">
                             <p className="text-sm text-muted-foreground mb-2">
-                                {parseFloat(stats.approved_commission) >= MINIMUM_PAYOUT 
-                                    ? "You're eligible for a payout!" 
-                                    : `You need $${MINIMUM_PAYOUT - parseFloat(stats.approved_commission)} more to be eligible.`
+                                {parseFloat(stats.approvedCommission.toString()) >= MINIMUM_PAYOUT
+                                    ? "You're eligible for a payout!"
+                                    : `You need $${(MINIMUM_PAYOUT - parseFloat(stats.approvedCommission.toString())).toFixed(2)} more to be eligible.`
                                 }
                             </p>
                         </div>
                         <Dialog open={showPayoutDialog} onOpenChange={setShowPayoutDialog}>
                             <DialogTrigger asChild>
-                                <Button 
-                                    variant={parseFloat(stats.approved_commission) >= MINIMUM_PAYOUT ? "default" : "outline"}
+                                <Button
+                                    variant={parseFloat(stats.approvedCommission.toString()) >= MINIMUM_PAYOUT ? "default" : "outline"}
                                     disabled={requestingPayout}
                                     className="flex items-center gap-2"
                                 >
                                     <Wallet className="h-4 w-4" />
-                                    {parseFloat(stats.approved_commission) >= MINIMUM_PAYOUT 
-                                        ? "Request Payout" 
+                                    {parseFloat(stats.approvedCommission.toString()) >= MINIMUM_PAYOUT
+                                        ? "Request Payout"
                                         : "View Payout Options"
                                     }
                                 </Button>
@@ -434,7 +433,7 @@ export default function AffiliateDashboardPage() {
                                         Request a payout of your approved commissions. Minimum amount is ${MINIMUM_PAYOUT}.
                                     </DialogDescription>
                                 </DialogHeader>
-                                
+
                                 <div className="space-y-4">
                                     <div className="space-y-2">
                                         <Label htmlFor="amount">Amount (USD)</Label>
@@ -442,21 +441,21 @@ export default function AffiliateDashboardPage() {
                                             id="amount"
                                             type="number"
                                             min={MINIMUM_PAYOUT}
-                                            max={parseFloat(stats.approved_commission)}
+                                            max={parseFloat(stats.approvedCommission.toString())}
                                             step="0.01"
                                             value={payoutForm.amount}
                                             onChange={(e) => setPayoutForm(prev => ({ ...prev, amount: e.target.value }))}
                                             placeholder={`Minimum $${MINIMUM_PAYOUT}`}
                                         />
                                         <p className="text-xs text-muted-foreground">
-                                            Available: {formatCurrency(parseFloat(stats.approved_commission))}
+                                            Available: {formatCurrency(parseFloat(stats.approvedCommission.toString()))}
                                         </p>
                                     </div>
 
                                     <div className="space-y-2">
                                         <Label htmlFor="payment_method">Payment Method</Label>
-                                        <Select 
-                                            value={payoutForm.payment_method} 
+                                        <Select
+                                            value={payoutForm.payment_method}
                                             onValueChange={(value) => setPayoutForm(prev => ({ ...prev, payment_method: value }))}
                                         >
                                             <SelectTrigger>
@@ -489,27 +488,27 @@ export default function AffiliateDashboardPage() {
                                         />
                                     </div>
 
-                                    {parseFloat(stats.approved_commission) < MINIMUM_PAYOUT && (
+                                    {parseFloat(stats.approvedCommission.toString()) < MINIMUM_PAYOUT && (
                                         <Alert>
                                             <AlertCircle className="h-4 w-4" />
                                             <AlertDescription>
-                                                You need ${MINIMUM_PAYOUT - parseFloat(stats.approved_commission)} more in approved commissions to request a payout.
+                                                You need ${MINIMUM_PAYOUT - parseFloat(stats.approvedCommission.toString())} more in approved commissions to request a payout.
                                             </AlertDescription>
                                         </Alert>
                                     )}
                                 </div>
 
                                 <DialogFooter>
-                                    <Button 
-                                        variant="outline" 
+                                    <Button
+                                        variant="outline"
                                         onClick={() => setShowPayoutDialog(false)}
                                         disabled={requestingPayout}
                                     >
                                         Cancel
                                     </Button>
-                                    <Button 
+                                    <Button
                                         onClick={handleRequestPayout}
-                                        disabled={requestingPayout || parseFloat(stats.approved_commission) < MINIMUM_PAYOUT}
+                                        disabled={requestingPayout || parseFloat(stats.approvedCommission.toString()) < MINIMUM_PAYOUT}
                                     >
                                         {requestingPayout ? "Submitting..." : "Submit Request"}
                                     </Button>
@@ -520,14 +519,14 @@ export default function AffiliateDashboardPage() {
                 </CardContent>
             </Card>
 
-             {/* Link to browse products */}
-             <div className="text-center">
-                 <Button variant="outline" asChild>
+            {/* Link to browse products */}
+            <div className="text-center">
+                <Button variant="outline" asChild>
                     <Link href="/affiliate/products">
                         <ExternalLink className="mr-2 h-4 w-4" /> Browse Products to Promote
                     </Link>
-                 </Button>
-             </div>
+                </Button>
+            </div>
         </div>
     );
 }

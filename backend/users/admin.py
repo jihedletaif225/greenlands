@@ -29,8 +29,10 @@ class CustomUserCreationForm(UserCreationForm):
         fields = ("username", "email", "role", "affiliate_code", "coupon_code") # Ensure all desired fields are here
     username = forms.CharField(label=_("Username"), validators=[EasyUsernameValidator()], help_text=_("Required. 150 characters or fewer. Almost any character is allowed except newlines."))
 
+from import_export.admin import ImportExportModelAdmin # Import ImportExportModelAdmin
+
 @admin.register(User)
-class UserAdmin(BaseUserAdmin): # Inherit from BaseUserAdmin for standard user fields/forms
+class UserAdmin(ImportExportModelAdmin, BaseUserAdmin): # Inherit from ImportExportModelAdmin
     # Add 'role' which *does* exist on your model
     list_display = BaseUserAdmin.list_display + ('role', 'affiliate_code', 'coupon_code', 'is_active') # Added coupon_code
     # Only include fields that actually exist on the User model

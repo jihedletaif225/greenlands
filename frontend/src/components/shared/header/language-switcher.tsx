@@ -147,7 +147,7 @@ export default function LanguageSwitcher({ onClose }: LanguageSwitcherProps) {
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className="flex items-center px-2 h-[40px] text-white border border-transparent hover:border-orange-400 hover:shadow-sm transition rounded-sm cursor-pointer">
+      <DropdownMenuTrigger className="header-button flex items-center gap-1 h-[40px] px-2">
         <Image
           src={`https://flagcdn.com/w40/${currentLanguageData?.flag || 'us'}.png`}
           alt={currentLanguageData?.name || 'flag'}
@@ -158,8 +158,8 @@ export default function LanguageSwitcher({ onClose }: LanguageSwitcherProps) {
         <span className="text-xs font-medium">{currentLanguageData?.code.toUpperCase()}</span>
       </DropdownMenuTrigger>
 
-      <DropdownMenuContent className="w-60 shadow-lg border border-gray-200 bg-white z-50">
-        <DropdownMenuLabel className="text-sm font-semibold text-gray-700 px-2 py-1">Language</DropdownMenuLabel>
+      <DropdownMenuContent className="w-60 shadow-amazon border border-amazon-border-light bg-amazon-background z-50">
+        <DropdownMenuLabel className="text-sm font-bold text-amazon-text-primary px-2 py-1">Language</DropdownMenuLabel>
         {languages.map((language) => (
           <DropdownMenuItem
             key={language.code}
@@ -168,7 +168,7 @@ export default function LanguageSwitcher({ onClose }: LanguageSwitcherProps) {
             <Link
               href={pathname}
               locale={language.code}
-              className="hover:bg-gray-100 px-2 py-1 cursor-pointer flex justify-between items-center w-full"
+              className="hover:bg-amazon-bg-light px-2 py-1 cursor-pointer flex justify-between items-center w-full transition-colors"
               onClick={handleLanguageClick}
             >
               <div className="flex items-center gap-2 text-sm">
@@ -182,7 +182,7 @@ export default function LanguageSwitcher({ onClose }: LanguageSwitcherProps) {
                 <span>{language.name}</span>
               </div>
               {currentLocale === language.code && (
-                <span className="text-xs text-gray-500">●</span>
+                <span className="text-xs text-amazon-text-muted">●</span>
               )}
             </Link>
           </DropdownMenuItem>
@@ -195,14 +195,14 @@ export default function LanguageSwitcher({ onClose }: LanguageSwitcherProps) {
           <DropdownMenuItem
             key={currency.code}
             onClick={() => setCurrency(currency.code)}
-            className="hover:bg-gray-100 px-2 py-1 cursor-pointer flex justify-between items-center w-full"
+            className="hover:bg-amazon-bg-light px-2 py-1 cursor-pointer flex justify-between items-center w-full transition-colors"
           >
-            <div className="flex items-center gap-2 text-sm">
-              <span className="text-base">{currency.symbol}</span>
+            <div className="flex items-center gap-2 text-sm text-amazon-text-primary">
+              <span className="text-base text-amazon-text-primary">{currency.symbol}</span>
               <span>{currency.code} - {currency.name}</span>
             </div>
             {currentCurrency === currency.code && (
-              <span className="text-xs text-gray-500">●</span>
+              <span className="text-xs text-amazon-text-muted">●</span>
             )}
           </DropdownMenuItem>
         ))}

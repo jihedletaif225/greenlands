@@ -35,15 +35,14 @@ export default function ProductGallery({ images }: { images: ProductImage[] }) {
             onMouseOver={() => {
               setSelectedImage(index)
             }}
-            className={`bg-white rounded-lg overflow-hidden ${
-              selectedImage === index
+            className={`bg-white rounded-lg overflow-hidden ${selectedImage === index
                 ? 'ring-2 ring-blue-500'
                 : 'ring-1 ring-gray-300'
-            }`}
+              }`}
           >
             <Image
-              src={image.image_url}
-              alt={image.alt_text || 'product image'}
+              src={image.imageUrl}
+              alt={image.altText || 'product image'}
               width={48}
               height={48}
             />
@@ -55,8 +54,8 @@ export default function ProductGallery({ images }: { images: ProductImage[] }) {
         <Zoom>
           <div className='relative h-[500px]'>
             <Image
-              src={images[selectedImage].image_url}
-              alt={images[selectedImage].alt_text || 'product image'}
+              src={images[selectedImage].imageUrl}
+              alt={images[selectedImage].altText || 'product image'}
               fill
               sizes='90vw'
               className='object-contain'

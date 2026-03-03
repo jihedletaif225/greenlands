@@ -5,6 +5,7 @@ from .views import (
     AffiliatePayoutRequestView,
     AffiliateBalanceView,
     AffiliateDashboardView,
+    AffiliateReportsView,
     AffiliateTermsView,
     AcceptAffiliateTermsView,
     AffiliateTermsAcceptanceView,
@@ -24,6 +25,7 @@ urlpatterns = [
     path('payout-requests/', AffiliatePayoutRequestView.as_view(), name='affiliate-payout-requests'),
     path('balance/', AffiliateBalanceView.as_view(), name='affiliate-balance'),
     path('dashboard/', AffiliateDashboardView.as_view(), name='affiliate-dashboard'),
+    path('reports/', AffiliateReportsView.as_view(), name='affiliate-reports'),
     
     # Affiliate Terms URLs
     path('terms/', AffiliateTermsView.as_view(), name='affiliate-terms'),

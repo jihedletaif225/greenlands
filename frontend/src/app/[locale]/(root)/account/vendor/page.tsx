@@ -3,7 +3,7 @@
 
 import React, { useState, useEffect, useMemo } from 'react';
 import axios, { AxiosError } from 'axios';
-import api from '@/utils/axios';
+import { clientApi as api } from '@/lib/api/client';
 import { useUser } from '@/components/providers/client-user-provider';
 import RoleProtected from '@/components/auth/RoleProtected';
 import Link from 'next/link';
@@ -31,7 +31,6 @@ import {
     FiPackage,
     FiClipboard,
 } from 'react-icons/fi';
-import { BRAND_CONFIG } from '@/lib/constants';
 
 // --- Type Definitions ---
 

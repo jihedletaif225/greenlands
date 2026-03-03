@@ -1,4 +1,19 @@
 
 .env
-Dockerfile
+.env.*
+!.env.example
+!.env.docker.example
+!.env.production.example
 __pycache__
+*.py[cod]
+*.log
+venv
+.venv
+.pytest_cache
+.mypy_cache
+.ruff_cache
+node_modules
+.git
+.github
+.vscode
+Dockerfile

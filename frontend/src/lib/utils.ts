@@ -2,6 +2,7 @@
 import { type ClassValue, clsx } from "clsx"
 import { twMerge } from "tailwind-merge"
 import qs from 'query-string';
+import { Address, Category, CategoryBreadcrumb } from "@/types";
 
 // --- API Helpers ---
 
@@ -16,35 +17,13 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
 }
 
-// Category utility functions
-export interface CategoryBreadcrumb {
-  id: number;
-  name: string;
-  slug: string;
-}
-
-export interface Category {
-  id: number;
-  name: string;
-  slug: string;
-  image_url?: string | null;
-  parent?: {
-    id: number;
-    name: string;
-    slug: string;
-  } | null;
-  children?: Category[];
-  is_parent: boolean;
-  is_child: boolean;
-}
-
 /**
  * Get the full path/breadcrumb for a category
  */
 export function getCategoryPath(category: Category): CategoryBreadcrumb[] {
   const breadcrumbs: CategoryBreadcrumb[] = [];
   let current: Category | undefined = category;
-  
+
   while (current) {
     breadcrumbs.unshift({
       id: current.id,
@@ -53,7 +32,7 @@ export function getCategoryPath(category: Category): CategoryBreadcrumb[] {
     });
     current = current.parent ? { ...current.parent } as Category : undefined;
   }
-  
+
   return breadcrumbs;
 }
 
@@ -62,14 +41,14 @@ export function getCategoryPath(category: Category): CategoryBreadcrumb[] {
  */
 export function flattenCategoryTree(categories: Category[]): Category[] {
   const flattened: Category[] = [];
-  
+
   function traverse(category: Category) {
     flattened.push(category);
     if (category.children) {
       category.children.forEach(traverse);
     }
   }
-  
+
   categories.forEach(traverse);
   return flattened;
 }
@@ -79,13 +58,13 @@ export function flattenCategoryTree(categories: Category[]): Category[] {
  */
 export function getCategoryDescendants(category: Category): Category[] {
   const descendants: Category[] = [category];
-  
+
   if (category.children) {
     category.children.forEach(child => {
       descendants.push(...getCategoryDescendants(child));
     });
   }
-  
+
   return descendants;
 }
 
@@ -109,14 +88,14 @@ export function findCategoryBySlug(categories: Category[], slug: string): Catego
  * Get only parent categories (categories without parents)
  */
 export function getParentCategories(categories: Category[]): Category[] {
-  return categories.filter(category => !category.is_child);
+  return categories.filter(category => !category.isChild);
 }
 
 /**
  * Get only child categories (categories with parents)
  */
 export function getChildCategories(categories: Category[]): Category[] {
-  return categories.filter(category => category.is_child);
+  return categories.filter(category => category.isChild);
 }
 
 // --- String Manipulation ---
@@ -128,7 +107,7 @@ export const toSlug = (text: string): string =>
     .replace(/\s+/g, '-')
     .replace(/^-+|-+$/g, '')
     .replace(/-+/g, '-');
-
+    
 export function formatId(id: string) {
   return `..${id.substring(id.length - 6)}`;
 }
@@ -145,13 +124,81 @@ export const formatNumberWithDecimal = (num: number): string => {
   return decimal ? `${int}.${decimal.padEnd(2, '0')}` : int;
 };
 
-const CURRENCY_FORMATTER = new Intl.NumberFormat('en-US', {
-  currency: 'USD',
-  style: 'currency',
-  minimumFractionDigits: 2,
-});
-export function formatCurrency(amount: number) {
-  return CURRENCY_FORMATTER.format(amount);
+export const formatPercentage = (rate: number | string | undefined | null): string => {
+  const numericRate = typeof rate === 'string' ? parseFloat(rate) : rate;
+  if (numericRate === undefined || numericRate === null || isNaN(numericRate)) {
+    return '0%';
+  }
+  return new Intl.NumberFormat('en-US', { style: 'percent', minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(numericRate);
+};
+
+export const formatDate = (dateString: string | undefined | null): string => {
+  if (!dateString) return 'N/A';
+  try {
+    return new Intl.DateTimeFormat('en-US', { year: 'numeric', month: 'short', day: 'numeric' }).format(new Date(dateString));
+  } catch (e) {
+    console.error("Error formatting date:", dateString, e);
+    return 'Invalid Date';
+  }
+};
+
+export const formatAddress = (address: Address | string | null | undefined): string => {
+  if (!address) {
+    return 'Not provided';
+  }
+  if (typeof address === 'string') {
+    return address;
+  }
+  const parts = [address.street, `${address.city}, ${address.state} ${address.postalCode}`, address.country];
+  return parts.filter(part => part).join('\n');
+};
+
+// Consolidated multi-currency formatter
+export function formatCurrency(amount: number, currency: string = 'USD'): string {
+  const formatters: Record<string, Intl.NumberFormat> = {
+    USD: new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency: 'USD',
+    }),
+    EUR: new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency: 'EUR',
+    }),
+    GBP: new Intl.NumberFormat('en-GB', {
+      style: 'currency',
+      currency: 'GBP',
+    }),
+    TND: new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency: 'TND',
+    }),
+  }
+
+  const formatter = formatters[currency] || formatters.USD
+  return formatter.format(amount)
+}
+
+export function getCurrencySymbol(currency: string = 'USD'): string {
+  const symbols: Record<string, { default: string; ar?: string }> = {
+    USD: { default: '$' },
+    EUR: { default: '€' },
+    GBP: { default: '£' },
+    TND: { default: 'DT', ar: 'د.ت' },
+  }
+
+  const currencyData = symbols[currency] || symbols.USD
+  return currencyData.default
+}
+
+export function formatPriceWithLanguage(amount: number, currency: string = 'USD', language: string = 'EN'): string {
+  const symbol = getCurrencySymbol(currency)
+
+  // For Arabic: symbol first, for others: symbol last
+  if (language === 'AR') {
+    return `${symbol} ${amount}`
+  } else {
+    return `${amount} ${symbol}`
+  }
 }
 
 export const round2 = (num: number) => Math.round((num + Number.EPSILON) * 100) / 100;

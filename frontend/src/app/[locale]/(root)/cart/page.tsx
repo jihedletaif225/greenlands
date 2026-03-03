@@ -10,7 +10,7 @@ import ProductPrice from '@/components/shared/product/product-price';
 import BrowsingHistoryList from '@/components/shared/browsing-history-list';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
-import { SHIPPING_CONFIG } from '@/lib/constants';
+import { SHIPPING } from '@/lib/constants';
 import {
   Select,
   SelectContent,
@@ -99,7 +99,7 @@ export default function CartPage() {
                             value={item.quantity.toString()}
                             onValueChange={(value) =>
                               updateItem({
-                                product_id: item.product.id,
+                                productId: item.product.id,
                                 name: item.name,
                                 slug: item.product.slug,
                                 price: item.price,
@@ -108,7 +108,7 @@ export default function CartPage() {
                                 category: item.product.category?.name || '',
                                 size: item.size,
                                 color: item.color,
-                                sku: item.sku,
+                                sku: item.sku ?? undefined,
                               }, Number(value))
                             }
                           >
@@ -128,7 +128,7 @@ export default function CartPage() {
                           <Button
                             variant='outline'
                             onClick={() => removeItem({
-                              product_id: item.product.id,
+                              productId: item.product.id,
                               name: item.name,
                               slug: item.product.slug,
                               price: item.price,
@@ -137,7 +137,7 @@ export default function CartPage() {
                               category: item.product.category?.name || '',
                               size: item.size,
                               color: item.color,
-                              sku: item.sku,
+                              sku: item.sku ?? undefined,
                             })}
                           >
                             {t('Cart.Delete')}
@@ -179,12 +179,12 @@ export default function CartPage() {
             <div>
               <Card className='rounded-none'>
                 <CardContent className='py-4 space-y-4'>
-                  {itemsPrice < SHIPPING_CONFIG.FREE_SHIPPING_MIN_PRICE ? (
+                  {itemsPrice < SHIPPING.FREE_SHIPPING_MIN_PRICE ? (
                     <div className='flex-1'>
                       Add{' '}
                       <span className='text-amazon-green font-bold'>
                         <ProductPrice
-                          price={SHIPPING_CONFIG.FREE_SHIPPING_MIN_PRICE - itemsPrice}
+                          price={SHIPPING.FREE_SHIPPING_MIN_PRICE - itemsPrice}
                         />
                       </span>{' '}
                       of eligible items to your order to qualify for FREE Shipping

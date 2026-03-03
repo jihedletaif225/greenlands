@@ -25,7 +25,7 @@ export default function AffiliateRequirements() {
 
         <div className="bg-white border border-gray-200 rounded-lg p-6 shadow-sm">
           <div className="flex items-start space-x-3 mb-4">
-            <AlertCircle className="w-6 h-6 text-[var(--amazon-orange)] mt-1" />
+            <AlertCircle className="w-6 h-6 text-brand-primary mt-1" />
             <div>
               <h3 className="text-lg font-bold amazon-text-primary mb-2">
                 Before You Apply
@@ -39,7 +39,7 @@ export default function AffiliateRequirements() {
           <ul className="space-y-3">
             {requirements.map((requirement, index) => (
               <li key={index} className="flex items-start space-x-3">
-                <div className="w-2 h-2 bg-[var(--amazon-orange)] rounded-full mt-2"></div>
+                <div className="w-2 h-2 bg-brand-primary rounded-full mt-2"></div>
                 <span className="amazon-text-secondary">{requirement}</span>
               </li>
             ))}

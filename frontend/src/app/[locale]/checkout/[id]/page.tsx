@@ -4,11 +4,10 @@ import React, { useState, useEffect, Suspense, use } from 'react'
 import Link from 'next/link'
 import { useUser } from '@/components/providers/client-user-provider'
 import { useLanguage } from '@/contexts/LanguageContext'
-import api from '@/utils/axios'
+import { clientApi } from '@/lib/api/client'
 import { Order as OrderType, OrderItem as OrderItemType } from '@/types'
-import { formatDate, formatAddress } from '@/utils/formatters'
-import { formatCurrency as formatCurrencyUtil } from '@/utils/currency'
-import { getStatusStyles } from '@/utils/uiHelpers'
+import { formatDate, formatAddress, formatCurrency as formatCurrencyUtil } from '@/lib/utils'
+import { getStatusStyles } from '@/lib/utils/uiHelpers'
 import { SHIPPING_CONFIG } from '@/lib/constants'
 import { FiAlertCircle, FiLoader, FiArrowLeft, FiEye } from 'react-icons/fi'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -52,7 +51,7 @@ function OrderConfirmationContent({ orderId }: { orderId: string }) {
             setIsLoading(true); setError(null); setOrder(null);
             console.log(`Fetching order details for ID: ${orderId}`);
             try {
-                const response = await api.get<OrderType>(`/orders/${orderId}/`);
+                const response = await clientApi.get<OrderType>(`orders/${orderId}/`);
                 console.log("Order data received:", response.data);
                 if (!response.data || typeof response.data.id === 'undefined') {
                     throw new Error("Received invalid order data format from API.");
@@ -123,7 +122,7 @@ function OrderConfirmationContent({ orderId }: { orderId: string }) {
                         <div className='col-span-2'>
                             <div className="text-center">
                                 <p className="text-sm text-muted-foreground">Order ID: <span className="font-medium text-foreground">{order.id}</span></p>
-                                <p className="text-sm text-muted-foreground">Placed on: <span className="font-medium text-foreground">{formatDate(order.created_at)}</span></p>
+                                <p className="text-sm text-muted-foreground">Placed on: <span className="font-medium text-foreground">{formatDate(order.createdAt)}</span></p>
                             </div>
                         </div>
                     </div>
@@ -136,11 +135,11 @@ function OrderConfirmationContent({ orderId }: { orderId: string }) {
                             </div>
                             <div className='col-span-2'>
                                 <p className="text-sm text-muted-foreground whitespace-pre-line">
-                                    {formatAddress(order.shipping_address)}
+                                    {formatAddress(order.shippingAddress)}
                                 </p>
-                                {order.phone_number && (
+                                {order.phoneNumber && (
                                     <p className="text-sm text-muted-foreground mt-1">
-                                        Phone: <span className="font-medium text-foreground">{order.phone_number}</span>
+                                        Phone: <span className="font-medium text-foreground">{order.phoneNumber}</span>
                                     </p>
                                 )}
                             </div>
@@ -155,7 +154,7 @@ function OrderConfirmationContent({ orderId }: { orderId: string }) {
                             </div>
                             <div className='col-span-2'>
                                 <p className="text-sm text-muted-foreground">
-                                    {order.payment_method === 'STRIPE' ? 'Credit Card (Stripe)' : 'Cash on Delivery'}
+                                    {order.paymentMethod === 'STRIPE' ? 'Credit Card (Stripe)' : 'Cash on Delivery'}
                                 </p>
                                 <p className="text-sm text-muted-foreground mt-1">
                                     Status: <span className={`font-medium px-2.5 py-0.5 rounded-full text-xs ${getStatusStyles(order.status)}`}>
@@ -174,15 +173,15 @@ function OrderConfirmationContent({ orderId }: { orderId: string }) {
                         <div className='col-span-2'>
                             <div className="space-y-3">
                                 {order.items?.map((item: OrderItemType) => {
-                                    let productTitle: string | undefined = item.product_title;
+                                    let productTitle: string | undefined = item.productTitle;
                                     let displayPrice: number = Number(item.price);
-                                    
-                                    // Get product title and current price from API response
-                                    if (item.product && typeof item.product === 'object') {
-                                        productTitle = item.product.title;
-                                        // Use current_price for display if available, otherwise use order price
-                                        if (item.product.current_price !== undefined) {
-                                            displayPrice = Number(item.product.current_price);
+                                    const productDetails = item.productDetails ?? null;
+
+                                    // Prefer nested product details if available
+                                    if (productDetails) {
+                                        productTitle = productDetails.title || productTitle;
+                                        if (productDetails.currentPrice !== undefined) {
+                                            displayPrice = Number(productDetails.currentPrice);
                                         }
                                     }
                                     
@@ -221,10 +220,11 @@ function OrderConfirmationContent({ orderId }: { orderId: string }) {
                                     {(() => {
                                         const subtotal = order.items?.reduce((sum, item) => {
                                             let itemPrice = Number(item.price); // Default to order price
-                                            
-                                            // Use current_price if available (for display purposes)
-                                            if (item.product && typeof item.product === 'object' && item.product.current_price !== undefined) {
-                                                itemPrice = Number(item.product.current_price);
+                                            const productDetails = item.productDetails ?? null;
+
+                                            // Use currentPrice if available (for display purposes)
+                                            if (productDetails && productDetails.currentPrice !== undefined) {
+                                                itemPrice = Number(productDetails.currentPrice);
                                             }
                                             
                                             return sum + (itemPrice * item.quantity);

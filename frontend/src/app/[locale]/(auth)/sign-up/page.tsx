@@ -2,7 +2,6 @@
 import { Metadata } from 'next';
 import Link from 'next/link';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { BRAND_CONFIG } from '@/lib/constants';
 import SignUpForm from './signup-form';
 import { getTranslations } from 'next-intl/server';
 

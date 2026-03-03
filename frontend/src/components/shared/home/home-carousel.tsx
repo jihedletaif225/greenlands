@@ -42,7 +42,7 @@ export function HomeCarousel({ items }: { items: ICarousel[] }) {
             <Link href={item.url}>
               <div className='flex aspect-[16/6] items-center justify-center p-6 relative -m-1'>
                 <img
-                  src={`${item.image}?v=${new Date().getTime()}`}
+                  src={item.image}
                   alt={t(item.titleKey)}
                   className="absolute inset-0 w-full h-full object-cover"
                   loading="lazy"

@@ -74,17 +74,17 @@ export default function ReviewList({ product }: { product: { id: number; slug: s
       const res = await getReviews({ productId: product.id, page: 1 })
       // Handle different possible response structures
       let reviewsData: Review[] = []
-      if (res && res.data) {
-        if (Array.isArray(res.data)) {
-          reviewsData = res.data
+      if (res && res.results) {
+        if (Array.isArray(res.results)) {
+          reviewsData = res.results
         } else {
-          console.warn('Unexpected response structure:', res.data)
+          console.warn('Unexpected response structure:', res.results)
           reviewsData = []
         }
       }
       setReviews([...reviewsData])
       // Calculate total pages from total count
-      const total = res.total || 0
+      const total = res.count || 0
       setTotalPages(Math.ceil(total / 10)) // Assuming 10 items per page
     } catch {
       toast({
@@ -103,17 +103,17 @@ export default function ReviewList({ product }: { product: { id: number; slug: s
       const res = await getReviews({ productId: product.id, page })
       // Handle different possible response structures
       let reviewsData: Review[] = []
-      if (res && res.data) {
-        if (Array.isArray(res.data)) {
-          reviewsData = res.data
+      if (res && res.results) {
+        if (Array.isArray(res.results)) {
+          reviewsData = res.results
         } else {
-          console.warn('Unexpected response structure:', res.data)
+          console.warn('Unexpected response structure:', res.results)
           reviewsData = []
         }
       }
       setReviews([...reviews, ...reviewsData])
       // Calculate total pages from total count
-      const total = res.total || 0
+      const total = res.count || 0
       setTotalPages(Math.ceil(total / 10)) // Assuming 10 items per page
       setPage(page + 1)
     } catch (error) {
@@ -133,25 +133,25 @@ export default function ReviewList({ product }: { product: { id: number; slug: s
       try {
         const res = await getReviews({ productId: product.id, page: 1 })
         console.log('API Response:', res)
-        console.log('res.data type:', typeof res.data)
-        console.log('res.data:', res.data)
-        
+        console.log('res.results type:', typeof res.results)
+        console.log('res.results:', res.results)
+
         // Handle different possible response structures
         let reviewsData: Review[] = []
-        if (res && res.data) {
-          if (Array.isArray(res.data)) {
-            reviewsData = res.data
+        if (res && res.results) {
+          if (Array.isArray(res.results)) {
+            reviewsData = res.results
           } else {
-            console.warn('Unexpected response structure:', res.data)
+            console.warn('Unexpected response structure:', res.results)
             reviewsData = []
           }
         }
-        
+
         console.log('reviewsData:', reviewsData)
         setReviews([...reviewsData])
-        
+
         // Calculate total pages from total count
-        const total = res.total || 0
+        const total = res.count || 0
         setTotalPages(Math.ceil(total / 10)) // Assuming 10 items per page
       } catch (error: unknown) {
         console.error('Error loading reviews:', error)
@@ -390,7 +390,7 @@ export default function ReviewList({ product }: { product: { id: number; slug: s
                   </div>
                   <div className='flex items-center'>
                     <Calendar className='mr-1 h-3 w-3' />
-                    {review.created_at ? review.created_at.toString().substring(0, 10) : ''}
+                    {review.createdAt ? review.createdAt.toString().substring(0, 10) : ''}
                   </div>
                 </div>
               </CardContent>

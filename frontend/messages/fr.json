@@ -38,6 +38,48 @@
     "Become an Affiliate": "Devenez affilié",
     "Affiliate Dashboard": "Tableau de bord affilié"
   },
+  "Affiliate": {
+    "Products": "Produits d'affiliation",
+    "Dashboard": "Tableau de bord",
+    "Available Products": "Produits disponibles",
+    "Commission Rate": "Taux de commission",
+    "Copy Affiliate Link": "Copier le lien d'affiliation",
+    "Link Copied": "Lien copié !",
+    "Copy Link Success": "Le lien d'affiliation a été copié.",
+    "Commission Format": "{rate}% de commission (~{amount} TND)",
+    "Earn Commission": "Gagnez {rate}% de commission",
+    "Product Price": "Prix : {price}",
+    "View Product": "Voir le produit",
+    "Your Code": "Votre code",
+    "Copy Link": "Copier le lien d'affiliation",
+    "Copied": "Lien copié !",
+    "Search products": "Rechercher des produits...",
+    "No products available": "Aucun produit disponible",
+    "No matching products": "Aucun produit correspondant",
+    "Generate affiliate links": "Générez des liens d'affiliation et commencez à gagner des commissions",
+    "How it works": "Comment ça marche : cliquez sur \"Copier le lien d'affiliation\" pour obtenir votre lien de référence unique.",
+    "Loading": "Chargement...",
+    "Load More Products": "Charger plus de produits",
+    "Try Again": "Réessayer",
+    "Something went wrong": "Une erreur est survenue",
+    "Total Earnings": "Gains totaux",
+    "Total Clicks": "Clics totaux",
+    "Total Conversions": "Conversions totales",
+    "Conversion Rate": "Taux de conversion",
+    "Your Affiliate Link": "Votre lien d'affiliation",
+    "Share this link": "Partagez ce lien pour gagner des commissions sur chaque vente",
+    "Earnings Breakdown": "Détail des gains",
+    "Pending Commission": "Commission en attente",
+    "Paid Commission": "Commission payée",
+    "Recent Payouts": "Paiements récents",
+    "No payout requests yet": "Aucune demande de paiement pour le moment",
+    "Your payout history": "Votre historique de paiements apparaîtra ici",
+    "Ready to earn more": "Prêt à gagner plus ?",
+    "Browse our affiliate products": "Parcourez nos produits affiliés et commencez à partager vos liens.",
+    "View Products": "Voir les produits",
+    "Browse Products": "Parcourir les produits",
+    "Track your earnings": "Suivez vos gains, vos performances et gérez votre activité d'affiliation"
+  },
   "Home": {
     "Categories to explore": "Catégories à explorer",
     "See More": "Voir plus",
@@ -201,6 +243,80 @@
     "Delete": "Supprimer",
     "Update": "Mettre à jour",
     "Checkout": "Paiement"
+  },
+  "Checkout": {
+    "title": "Paiement",
+    "emptyCart": {
+      "title": "Votre panier est vide",
+      "description": "Vous devez ajouter des articles à votre panier avant de passer au paiement.",
+      "cta": "Continuer vos achats"
+    },
+    "errors": {
+      "genericSubmit": "Une erreur est survenue lors du traitement de votre commande. Veuillez réessayer.",
+      "selectPaymentMethod": "Veuillez sélectionner un mode de paiement.",
+      "stockChanged": "Le stock de certains articles a changé. Veuillez vérifier votre panier avant de continuer."
+    },
+    "shipping": {
+      "title": "Informations de livraison",
+      "fullName": {
+        "label": "Nom complet",
+        "placeholder": "Entrez votre nom complet"
+      },
+      "street": {
+        "label": "Adresse",
+        "placeholder": "Entrez votre adresse"
+      },
+      "city": {
+        "label": "Ville",
+        "placeholder": "Entrez la ville"
+      },
+      "province": {
+        "label": "Gouvernorat",
+        "placeholder": "Sélectionnez le gouvernorat"
+      },
+      "country": {
+        "label": "Pays",
+        "placeholder": "Entrez le pays"
+      },
+      "postalCode": {
+        "label": "Code postal",
+        "placeholder": "Entrez le code postal"
+      },
+      "phone": {
+        "label": "Numéro de téléphone",
+        "placeholder": "Entrez le numéro de téléphone",
+        "hint": "Nécessaire pour la confirmation de livraison"
+      }
+    },
+    "billing": {
+      "title": "Informations de facturation",
+      "sameAsShipping": "L'adresse de facturation est la même que l'adresse de livraison",
+      "comingSoon": "Les champs de facturation apparaîtront ici si l'adresse est différente"
+    },
+    "payment": {
+      "title": "Mode de paiement",
+      "method": {
+        "cod": "Paiement à la livraison",
+        "stripe": "Carte bancaire (Stripe)"
+      }
+    },
+    "summary": {
+      "title": "Récapitulatif de commande",
+      "qty": "Qté : {quantity}",
+      "onlyInStock": "Seulement {stock} en stock",
+      "subtotal": "Sous-total",
+      "shipping": "Livraison",
+      "free": "GRATUIT",
+      "taxes": "Taxes",
+      "calculatedLater": "Calculé plus tard",
+      "orderTotal": "Total de la commande",
+      "paymentMethod": "Mode de paiement",
+      "processing": "Traitement...",
+      "placeOrderStripe": "Commander et procéder au paiement",
+      "placeOrderCod": "Commander (paiement à la livraison)",
+      "cannotProceedStock": "Impossible de continuer à cause d'un problème de stock",
+      "returnToCart": "Retourner au panier"
+    }
   },
   "Search": {
     "for": "pour",

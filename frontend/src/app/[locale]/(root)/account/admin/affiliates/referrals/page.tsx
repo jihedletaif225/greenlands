@@ -1,12 +1,12 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
-import api from '@/utils/axios';
-import { formatDate } from '@/utils/formatters';
-import { formatCurrency } from '@/utils/currency';
+import { clientApi as api } from '@/lib/api/client';
+import { formatDate, formatCurrency } from '@/lib/utils';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useDebounce } from '@/hooks/use-debounce';
 import { AlertCircle, FolderOpenDot, Loader2 } from 'lucide-react';
+import { PAGINATION, UI } from '@/lib/constants';
 
 import {
     Table,
@@ -39,13 +39,13 @@ import {
 // --- Types (matching AdminAffiliateReferralSerializer) ---
 interface AffiliateReferralAdmin {
     id: number;
-    affiliate_username: string; // Assuming serializer provides this
-    referred_user_username: string | null; // Assuming serializer provides this
-    order_id: number | null;
-    commission_amount: string; // Decimal as string
+    affiliateUsername: string; // Assuming serializer provides this
+    referredUserUsername: string | null; // Assuming serializer provides this
+    orderId: number | null;
+    commissionAmount: string; // Decimal as string
     status: 'PENDING' | 'COMPLETED' | 'APPROVED' | 'PAID' | 'REJECTED'; // Match model choices
-    created_at: string; // ISO string
-    updated_at: string; // ISO string
+    createdAt: string; // ISO string
+    updatedAt: string; // ISO string
 }
 
 interface PaginatedReferralsResponse {
@@ -64,7 +64,7 @@ const STATUS_CHOICES = [
     { value: 'REJECTED', label: 'Rejected' },
 ];
 
-const PAGE_SIZE = 15; // How many items per page
+// Handled via PAGINATION_CONFIG
 
 export default function AdminAffiliateReferralsPage() {
     const { currentCurrency } = useLanguage();
@@ -75,7 +75,7 @@ export default function AdminAffiliateReferralsPage() {
     const [activePage, setPage] = useState(1);
     const [searchTerm, setSearchTerm] = useState('');
     const [statusFilter, setStatusFilter] = useState<string | null>(''); // Use string | null for Select
-    const debouncedSearchTerm = useDebounce(searchTerm, 300); // Debounce search input
+    const debouncedSearchTerm = useDebounce(searchTerm, UI.DEBOUNCE_TIME); // Debounce search input
 
     // Helper function for currency formatting with current currency
     const formatCurrencyWithContext = (amount: string | number): string => {
@@ -90,7 +90,7 @@ export default function AdminAffiliateReferralsPage() {
         try {
             const params = new URLSearchParams();
             params.append('page', page.toString());
-            params.append('page_size', PAGE_SIZE.toString());
+            params.append('page_size', PAGINATION.PAGE_SIZE.toString());
             if (search) {
                 params.append('search', search); // Backend handles searching fields like affiliate__username, order__id etc.
             }
@@ -128,7 +128,7 @@ export default function AdminAffiliateReferralsPage() {
         setPage(1); // Reset to first page when search changes
     };
 
-    const totalPages = Math.ceil(totalReferrals / PAGE_SIZE);
+    const totalPages = Math.ceil(totalReferrals / PAGINATION.PAGE_SIZE);
 
     return (
         <div className="container mx-auto py-10 px-4">
@@ -199,9 +199,9 @@ export default function AdminAffiliateReferralsPage() {
                                 referrals.map((ref) => (
                                     <TableRow key={ref.id}>
                                         <TableCell>{ref.id}</TableCell>
-                                        <TableCell>{ref.affiliate_username}</TableCell>
-                                        <TableCell>{ref.order_id ? `#${ref.order_id}` : 'N/A'}</TableCell>
-                                        <TableCell>{formatCurrencyWithContext(ref.commission_amount)}</TableCell>
+                                        <TableCell>{ref.affiliateUsername}</TableCell>
+                                        <TableCell>{ref.orderId ? `#${ref.orderId}` : 'N/A'}</TableCell>
+                                        <TableCell>{formatCurrencyWithContext(ref.commissionAmount)}</TableCell>
                                         <TableCell>
                                             <Badge variant={
                                                 ref.status === 'PAID' ? 'default' :
@@ -219,7 +219,7 @@ export default function AdminAffiliateReferralsPage() {
                                                 {ref.status}
                                             </Badge>
                                         </TableCell>
-                                        <TableCell>{formatDate(ref.created_at)}</TableCell>
+                                        <TableCell>{formatDate(ref.createdAt)}</TableCell>
                                         <TableCell>
                                             <Button variant="ghost" size="sm" onClick={() => console.log('Edit referral', ref.id)}>
                                                 Edit

@@ -13,11 +13,13 @@ services:
   frontend:
     # Build from source instead of pulling pre-built image
     volumes: !reset [] # Removes the local code sync
-    ports: !reset []   # Closes port 3000: Security Requirement
+    ports: !reset [] # Closes port 3000: Security Requirement
     restart: always
     environment:
       NODE_ENV: production
 
   nginx:
     restart: always
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
     # Nginx keeps its ports 80/443 because they are defined in the base file

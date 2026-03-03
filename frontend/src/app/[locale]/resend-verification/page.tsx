@@ -3,10 +3,10 @@
 import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import ResendVerificationForm from '@/components/auth/ResendVerificationForm';
-import { BRAND_CONFIG } from '@/lib/constants';
+import { BRAND } from '@/lib/constants';
 
 export const metadata = {
-  title: `Resend Verification Link - ${BRAND_CONFIG.NAME}`,
+  title: `Resend Verification Link - ${BRAND.NAME}`,
 };
 
 export default function ResendVerificationPage() {

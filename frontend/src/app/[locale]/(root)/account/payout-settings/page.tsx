@@ -10,19 +10,20 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
-import { 
-    CreditCard, 
-    Plus, 
-    Trash2, 
-    Shield, 
-    Clock, 
-    CheckCircle, 
+import {
+    CreditCard,
+    Plus,
+    Trash2,
+    Shield,
+    Clock,
+    CheckCircle,
     AlertCircle,
     Loader2
 } from 'lucide-react';
 import { toast } from 'sonner';
-import api from '@/utils/axios';
-import { PAYOUT_CONFIG, API_ENDPOINTS } from '@/lib/constants';
+import { clientApi as api } from '@/lib/api/client';
+import { PAYOUT } from '@/lib/constants';
+import { API_ENDPOINTS } from '@/lib/api/endpoints';
 
 interface PayoutMethod {
     id: string;
@@ -188,7 +189,7 @@ export default function PayoutSettingsPage() {
                                     Add a new payment method for receiving your affiliate payouts securely.
                                 </DialogDescription>
                             </DialogHeader>
-                            
+
                             <div className="grid gap-6 py-4">
                                 <div className="grid gap-3">
                                     <Label htmlFor="type" className="text-sm font-medium">Payment Method Type</Label>
@@ -197,7 +198,7 @@ export default function PayoutSettingsPage() {
                                             <SelectValue placeholder="Choose your preferred payment method" />
                                         </SelectTrigger>
                                         <SelectContent>
-                                            {PAYOUT_CONFIG.PAYMENT_METHODS.map((method) => (
+                                            {PAYOUT.PAYMENT_METHODS.map((method) => (
                                                 <SelectItem key={method.value} value={method.value}>
                                                     <div className="flex items-center gap-3 py-1">
                                                         <div className="text-lg">{method.icon}</div>
@@ -220,9 +221,9 @@ export default function PayoutSettingsPage() {
                                         onChange={(e) => setFormData(prev => ({ ...prev, display_name: e.target.value }))}
                                         placeholder={
                                             formData.type === 'PAYPAL' ? 'e.g., My PayPal Account' :
-                                            formData.type === 'BANK_TRANSFER' ? 'e.g., My Bank Account' :
-                                            formData.type === 'WISE' ? 'e.g., My Wise Account' :
-                                            'e.g., My Payment Method'
+                                                formData.type === 'BANK_TRANSFER' ? 'e.g., My Bank Account' :
+                                                    formData.type === 'WISE' ? 'e.g., My Wise Account' :
+                                                        'e.g., My Payment Method'
                                         }
                                         className="text-base"
                                     />
@@ -239,17 +240,17 @@ export default function PayoutSettingsPage() {
                                         onChange={(e) => setFormData(prev => ({ ...prev, account_details: e.target.value }))}
                                         placeholder={
                                             formData.type === 'PAYPAL' ? 'Enter your PayPal email address' :
-                                            formData.type === 'BANK_TRANSFER' ? 'Enter your bank account number and routing number' :
-                                            formData.type === 'WISE' ? 'Enter your Wise account email or account number' :
-                                            'Enter your account details'
+                                                formData.type === 'BANK_TRANSFER' ? 'Enter your bank account number and routing number' :
+                                                    formData.type === 'WISE' ? 'Enter your Wise account email or account number' :
+                                                        'Enter your account details'
                                         }
                                         className="text-base"
                                     />
                                     <p className="text-xs text-muted-foreground">
                                         {formData.type === 'PAYPAL' ? 'We\'ll send payments to this PayPal email.' :
-                                         formData.type === 'BANK_TRANSFER' ? 'We\'ll transfer funds directly to this bank account.' :
-                                         formData.type === 'WISE' ? 'We\'ll send payments to this Wise account.' :
-                                         'We\'ll use these details to send your payments.'}
+                                            formData.type === 'BANK_TRANSFER' ? 'We\'ll transfer funds directly to this bank account.' :
+                                                formData.type === 'WISE' ? 'We\'ll send payments to this Wise account.' :
+                                                    'We\'ll use these details to send your payments.'}
                                     </p>
                                 </div>
 
@@ -266,7 +267,7 @@ export default function PayoutSettingsPage() {
                                 <Button variant="outline" onClick={() => setShowAddDialog(false)}>
                                     Cancel
                                 </Button>
-                                <Button 
+                                <Button
                                     onClick={handleAddMethod}
                                     disabled={isAddingMethod || !formData.display_name || !formData.account_details}
                                     className="bg-green-600 hover:bg-green-700"

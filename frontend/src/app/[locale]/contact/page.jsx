@@ -6,7 +6,7 @@ export default function ContactUsPage() {
   return (
     <div className="container mx-auto py-12 px-4">
       <h1 className="text-4xl font-bold text-center mb-8">Contact Us</h1>
-      
+
       <p className="text-center text-lg text-gray-600 mb-12">
         We're here to help! Whether you have a question about an order, need assistance, or just want to say hello, feel free to reach out.
       </p>
@@ -15,7 +15,8 @@ export default function ContactUsPage() {
       <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8 mb-12">
         {/* Phone Number */}
         <div className="flex items-center space-x-4">
-          <FaPhone className="text-3xl text-green-500" />
+          <FaPhone className="text-3xl text-brand-primary" />
+          ...
           <div>
             <h3 className="text-xl font-semibold">Phone Number</h3>
             <p className="text-gray-700">+216 23 456 789</p>

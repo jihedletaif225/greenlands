@@ -20,7 +20,7 @@ import ProductPrice from './product/product-price'
 import { getDirection } from '@/i18n-config'
 import { useLocale, useTranslations } from 'next-intl'
 // import useSettingStore from '@/hooks/use-setting-store' // This is already commented out, good!
-import { SHIPPING_CONFIG } from '@/lib/constants'
+import { BRAND, SHIPPING } from '@/lib/constants'
 
 export default function CartSidebar() {
   const {
@@ -30,41 +30,41 @@ export default function CartSidebar() {
   } = useCartStore()
 
   const itemsPrice = items.reduce((sum, item) => sum + item.price * item.quantity, 0)
-  const freeShippingMinPrice = SHIPPING_CONFIG.FREE_SHIPPING_MIN_PRICE
+  const freeShippingMinPrice = SHIPPING.FREE_SHIPPING_MIN_PRICE
 
   // Decide on a default direction for now (e.g., assuming LTR for most cases)
   // If you need RTL for testing, you can hardcode 'rtl'
   // Set to true if you want to temporarily see RTL styling, otherwise false
-const t = useTranslations()
- const locale = useLocale()
+  const t = useTranslations()
+  const locale = useLocale()
   return (
-    <div className='w-32 overflow-y-auto'>
+    <div className='w-32 overflow-y-auto bg-white border-l border-amazon-border-light'>
       <div
-        className={cn( // Using cn for cleaner class conditional logic
-          'w-32 fixed h-full',
-          getDirection(locale) === 'rtl' ? 'border-r' : 'border-l' // Simplified logic
+        className={cn(
+          'w-32 fixed h-full bg-white',
+          getDirection(locale) === 'rtl' ? 'left-0 border-r' : 'right-0 border-l'
         )}
       >
-        <div className='p-2 h-full flex flex-col gap-2 justify-center items-center'>
+        <div className='p-amazon-sm h-full flex flex-col gap-amazon-sm justify-center items-center'>
           <div className='text-center space-y-2'>
-            <div> {t('Cart.Subtotal')} </div>
-            <div className='font-bold '>
+            <div className='text-amazon-xs text-amazon-text-primary'> {t('Cart.Subtotal')} </div>
+            <div className='text-amazon-base font-amazon-weight-bold'>
               <ProductPrice price={itemsPrice} plain />
             </div>
-            {itemsPrice > freeShippingMinPrice && (
-              <div className=' text-center text-xs'>
-                 {t('Cart.Your order qualifies for FREE Shipping')}
+            {itemsPrice >= freeShippingMinPrice && (
+              <div className='text-center text-[10px] text-amazon-green font-medium leading-tight'>
+                {t('Cart.Your order qualifies for FREE Shipping')}
               </div>
             )}
 
             <Link
               className={cn(
                 buttonVariants({ variant: 'outline' }),
-                'rounded-full hover:no-underline w-full'
+                'rounded-full hover:no-underline w-full bg-brand-primary hover:bg-brand-secondary border-brand-primary text-brand-primary-foreground text-amazon-sm px-amazon-sm py-amazon-xs h-auto font-medium'
               )}
               href='/cart'
             >
-              {t('Cart.Go to Cart')} {/* Replaced {t('Cart.Go to Cart')} */}
+              {t('Cart.Go to Cart')}
             </Link>
             <Separator className='mt-3' />
           </div>
@@ -87,12 +87,12 @@ const t = useTranslations()
                   <div className='text-sm text-center font-bold'>
                     <ProductPrice price={item.price} plain />
                   </div>
-                  <div className='flex gap-2 mt-2'>
+                  <div className='flex gap-amazon-sm mt-amazon-sm'>
                     <Select
                       value={item.quantity.toString()}
                       onValueChange={(value) => {
                         updateItem({
-                          product_id: item.product.id,
+                          productId: item.product.id,
                           name: item.name,
                           slug: item.product.slug,
                           price: item.price,
@@ -101,15 +101,15 @@ const t = useTranslations()
                           category: item.product.category?.name || '',
                           size: item.size,
                           color: item.color,
-                          sku: item.sku,
+                          sku: item.sku ?? undefined,
                         }, Number(value))
                       }}
                     >
-                      <SelectTrigger className='text-xs w-12 ml-1 h-auto py-0'>
+                      <SelectTrigger className='text-amazon-xs w-12 h-8 bg-amazon-bg-light border-amazon-border-light'>
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
-                        {Array.from({ length: item.product.stock || 1 }).map(
+                        {Array.from({ length: Math.min(item.product.stock || 1, 10) }).map(
                           (_, i) => (
                             <SelectItem value={(i + 1).toString()} key={i + 1}>
                               {i + 1}
@@ -119,11 +119,12 @@ const t = useTranslations()
                       </SelectContent>
                     </Select>
                     <Button
-                      variant={'outline'}
-                      size={'sm'}
+                      variant='outline'
+                      size='sm'
+                      className='h-8 w-8 p-0 border-amazon-border-light hover:bg-red-50 hover:text-amazon-red hover:border-amazon-red transition-colors'
                       onClick={() => {
                         removeItem({
-                          product_id: item.product.id,
+                          productId: item.product.id,
                           name: item.name,
                           slug: item.product.slug,
                           price: item.price,
@@ -132,15 +133,15 @@ const t = useTranslations()
                           category: item.product.category?.name || '',
                           size: item.size,
                           color: item.color,
-                          sku: item.sku,
+                          sku: item.sku ?? undefined,
                         })
                       }}
                     >
-                      <TrashIcon className='w-4 h-4' />
+                      <TrashIcon className='w-3.5 h-3.5' />
                     </Button>
                   </div>
                 </div>
-                <Separator />
+                <Separator className='bg-amazon-border-light' />
               </div>
             ))}
           </ScrollArea>

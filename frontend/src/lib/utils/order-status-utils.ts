@@ -1,15 +1,16 @@
 // frontend/src/lib/order-status-utils.ts
+import { STATUS, STATUS_EXPLANATIONS } from '@/lib/constants';
 /**
  * Comprehensive order status utilities for consistent UI display
  */
 
-export type OrderStatus = 
-  | 'PENDING' 
-  | 'PROCESSING' 
-  | 'PAID' 
-  | 'SHIPPED' 
-  | 'DELIVERED' 
-  | 'CANCELLED' 
+export type OrderStatus =
+  | 'PENDING'
+  | 'PROCESSING'
+  | 'PAID'
+  | 'SHIPPED'
+  | 'DELIVERED'
+  | 'CANCELLED'
   | 'FAILED';
 
 export interface OrderStatusInfo {
@@ -163,7 +164,7 @@ export function getOrderTimeline(currentStatus: string): Array<{
 }> {
   const timeline: OrderStatus[] = ['PENDING', 'PAID', 'PROCESSING', 'SHIPPED', 'DELIVERED'];
   const currentIndex = timeline.indexOf(currentStatus.toUpperCase() as OrderStatus);
-  
+
   return timeline.map((status, index) => ({
     status,
     label: ORDER_STATUS_CONFIG[status].label,
@@ -185,7 +186,7 @@ export function formatOrderStatus(status: string): string {
  */
 export function getNextPossibleStatuses(currentStatus: string): OrderStatus[] {
   const status = currentStatus.toUpperCase() as OrderStatus;
-  
+
   const transitions: Record<OrderStatus, OrderStatus[]> = {
     PENDING: ['PROCESSING', 'PAID', 'CANCELLED', 'FAILED'],
     PROCESSING: ['SHIPPED', 'CANCELLED', 'PAID'],
@@ -195,6 +196,6 @@ export function getNextPossibleStatuses(currentStatus: string): OrderStatus[] {
     CANCELLED: [],
     FAILED: ['PENDING'],
   };
-  
+
   return transitions[status] || [];
 }

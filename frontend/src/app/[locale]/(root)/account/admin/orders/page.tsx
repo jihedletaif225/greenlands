@@ -2,12 +2,11 @@
 
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import Link from 'next/link';
-import api from '@/utils/axios';
-import { formatDate } from '@/utils/formatters';
-import { formatCurrency } from '@/utils/currency';
+import { clientApi as api } from '@/lib/api/client';
+import { formatDate, formatCurrency } from '@/lib/utils';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useDebounce } from '@/hooks/use-debounce';
-import { getOrderStatusInfo } from '@/lib/order-status-utils';
+import { getOrderStatusInfo } from '@/lib/utils/order-status-utils';
 import {
     AlertCircle, Search, Filter, X, ChevronUp, ChevronDown, ChevronsUpDown, Eye, Package
 } from 'lucide-react';
@@ -46,10 +45,10 @@ import {
     TooltipTrigger,
 } from "@/components/ui/tooltip"
 import { Loader2 } from 'lucide-react';
+import { PAGINATION, UI } from '@/lib/constants';
 
 // --- Constants ---
-const PAGE_SIZE = 15;
-const DEBOUNCE_TIME = 300;
+// Handled via PAGINATION_CONFIG and UI_CONFIG
 
 // --- Types ---
 interface OrderUser {
@@ -61,11 +60,11 @@ interface OrderUser {
 interface Order {
     id: number;
     user: OrderUser;
-    total_amount: string | number;
+    totalAmount: string | number;
     status: string;
-    payment_method: string;
-    created_at: string;
-    updated_at: string;
+    paymentMethod: string;
+    createdAt: string;
+    updatedAt: string;
 }
 
 interface PaginatedOrdersResponse {
@@ -135,10 +134,10 @@ export default function AdminOrdersPage() {
 
     // Searching State
     const [searchTerm, setSearchTerm] = useState('');
-    const debouncedSearchTerm = useDebounce(searchTerm, DEBOUNCE_TIME);
+    const debouncedSearchTerm = useDebounce(searchTerm, UI.DEBOUNCE_TIME);
 
     // Sorting State
-    const [sortBy, setSortBy] = useState<SortState>({ column: 'created_at', direction: 'desc' });
+    const [sortBy, setSortBy] = useState<SortState>({ column: 'createdAt', direction: 'desc' });
 
     // --- Data Fetching ---
     const fetchOrders = useCallback(async () => {
@@ -147,7 +146,7 @@ export default function AdminOrdersPage() {
 
         const params = new URLSearchParams();
         params.append('page', currentPage.toString());
-        params.append('page_size', PAGE_SIZE.toString());
+        params.append('page_size', PAGINATION.PAGE_SIZE.toString());
 
         if (statusFilter) {
             params.append('status', statusFilter);
@@ -228,7 +227,7 @@ export default function AdminOrdersPage() {
         return sortBy.direction === 'asc' ? <ChevronUp className="ml-2 h-4 w-4" /> : <ChevronDown className="ml-2 h-4 w-4" />;
     };
 
-    const totalPages = Math.ceil(totalOrders / PAGE_SIZE);
+    const totalPages = Math.ceil(totalOrders / PAGINATION.PAGE_SIZE);
 
     return (
         <div className="container mx-auto py-10 px-4">
@@ -322,15 +321,15 @@ export default function AdminOrdersPage() {
                                     </TableHead>
                                     <TableHead
                                         className="cursor-pointer hover:bg-muted/50 text-right"
-                                        onClick={() => handleSort('total_amount')}
+                                        onClick={() => handleSort('totalAmount')}
                                     >
-                                        <div className="flex items-center justify-end">Total {renderSortIcon('total_amount')}</div>
+                                        <div className="flex items-center justify-end">Total {renderSortIcon('totalAmount')}</div>
                                     </TableHead>
                                     <TableHead
                                         className="cursor-pointer hover:bg-muted/50"
-                                        onClick={() => handleSort('created_at')}
+                                        onClick={() => handleSort('createdAt')}
                                     >
-                                        <div className="flex items-center">Date Placed {renderSortIcon('created_at')}</div>
+                                        <div className="flex items-center">Date Placed {renderSortIcon('createdAt')}</div>
                                     </TableHead>
                                     <TableHead>Actions</TableHead>
                                 </TableRow>
@@ -365,9 +364,9 @@ export default function AdminOrdersPage() {
                                                 </Badge>
                                             </TableCell>
                                             <TableCell className="text-right font-medium">
-                                                {formatCurrencyWithContext(order.total_amount)}
+                                                {formatCurrencyWithContext(order.totalAmount)}
                                             </TableCell>
-                                            <TableCell>{formatDate(order.created_at)}</TableCell>
+                                            <TableCell>{formatDate(order.createdAt)}</TableCell>
                                             <TableCell>
                                                 <Button variant="ghost" size="icon" asChild>
                                                     <Link href={`/account/admin/orders/${order.id}`} aria-label={`View details for order ${order.id}`}>

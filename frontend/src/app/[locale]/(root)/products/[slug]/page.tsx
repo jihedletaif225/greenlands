@@ -10,7 +10,7 @@ import AddToCart from '@/components/shared/product/add-to-cart'
 import { Card, CardContent } from '@/components/ui/card'
 import {
   getProductBySlug,
-  getRelatedProductsByCategory,
+  getProductsByCategories,
   getAllProductSlugs, // <-- Add this import
 } from '@/lib/actions/product.actions'
 
@@ -79,16 +79,13 @@ export default async function ProductDetails({
   let breadcrumbs: any[] = [];
   if (product.category && typeof product.category !== 'number') {
     const categoryData = await getCategoryBySlug(product.category.slug);
-    if (categoryData && categoryData.breadcrumbs) {
-      breadcrumbs = categoryData.breadcrumbs;
+    if (categoryData && (categoryData as any).breadcrumbs) {
+      breadcrumbs = (categoryData as any).breadcrumbs;
     }
   }
 
   const relatedProducts = product.category && typeof product.category !== 'number' && product.category !== null
-    ? await getRelatedProductsByCategory({
-      categorySlug: product.category.slug,
-      productId: String(product.id),
-    })
+    ? await getProductsByCategories(product.category.slug, String(product.id))
     : null;
 
   // ✅ BEST PRACTICE: Only show if we have meaningful related products (2+ products)
@@ -126,7 +123,7 @@ export default async function ProductDetails({
                 <h1 className='font-bold text-lg lg:text-xl'>{product.title}</h1>
                 <div className="flex items-center gap-2">
                   <Rating rating={4.5} count={12} colorClass="text-amazon-star fill-amazon-star" />
-                  <a href="#reviews" className="text-sm text-amazon-link hover:underline hover:text-amazon-orange">
+                  <a href="#reviews" className="text-sm text-amazon-link hover:underline hover:text-brand-primary">
                     12 ratings
                   </a>
                 </div>
@@ -135,8 +132,8 @@ export default async function ProductDetails({
                 <div className='flex flex-col gap-3 sm:flex-row sm:items-center'>
                   <div className='flex gap-3'>
                     <ProductPrice
-                      price={product.current_price}
-                      listPrice={product.sale_price ? product.price : undefined}
+                      price={product.currentPrice}
+                      listPrice={product.salePrice ? product.price : undefined}
                       isDeal={Array.isArray(product.tags) && product.tags.includes('todays-deal')}
                       forListing={false}
                     />
@@ -171,8 +168,8 @@ export default async function ProductDetails({
               <Card>
                 <CardContent className='p-4 flex flex-col gap-4'>
                   <ProductPrice
-                    price={product.current_price}
-                    listPrice={product.sale_price ? product.price : undefined}
+                    price={product.currentPrice}
+                    listPrice={product.salePrice ? product.price : undefined}
                   />
 
                   {/* Only show stock warning if stock is low */}

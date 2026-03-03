@@ -4,7 +4,7 @@
 
 import React, { useState, useEffect, useCallback, ChangeEvent } from 'react';
 import { useRouter } from 'next/navigation';
-import api from '@/utils/axios';
+import { clientApi as api } from '@/lib/api/client';
 import axios, { AxiosError } from 'axios';
 import { toast } from 'sonner';
 import { useForm } from 'react-hook-form';

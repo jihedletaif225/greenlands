@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { Card, CardContent } from '@/components/ui/card'
 import { ProfileForm } from './profile-form'
 import { useUser } from '@/components/providers/client-user-provider'
-import { BRAND_CONFIG } from '@/lib/constants'
+import { BRAND } from '@/lib/constants'
 
 const PAGE_TITLE = 'Change Your Name'
 
@@ -49,7 +49,7 @@ export default function ProfilePage() {
       <Card className='max-w-2xl'>
         <CardContent className='p-4 flex justify-between flex-wrap'>
           <p className='text-sm py-2'>
-            If you want to change the name associated with your {BRAND_CONFIG.NAME}
+            If you want to change the name associated with your {BRAND.NAME}
             &apos;s account, you may do so below. Be sure to click the Save
             Changes button when you are done.
           </p>

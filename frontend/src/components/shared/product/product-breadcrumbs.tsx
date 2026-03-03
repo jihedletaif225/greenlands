@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { ChevronRight } from 'lucide-react'
-import { CategoryBreadcrumb } from '@/lib/utils'
+import { CategoryBreadcrumb } from '@/types'
 import { useTranslations } from 'next-intl'
 
 export default function ProductBreadcrumbs({

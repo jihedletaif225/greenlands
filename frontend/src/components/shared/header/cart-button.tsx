@@ -21,7 +21,7 @@ export default function CartButton({ onClose }: CartButtonProps) {
   }
 
   return (
-    <Link href='/cart' className='header-button flex items-center gap-1 text-white hover:text-white hover:outline hover:outline-1 hover:outline-white rounded-sm p-1 transition-all duration-150' onClick={handleClick}>
+    <Link href='/cart' className='header-button flex items-center gap-1' onClick={handleClick}>
       <div className='relative'>
         <ShoppingCartIcon className='h-6 w-6' />
         {isMounted && cartItemsCount > 0 && (

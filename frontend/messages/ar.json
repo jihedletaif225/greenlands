@@ -249,6 +249,80 @@
     "Update": "تحديث",
     "Checkout": "الخروج"
   },
+  "Checkout": {
+    "title": "Checkout",
+    "emptyCart": {
+      "title": "Your cart is empty",
+      "description": "You need to add items to your cart before checking out.",
+      "cta": "Continue Shopping"
+    },
+    "errors": {
+      "genericSubmit": "An error occurred while processing your order. Please try again.",
+      "selectPaymentMethod": "Please select a payment method.",
+      "stockChanged": "Some items in your cart have changed stock levels. Please review your cart before proceeding."
+    },
+    "shipping": {
+      "title": "Shipping Information",
+      "fullName": {
+        "label": "Full Name",
+        "placeholder": "Enter your full name"
+      },
+      "street": {
+        "label": "Street Address",
+        "placeholder": "Enter your street address"
+      },
+      "city": {
+        "label": "City",
+        "placeholder": "Enter city"
+      },
+      "province": {
+        "label": "Governorate",
+        "placeholder": "Select governorate"
+      },
+      "country": {
+        "label": "Country",
+        "placeholder": "Enter country"
+      },
+      "postalCode": {
+        "label": "Postal Code",
+        "placeholder": "Enter postal code"
+      },
+      "phone": {
+        "label": "Phone Number",
+        "placeholder": "Enter phone number",
+        "hint": "Needed for delivery confirmation"
+      }
+    },
+    "billing": {
+      "title": "Billing Information",
+      "sameAsShipping": "Billing address is the same as shipping address",
+      "comingSoon": "Billing address fields would go here if different from shipping"
+    },
+    "payment": {
+      "title": "Payment Method",
+      "method": {
+        "cod": "Cash on Delivery",
+        "stripe": "Credit/Debit Card (Stripe)"
+      }
+    },
+    "summary": {
+      "title": "Order Summary",
+      "qty": "Qty: {quantity}",
+      "onlyInStock": "Only {stock} in stock",
+      "subtotal": "Subtotal",
+      "shipping": "Shipping",
+      "free": "FREE",
+      "taxes": "Taxes",
+      "calculatedLater": "Calculated later",
+      "orderTotal": "Order Total",
+      "paymentMethod": "Payment method",
+      "processing": "Processing...",
+      "placeOrderStripe": "Place Order & Proceed to Payment",
+      "placeOrderCod": "Place Order (Cash on Delivery)",
+      "cannotProceedStock": "Cannot proceed due to stock issues",
+      "returnToCart": "Return to Cart"
+    }
+  },
   "Search": {
     "for": "لـ",
     "Search": "بحث",

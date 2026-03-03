@@ -3,10 +3,10 @@
 'use client';
 
 import React, { useState, FormEvent } from "react";
-import api from '@/utils/axios'; // Import your custom Axios instance
+import { clientApi as api } from '@/lib/api/client'; // Import your custom Axios instance
 import axios, { AxiosError } from "axios"; // Keep for isAxiosError type checking if needed, or remove if api instance handles all
 import Link from 'next/link';
-import { API_ENDPOINTS } from '@/lib/constants';
+import { API_ENDPOINTS } from '@/lib/api/endpoints';
 
 // ... (Keep existing imports and type definitions) ...
 type ApiErrorResponse = {
@@ -43,8 +43,8 @@ export default function RegisterForm() {
       return;
     }
     if (!/\S+@\S+\.\S+/.test(email)) {
-        setError("Please enter a valid email address.");
-        return;
+      setError("Please enter a valid email address.");
+      return;
     }
 
     setIsLoading(true);
@@ -67,7 +67,7 @@ export default function RegisterForm() {
 
     } catch (err) {
       // ... (Keep existing error handling logic) ...
-       console.error("Registration failed:", err);
+      console.error("Registration failed:", err);
       let errorMessage = "Registration failed. Please try again."; // Default message
       // Ensure you're using the global axios for type checking if 'api' doesn't expose it directly
       if (axios.isAxiosError(err)) {
@@ -86,7 +86,7 @@ export default function RegisterForm() {
           } else if (responseData.message) {
             errorMessage = responseData.message;
           } else if (typeof responseData === 'string') {
-             errorMessage = responseData;
+            errorMessage = responseData;
           }
         } else if (axiosError.request) {
           errorMessage = "Could not connect to the server. Please check your connection.";
@@ -103,16 +103,16 @@ export default function RegisterForm() {
   if (registrationSuccess) {
     return (
       <div className="p-4 text-center space-y-4">
-        <h3 className="text-xl font-semibold text-green-700">Registration Successful!</h3>
+        <h3 className="text-xl font-semibold text-brand-primary">Registration Successful!</h3>
         <p className="text-gray-600">
           Please check your email inbox (and spam folder) for a verification <strong className="font-medium">link</strong> to activate your account.
         </p>
         <p className="text-sm text-gray-500">
           Click the link in the email to complete the process.
         </p>
-         {/* Removed link to code verification page. Optionally link to login or just let user close. */}
-         <Link href="/sign-in" className="inline-block mt-4 font-medium text-green-600 hover:text-green-500">
-            Go to Login (after verifying)
+        {/* Removed link to code verification page. Optionally link to login or just let user close. */}
+        <Link href="/sign-in" className="inline-block mt-4 font-medium text-brand-primary hover:text-brand-secondary">
+          Go to Login (after verifying)
         </Link>
       </div>
     );
@@ -123,7 +123,7 @@ export default function RegisterForm() {
   return (
     <form onSubmit={handleRegister} className="space-y-4">
       {/* ... Keep all form inputs and error display ... */}
-       {error && (
+      {error && (
         <div className="p-3 text-sm text-red-700 bg-red-100 border border-red-400 rounded">
           {error}
         </div>
@@ -138,7 +138,7 @@ export default function RegisterForm() {
           onChange={(e) => setUsername(e.target.value)}
           required
           disabled={isLoading}
-          className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-green-500 focus:border-green-500 sm:text-sm disabled:bg-gray-100"
+          className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-brand-primary focus:border-brand-primary sm:text-sm disabled:bg-gray-100"
           autoComplete="username"
         />
       </div>
@@ -152,7 +152,7 @@ export default function RegisterForm() {
           onChange={(e) => setEmail(e.target.value)}
           required
           disabled={isLoading}
-          className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-green-500 focus:border-green-500 sm:text-sm disabled:bg-gray-100"
+          className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-brand-primary focus:border-brand-primary sm:text-sm disabled:bg-gray-100"
           autoComplete="email"
         />
       </div>
@@ -166,7 +166,7 @@ export default function RegisterForm() {
           onChange={(e) => setPassword(e.target.value)}
           required
           disabled={isLoading}
-          className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-green-500 focus:border-green-500 sm:text-sm disabled:bg-gray-100"
+          className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-brand-primary focus:border-brand-primary sm:text-sm disabled:bg-gray-100"
           autoComplete="new-password"
         />
       </div>
@@ -192,7 +192,7 @@ export default function RegisterForm() {
           value={role}
           onChange={(e) => setRole(e.target.value)}
           disabled={isLoading}
-          className="mt-1 block w-full px-3 py-2 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-green-500 focus:border-green-500 sm:text-sm disabled:bg-gray-100"
+          className="mt-1 block w-full px-3 py-2 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-brand-primary focus:border-brand-primary sm:text-sm disabled:bg-gray-100"
         >
           <option value="CUSTOMER">Customer</option>
           <option value="VENDOR">Vendor</option>
@@ -203,10 +203,10 @@ export default function RegisterForm() {
       <button
         type="submit"
         disabled={isLoading}
-        className={`w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500
+        className={`w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-primary
           ${isLoading
-            ? 'bg-green-300 cursor-not-allowed'
-            : 'bg-green-600 hover:bg-green-700'
+            ? 'bg-brand-primary/30 cursor-not-allowed'
+            : 'bg-brand-primary hover:bg-brand-secondary'
           }`}
       >
         {isLoading ? 'Registering...' : 'Create Account'}

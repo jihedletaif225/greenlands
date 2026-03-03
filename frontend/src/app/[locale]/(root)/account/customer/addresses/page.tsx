@@ -31,8 +31,8 @@ import {
   Plus,
   Trash2,
 } from 'lucide-react'
-import api from '@/utils/axios'
-import { API_ENDPOINTS } from '@/lib/constants'
+import { clientApi as api } from '@/lib/api/client'
+import { API_ENDPOINTS } from '@/lib/api/endpoints'
 interface Address {
   id: number
   street_address: string

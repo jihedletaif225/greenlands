@@ -23,9 +23,10 @@ import {
   TableRow,
 } from '@/components/ui/table'
 
-import { getOrders, Order } from '@/lib/actions/order.actions'
+import { getOrders } from '@/lib/actions/order.actions'
+import { Order } from '@/types'
 import { formatDateTime } from '@/lib/utils'
-import { getOrderStatusInfo } from '@/lib/order-status-utils'
+import { getOrderStatusInfo } from '@/lib/utils/order-status-utils'
 import { Badge } from '@/components/ui/badge'
 
 const PAGE_TITLE = 'Your Orders'
@@ -109,10 +110,10 @@ export default async function OrdersPage(props: {
                       </Link>
                     </TableCell>
                     <TableCell>
-                      {formatDateTime(new Date(order.created_at)).dateOnly}
+                      {formatDateTime(new Date(order.createdAt)).dateOnly}
                     </TableCell>
                     <TableCell>
-                      <Badge 
+                      <Badge
                         className={`${statusInfo.color} ${statusInfo.bgColor} ${statusInfo.borderColor} border`}
                         variant="outline"
                       >
@@ -120,7 +121,7 @@ export default async function OrdersPage(props: {
                       </Badge>
                     </TableCell>
                     <TableCell>
-                      <ProductPrice price={order.total_amount} plain />
+                      <ProductPrice price={order.totalAmount} plain />
                     </TableCell>
                     <TableCell>
                       <Link href={`/account/customer/orders/${order.id}`} className="text-primary hover:underline">

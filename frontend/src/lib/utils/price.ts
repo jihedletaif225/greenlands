@@ -10,15 +10,15 @@ import { Product } from '@/types';
  */
 export function getCurrentPrice(product: Product): number {
   // Use current_price if available (backend provides this)
-  if (product.current_price !== undefined) {
-    return product.current_price;
+  if (product.currentPrice !== undefined) {
+    return product.currentPrice;
   }
-  
+
   // Fallback to sale_price if available, otherwise regular price
-  if (product.sale_price !== undefined && product.sale_price !== null) {
-    return product.sale_price;
+  if (product.salePrice !== undefined && product.salePrice !== null) {
+    return product.salePrice;
   }
-  
+
   return product.price;
 }
 
@@ -26,9 +26,9 @@ export function getCurrentPrice(product: Product): number {
  * Check if a product has a sale price
  */
 export function hasSalePrice(product: Product): boolean {
-  return product.sale_price !== undefined && 
-         product.sale_price !== null && 
-         product.sale_price < product.price;
+  return product.salePrice !== undefined &&
+    product.salePrice !== null &&
+    product.salePrice < product.price;
 }
 
 /**
@@ -38,8 +38,8 @@ export function getDiscountPercentage(product: Product): number {
   if (!hasSalePrice(product)) {
     return 0;
   }
-  
-  const discount = product.price - product.sale_price!;
+
+  const discount = product.price - product.salePrice!;
   return Math.round((discount / product.price) * 100);
 }
 
@@ -77,7 +77,7 @@ export function getPriceDisplayInfo(product: Product) {
   const currentPrice = getCurrentPrice(product);
   const hasDiscount = hasSalePrice(product);
   const discountPercentage = getDiscountPercentage(product);
-  
+
   return {
     currentPrice,
     hasDiscount,

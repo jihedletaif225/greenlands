@@ -1,8 +1,9 @@
 // src/hooks/use-price.ts
 
 import { useMemo } from 'react';
+import { formatCurrency } from '@/lib/utils'
 import { Product } from '@/types';
-import { getCurrentPrice, hasSalePrice, getDiscountPercentage } from '@/utils/price';
+import { getCurrentPrice, hasSalePrice, getDiscountPercentage } from '@/lib/utils/price';
 
 export interface PriceInfo {
   currentPrice: number;
@@ -48,7 +49,7 @@ export function usePrice(product: Product): PriceInfo {
     const currentPrice = getCurrentPrice(product);
     const hasDiscount = hasSalePrice(product);
     const discountPercentage = getDiscountPercentage(product);
-    
+
     return {
       currentPrice,
       originalPrice: hasDiscount ? product.price : null,

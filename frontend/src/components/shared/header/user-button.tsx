@@ -49,7 +49,7 @@ export default function UserButton({ onClose }: UserButtonProps) {
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
-      <div className='header-button flex items-center gap-1 text-white hover:text-white hover:outline hover:outline-1 hover:outline-white rounded-sm p-1 transition-all duration-150'>
+      <div className='header-button flex items-center gap-1'>
         <UserIcon className='h-6 w-6' />
         <div className='flex flex-col text-xs'>
           <span className='text-xs leading-tight'>
@@ -63,33 +63,33 @@ export default function UserButton({ onClose }: UserButtonProps) {
       {/* Dropdown Menu */}
       <div
         className={`
-          absolute top-full right-0 w-64 bg-white text-gray-900 border border-gray-200 rounded-md shadow-lg z-50
+          absolute top-full right-0 w-64 bg-amazon-background text-amazon-text-primary border border-amazon-border-light rounded-md shadow-amazon z-50
           transition-all duration-200 ease-out
           ${isHovered ? 'opacity-100 visible translate-y-0' : 'opacity-0 invisible -translate-y-1'}
         `}
       >
         {user ? (
           <div className='p-4'>
-            <div className='text-base font-bold mb-3 text-gray-900'>
+            <div className='text-base font-bold mb-3 text-amazon-text-primary'>
               {user.username}
             </div>
             <div className='space-y-2'>
-              <Link href='/account' className='block text-sm text-[#0f1111] hover:text-foreground' onClick={handleLinkClick}>
+              <Link href='/account' className='block text-sm text-amazon-text-primary hover:text-amazon-link-hover' onClick={handleLinkClick}>
                 {t('Header.Your account')}
               </Link>
-              <Link href='/account/customer/orders' className='block text-sm text-[#0f1111] hover:text-foreground' onClick={handleLinkClick}>
+              <Link href='/account/customer/orders' className='block text-sm text-amazon-text-primary hover:text-amazon-link-hover' onClick={handleLinkClick}>
                 {t('Header.Your orders')}
               </Link>
               {user.role === 'ADMIN' && (
-                <Link href='/account/admin' className='block text-sm text-[#0f1111] hover:text-foreground' onClick={handleLinkClick}>
+                <Link href='/account/admin' className='block text-sm text-amazon-text-primary hover:text-amazon-link-hover' onClick={handleLinkClick}>
                   {t('Header.Admin')}
                 </Link>
               )}
             </div>
-            <div className='border-t border-gray-200 my-3'></div>
+            <div className='border-t border-amazon-border-light my-3'></div>
             <button
               onClick={handleSignOut}
-              className='text-sm text-[#0f1111] hover:text-foreground w-full text-left'
+              className='text-sm text-amazon-text-primary hover:text-amazon-link-hover w-full text-left'
             >
               {t('Header.Sign out')}
             </button>
@@ -103,9 +103,9 @@ export default function UserButton({ onClose }: UserButtonProps) {
             >
               {t('Header.Sign in')}
             </Link>
-            <div className='text-xs text-center text-[#565959]'>
+            <div className='text-xs text-center text-amazon-text-secondary'>
               {t('Header.New Customer')}{' '}
-              <Link href='/sign-up' className='text-[#0066c0] hover:text-foreground' onClick={handleLinkClick}>
+              <Link href='/sign-up' className='text-amazon-blue hover:text-amazon-link-hover' onClick={handleLinkClick}>
                 {t('Header.Sign up')}
               </Link>
             </div>

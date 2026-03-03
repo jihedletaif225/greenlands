@@ -290,6 +290,86 @@ class AffiliateDashboardView(APIView):
         return Response(data)
 
 
+class AffiliateReportsView(APIView):
+    """
+    Returns affiliate report rows and summary for the dashboard.
+    """
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        user = request.user
+
+        if user.role != 'AFFILIATE':
+            return Response(
+                {'detail': 'Affiliate access required.'},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+
+        range_key = request.query_params.get('range', '30d')
+        now = timezone.now()
+
+        if range_key == '7d':
+            start_date = now - timedelta(days=7)
+        elif range_key == '30d':
+            start_date = now - timedelta(days=30)
+        elif range_key == 'month':
+            start_date = now.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+        elif range_key == 'all':
+            start_date = None
+        else:
+            start_date = now - timedelta(days=30)
+
+        referrals_qs = AffiliateReferral.objects.filter(
+            affiliate=user
+        ).select_related('order').prefetch_related('order__items').order_by('-created_at')
+
+        if start_date:
+            referrals_qs = referrals_qs.filter(created_at__gte=start_date)
+
+        ordered_items = referrals_qs.count()
+        confirmed_items = referrals_qs.filter(
+            status__in=[
+                AffiliateReferral.ReferralStatus.COMPLETED,
+                AffiliateReferral.ReferralStatus.APPROVED,
+                AffiliateReferral.ReferralStatus.PAID,
+            ]
+        ).count()
+
+        rows = []
+        for referral in referrals_qs[:50]:
+            order = referral.order
+            order_total = order.total_amount if order else Decimal('0.00')
+            commission_rate = Decimal('0.00')
+            if order_total and order_total > 0:
+                commission_rate = (referral.commission_amount / order_total).quantize(Decimal('0.0001'))
+
+            product_title = None
+            if order and hasattr(order, 'items'):
+                first_item = order.items.first()
+                if first_item:
+                    product_title = first_item.product_title
+
+            rows.append({
+                'reference': f"REF-{referral.id}",
+                'order_total': order_total,
+                'commission_rate': commission_rate,
+                'commission_amount': referral.commission_amount,
+                'status': referral.status,
+                'product_title': product_title or 'Order',
+                'created_at': referral.created_at,
+            })
+
+        return Response({
+            'summary': {
+                'ordered_items': ordered_items,
+                'confirmed_items': confirmed_items,
+                'clicks': None,
+                'conversion_rate': None,
+            },
+            'rows': rows,
+        })
+
+
 class AffiliateTermsView(APIView):
     """
     Get the current active affiliate terms and conditions.

@@ -86,7 +86,7 @@
 //               {/* Success Header */}
 //               <Card className="overflow-hidden">
 //                 <div className="p-6 md:p-8 text-center bg-gradient-to-r from-green-50 to-teal-50 border-b border-gray-200">
-//                   <FiCheckCircle className="mx-auto h-16 w-16 text-green-500 mb-4" />
+//                   <FiCheckCircle className="mx-auto h-16 w-16 text-brand-primary mb-4" />
 //                   <h2 className="text-2xl md:text-3xl font-semibold text-gray-800 mb-2">
 //                     Thank You For Your Order!
 //                   </h2>
@@ -131,8 +131,8 @@
 //                 </div>
 //                 <CardContent className="p-6">
 //                   <div className="flex items-center space-x-3">
-//                     <div className="flex-shrink-0 w-6 h-6 bg-green-100 rounded-full flex items-center justify-center">
-//                       <FiCheckCircle className="h-3 w-3 text-green-600" />
+//                     <div className="flex-shrink-0 w-6 h-6 bg-brand-primary/10 rounded-full flex items-center justify-center">
+//                       <FiCheckCircle className="h-3 w-3 text-brand-secondary" />
 //                     </div>
 //                     <span className="text-sm font-medium text-gray-900">{paymentMethod}</span>
 //                   </div>
@@ -415,7 +415,7 @@
 //                   <CardContent className="p-6">
 //                     <div className="space-y-4">
 //                       <div className="flex items-center space-x-3">
-//                         <FiTruck className="h-5 w-5 text-green-600" />
+//                         <FiTruck className="h-5 w-5 text-brand-secondary" />
 //                         <div>
 //                           <p className="text-sm font-medium text-gray-900">
 //                             Expected Delivery: {formatDateTime(expectedDeliveryDate).dateOnly}

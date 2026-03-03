@@ -1,7 +1,7 @@
 'use client'
 import { cn, round2 } from '@/lib/utils'
 import { useLanguage } from '@/contexts/LanguageContext'
-import { getCurrencySymbol } from '@/utils/currency'
+import { getCurrencySymbol } from '@/lib/utils'
 import { useTranslations } from 'next-intl'
 
 const ProductPrice = ({
@@ -9,7 +9,7 @@ const ProductPrice = ({
   className,
   listPrice,
   isDeal = false,
-  forListing = true,
+  forListing: _forListing = true,
   plain = false,
   subtle = false,
   hidePromotions = false,
@@ -25,8 +25,8 @@ const ProductPrice = ({
 }) => {
   const { currentCurrency } = useLanguage()
   const currencySymbol = getCurrencySymbol(currentCurrency)
-  const t = useTranslations()
-  
+  const tProduct = useTranslations('Product')
+
   // Safely convert potential string prices to numbers for calculation
   const numericPrice = typeof price === 'string' ? parseFloat(price) : price
   const numericListPrice =
@@ -59,11 +59,11 @@ const ProductPrice = ({
     const [intValue, floatValue] = stringValue.includes('.')
       ? stringValue.split('.')
       : [stringValue, '00']
-    
-    const textColor = subtle ? 'text-[#565959]' : 'text-[#0f1111]'
+
+    const textColor = subtle ? 'text-amazon-text-secondary' : 'text-amazon-text'
     const textSize = subtle ? 'text-base' : 'text-lg'
     const intSize = subtle ? 'text-lg' : 'text-xl'
-    
+
     return (
       <span className={`${textSize} font-normal ${textColor}`}>
         <span className="text-sm align-top">{currency.symbol}</span>
@@ -84,16 +84,16 @@ const ProductPrice = ({
     // Deal pricing (Amazon style) - only show if not hiding promotions
     <div className='space-y-1'>
       <div className='flex items-center gap-2'>
-        <span className='bg-[#cc0c39] text-white text-xs px-2 py-1 rounded'>
+        <span className='rounded bg-amazon-red px-2 py-1 text-xs text-white'>
           -{discountPercent}%
         </span>
-        <span className='text-[#cc0c39] text-xs font-bold'>
-          Limited time deal
+        <span className='text-xs font-bold text-amazon-red'>
+          {tProduct('Limited time deal')}
         </span>
       </div>
       <div className='flex items-baseline gap-2'>
         {formatAmazonPrice(finalPrice)}
-        <span className='text-sm text-[#565959] line-through'>
+        <span className='text-amazon-sm text-amazon-text-secondary line-through'>
           {formatCurrency(originalPrice)}
         </span>
       </div>
@@ -107,13 +107,13 @@ const ProductPrice = ({
     // Regular discount pricing
     <div className='space-y-1'>
       <div className='flex items-baseline gap-2'>
-        <span className='text-sm text-[#cc0c39] font-normal'>
+        <span className='text-amazon-sm font-normal text-amazon-red'>
           -{discountPercent}%
         </span>
         {formatAmazonPrice(finalPrice)}
       </div>
-      <div className='text-xs text-[#565959]'>
-        List price: <span className='line-through'>{formatCurrency(originalPrice)}</span>
+      <div className='text-amazon-xs text-amazon-text-secondary'>
+        {tProduct('List price')}: <span className='line-through'>{formatCurrency(originalPrice)}</span>
       </div>
     </div>
   )

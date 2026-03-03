@@ -3,7 +3,7 @@
 
 import React from 'react';
 import { Badge } from '@/components/ui/badge';
-import { getOrderStatusInfo } from '@/lib/order-status-utils';
+import { getOrderStatusInfo } from '@/lib/utils/order-status-utils';
 
 interface OrderStatusBadgeProps {
   status: string;
@@ -11,18 +11,18 @@ interface OrderStatusBadgeProps {
   className?: string;
 }
 
-export default function OrderStatusBadge({ 
-  status, 
+export default function OrderStatusBadge({
+  status,
   variant,
-  className = '' 
+  className = ''
 }: OrderStatusBadgeProps) {
   const statusInfo = getOrderStatusInfo(status);
-  
+
   // If no variant is provided, use the existing logic
   const badgeVariant = variant || (status === 'DELIVERED' ? 'default' : 'destructive');
 
   return (
-    <Badge 
+    <Badge
       variant={badgeVariant}
       className={className}
     >

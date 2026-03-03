@@ -10,9 +10,10 @@ import { Label } from '@/components/ui/label'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { AlertCircle, CheckCircle, Mail } from 'lucide-react'
 import Link from 'next/link'
-import api from '@/utils/axios'
+import { clientApi as api } from '@/lib/api/client'
 import { isAxiosError } from 'axios'
 import { useTranslations } from 'next-intl'
+import { API_ENDPOINTS } from '@/lib/api/endpoints'
 
 export default function ForgotPasswordForm() {
   const t = useTranslations('Auth')
@@ -41,7 +42,7 @@ export default function ForgotPasswordForm() {
     setError(null)
 
     try {
-      await api.post('/auth/password-reset/', {
+      await api.post(API_ENDPOINTS.AUTH.PASSWORD_RESET, {
         email: values.email,
       })
 
@@ -75,7 +76,7 @@ export default function ForgotPasswordForm() {
     return (
       <div className="text-center space-y-4">
         <div className="flex justify-center">
-          <CheckCircle className="h-12 w-12 text-green-600" />
+          <CheckCircle className="h-12 w-12 text-brand-primary" />
         </div>
         <h3 className="text-xl font-semibold text-gray-900">{t('Check Your Email')}</h3>
         <p className="text-gray-600">
@@ -124,7 +125,7 @@ export default function ForgotPasswordForm() {
               placeholder={t('Enter your email address')}
               {...form.register('email')}
               disabled={isLoading}
-              className="pl-10 bg-white border-gray-300 text-gray-900 focus:border-green-500 focus:ring-green-500"
+              className="pl-10 bg-white border-gray-300 text-gray-900 focus:border-brand-primary focus:ring-brand-primary"
             />
           </div>
           {form.formState.errors.email && (
@@ -135,7 +136,7 @@ export default function ForgotPasswordForm() {
         <Button
           type="submit"
           disabled={isLoading}
-          className="w-full bg-green-600 hover:bg-green-700 text-white"
+          className="w-full bg-brand-primary hover:bg-brand-secondary text-white"
         >
           {isLoading ? t('Sending Reset Link') : t('Send Reset Link')}
         </Button>
@@ -144,7 +145,7 @@ export default function ForgotPasswordForm() {
       <div className="text-center">
         <p className="text-sm text-gray-600">
           {t('Already have an account?')} {' '}
-          <Link href="/sign-in" className="font-medium text-green-600 hover:text-green-500">
+          <Link href="/sign-in" className="font-medium text-brand-primary hover:text-brand-secondary">
             {t('Sign In')}
           </Link>
         </p>
