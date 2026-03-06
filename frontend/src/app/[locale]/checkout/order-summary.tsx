@@ -88,7 +88,7 @@ export default function OrderSummary({
             </div>
             <div className="flex justify-between text-sm text-muted-foreground">
               <span>Shipping</span>
-              <span className={totalPrice >= SHIPPING_CONFIG.FREE_SHIPPING_MIN_PRICE ? "text-green-600 font-medium" : "text-muted-foreground"}>
+              <span className={totalPrice >= SHIPPING_CONFIG.FREE_SHIPPING_MIN_PRICE ? "text-brand-primary font-medium" : "text-muted-foreground"}>
                 {totalPrice >= SHIPPING_CONFIG.FREE_SHIPPING_MIN_PRICE ? "FREE" : "Calculated later"}
               </span>
             </div>
@@ -146,3 +146,4 @@ export default function OrderSummary({
     </div>
   );
 }
+

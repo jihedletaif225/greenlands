@@ -53,14 +53,14 @@ const ProductPrice = ({
       currency: currency.code,
     }).format(value)
 
-  // Amazon-style price formatting
-  const formatAmazonPrice = (value: number) => {
+  // greenland-style price formatting
+  const formatgreenlandPrice = (value: number) => {
     const stringValue = value.toString()
     const [intValue, floatValue] = stringValue.includes('.')
       ? stringValue.split('.')
       : [stringValue, '00']
 
-    const textColor = subtle ? 'text-amazon-text-secondary' : 'text-amazon-text'
+    const textColor = subtle ? 'text-greenland-text-secondary' : 'text-greenland-text'
     const textSize = subtle ? 'text-base' : 'text-lg'
     const intSize = subtle ? 'text-lg' : 'text-xl'
 
@@ -78,22 +78,22 @@ const ProductPrice = ({
   ) : originalPrice === 0 || !originalPrice ? (
     // Single price (no discount)
     <div className={cn('', className)}>
-      {formatAmazonPrice(finalPrice)}
+      {formatgreenlandPrice(finalPrice)}
     </div>
   ) : isDeal && !hidePromotions ? (
-    // Deal pricing (Amazon style) - only show if not hiding promotions
+    // Deal pricing (greenland style) - only show if not hiding promotions
     <div className='space-y-1'>
       <div className='flex items-center gap-2'>
-        <span className='rounded bg-amazon-red px-2 py-1 text-xs text-white'>
+        <span className='rounded bg-greenland-red px-2 py-1 text-xs text-white'>
           -{discountPercent}%
         </span>
-        <span className='text-xs font-bold text-amazon-red'>
+        <span className='text-xs font-bold text-greenland-red'>
           {tProduct('Limited time deal')}
         </span>
       </div>
       <div className='flex items-baseline gap-2'>
-        {formatAmazonPrice(finalPrice)}
-        <span className='text-amazon-sm text-amazon-text-secondary line-through'>
+        {formatgreenlandPrice(finalPrice)}
+        <span className='text-greenland-sm text-greenland-text-secondary line-through'>
           {formatCurrency(originalPrice)}
         </span>
       </div>
@@ -101,18 +101,18 @@ const ProductPrice = ({
   ) : hidePromotions ? (
     // Simple price for affiliate variant (no promotional labels)
     <div className={cn('', className)}>
-      {formatAmazonPrice(finalPrice)}
+      {formatgreenlandPrice(finalPrice)}
     </div>
   ) : (
     // Regular discount pricing
     <div className='space-y-1'>
       <div className='flex items-baseline gap-2'>
-        <span className='text-amazon-sm font-normal text-amazon-red'>
+        <span className='text-greenland-sm font-normal text-greenland-red'>
           -{discountPercent}%
         </span>
-        {formatAmazonPrice(finalPrice)}
+        {formatgreenlandPrice(finalPrice)}
       </div>
-      <div className='text-amazon-xs text-amazon-text-secondary'>
+      <div className='text-greenland-xs text-greenland-text-secondary'>
         {tProduct('List price')}: <span className='line-through'>{formatCurrency(originalPrice)}</span>
       </div>
     </div>

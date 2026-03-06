@@ -19,7 +19,7 @@ export default async function Search() {
     <form action='/search' method='GET' className='flex items-center w-full max-w-3xl'>
       {/* Category Selector */}
       <Select name='category'>
-        <SelectTrigger className='w-auto min-w-[100px] h-10 bg-amazon-background hover:bg-amazon-bg-light border-amazon-border-light hover:border-amazon-border-hover text-amazon-text-primary rounded-l-md rounded-r-none border-r-0 focus:ring-2 focus:ring-brand-primary focus:border-brand-primary rtl:rounded-r-md rtl:rounded-l-none rtl:border-l-0 rtl:border-r'>
+        <SelectTrigger className='w-auto min-w-[100px] h-10 bg-greenland-background hover:bg-greenland-bg-light border-greenland-border-light hover:border-greenland-border-hover text-greenland-text-primary rounded-l-md rounded-r-none border-r-0 focus:ring-2 focus:ring-brand-primary focus:border-brand-primary rtl:rounded-r-md rtl:rounded-l-none rtl:border-l-0 rtl:border-r'>
           <SelectValue placeholder={t('Header.All')} />
         </SelectTrigger>
         <SelectContent position='popper'>
@@ -34,7 +34,7 @@ export default async function Search() {
 
       {/* Search Input */}
       <Input
-        className='flex-1 h-10 bg-amazon-background border-amazon-border-light text-amazon-text-primary rounded-none border-l-0 border-r-0 focus:ring-2 focus:ring-brand-primary focus:border-brand-primary focus:z-10'
+        className='flex-1 h-10 bg-greenland-background border-greenland-border-light text-greenland-text-primary rounded-none border-l-0 border-r-0 focus:ring-2 focus:ring-brand-primary focus:border-brand-primary focus:z-10'
         placeholder={BRAND.SEARCH_PLACEHOLDER}
         name='q'
         type='search'

@@ -39,7 +39,7 @@ export default async function ResetPasswordPage({ params }: ResetPasswordPagePro
           <div className="mt-6 text-center">
             <Link 
               href="/sign-in" 
-              className="text-sm text-green-600 hover:text-green-500 font-medium"
+              className="text-sm text-brand-primary hover:text-brand-secondary font-medium"
             >
               ← Back to Sign In
             </Link>

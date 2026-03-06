@@ -61,15 +61,15 @@ export default function Sidebar({
           <div className="flex flex-col h-full">
 
             {/* User Header */}
-            <div className="bg-amazon-secondary text-white flex items-center justify-between shadow-amazon">
+            <div className="bg-greenland-secondary text-white flex items-center justify-between shadow-greenland">
               <DrawerHeader>
                 <DrawerTitle className="flex items-center">
-                  <UserCircle className="h-6 w-6 mr-2 text-amazon-bg-hover" />
+                  <UserCircle className="h-6 w-6 mr-2 text-greenland-bg-hover" />
 
                   {user ? (
                     <DrawerClose asChild>
                       <Link href="/account">
-                        <span className="text-amazon-lg font-amazon-weight-bold">
+                        <span className="text-greenland-lg font-greenland-weight-bold">
                           {t('Header.Hello')}, {user.username}
                         </span>
                       </Link>
@@ -77,7 +77,7 @@ export default function Sidebar({
                   ) : (
                     <DrawerClose asChild>
                       <Link href="/sign-in">
-                        <span className="text-amazon-lg font-amazon-weight-bold">
+                        <span className="text-greenland-lg font-greenland-weight-bold">
                           {t('Header.Hello')}, {t('Header.sign in')}
                         </span>
                       </Link>
@@ -97,21 +97,21 @@ export default function Sidebar({
 
             {/* Categories */}
             <div className="flex-1 overflow-y-auto bg-white">
-              <div className="p-amazon-xl border-b border-amazon-border-light">
-                <h2 className="text-amazon-lg font-amazon-weight-bold text-amazon-text-primary">
+              <div className="p-greenland-xl border-b border-greenland-border-light">
+                <h2 className="text-greenland-lg font-greenland-weight-bold text-greenland-text-primary">
                   {t('Header.Shop By Department')}
                 </h2>
               </div>
 
-              <nav className="flex flex-col py-amazon-sm">
+              <nav className="flex flex-col py-greenland-sm">
                 {categories.map((category) => (
                   <DrawerClose asChild key={category.slug}>
                     <Link
                       href={`/search?category=${category.slug}`}
-                      className="flex items-center justify-between px-amazon-xl py-amazon-lg hover:bg-amazon-bg-light transition-colors text-amazon-text-primary font-medium"
+                      className="flex items-center justify-between px-greenland-xl py-greenland-lg hover:bg-greenland-bg-light transition-colors text-greenland-text-primary font-medium"
                     >
                       <span>{category.name}</span>
-                      <ChevronRight className="h-4 w-4 text-amazon-text-muted" />
+                      <ChevronRight className="h-4 w-4 text-greenland-text-muted" />
                     </Link>
                   </DrawerClose>
                 ))}
@@ -119,21 +119,21 @@ export default function Sidebar({
             </div>
 
             {/* Help & Settings */}
-            <div className="border-t border-amazon-border-light flex flex-col bg-white">
-              <div className="p-amazon-xl">
-                <h2 className="text-amazon-lg font-amazon-weight-bold text-amazon-text-primary">
+            <div className="border-t border-greenland-border-light flex flex-col bg-white">
+              <div className="p-greenland-xl">
+                <h2 className="text-greenland-lg font-greenland-weight-bold text-greenland-text-primary">
                   {t('Header.Help & Settings')}
                 </h2>
               </div>
 
               <DrawerClose asChild>
-                <Link href="/account" className="px-amazon-xl py-amazon-lg hover:bg-amazon-bg-light transition-colors text-amazon-text-primary font-medium">
+                <Link href="/account" className="px-greenland-xl py-greenland-lg hover:bg-greenland-bg-light transition-colors text-greenland-text-primary font-medium">
                   {t('Header.Your account')}
                 </Link>
               </DrawerClose>
 
               <DrawerClose asChild>
-                <Link href="/page/customer-service" className="px-amazon-xl py-amazon-lg hover:bg-amazon-bg-light transition-colors text-amazon-text-primary font-medium">
+                <Link href="/page/customer-service" className="px-greenland-xl py-greenland-lg hover:bg-greenland-bg-light transition-colors text-greenland-text-primary font-medium">
                   {t('Header.Customer Service')}
                 </Link>
               </DrawerClose>
@@ -142,7 +142,7 @@ export default function Sidebar({
                 <DrawerClose asChild>
                   <Button
                     onClick={handleSignOut}
-                    className="w-full justify-start px-amazon-xl py-amazon-lg hover:bg-amazon-bg-light transition-colors text-amazon-text-primary font-medium text-base rounded-none"
+                    className="w-full justify-start px-greenland-xl py-greenland-lg hover:bg-greenland-bg-light transition-colors text-greenland-text-primary font-medium text-base rounded-none"
                     variant="ghost"
                   >
                     {t('Header.Sign out')}
@@ -151,7 +151,7 @@ export default function Sidebar({
               ) : (
 
                 <DrawerClose asChild>
-                  <Link href="/sign-in" className="px-amazon-xl py-amazon-lg hover:bg-amazon-bg-light transition-colors text-amazon-text-primary font-medium">
+                  <Link href="/sign-in" className="px-greenland-xl py-greenland-lg hover:bg-greenland-bg-light transition-colors text-greenland-text-primary font-medium">
                     {t('Header.Sign in')}
                   </Link>
                 </DrawerClose>

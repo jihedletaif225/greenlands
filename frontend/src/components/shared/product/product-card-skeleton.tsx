@@ -2,14 +2,14 @@ import { Skeleton } from "@/components/ui/skeleton"
 
 export default function ProductCardSkeleton() {
     return (
-        <div className="amazon-product-card flex flex-col h-full overflow-hidden border border-[#d5d9d9] bg-amazon-background rounded-[4px]">
+        <div className="greenland-product-card grid-variant flex flex-col h-full overflow-hidden">
             {/* Image Skeleton */}
-            <div className="p-4 bg-[#f7f7f7] flex items-center justify-center aspect-square">
-                <Skeleton className="h-40 w-40 rounded-sm" />
+            <div className="greenland-product-image-grid">
+                <Skeleton className="h-full w-full rounded-sm" />
             </div>
 
             {/* Content Skeleton */}
-            <div className="p-3 flex flex-col gap-2 flex-1">
+            <div className="flex flex-1 flex-col justify-between px-greenland-lg pb-greenland pt-greenland">
                 {/* Title Lines */}
                 <div className="space-y-1">
                     <Skeleton className="h-4 w-full" />
@@ -32,7 +32,7 @@ export default function ProductCardSkeleton() {
                 <Skeleton className="h-3 w-20 mt-auto" />
 
                 {/* Button Skeleton */}
-                <Skeleton className="h-8 w-full rounded-full mt-2" />
+                <Skeleton className="h-8 w-full rounded-full mt-greenland-sm" />
             </div>
         </div>
     )

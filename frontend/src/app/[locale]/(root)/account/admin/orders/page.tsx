@@ -102,7 +102,7 @@ const getOrderStatusClass = (status: string): string => {
         case 'PAID': return 'bg-lime-100 text-lime-800 hover:bg-lime-200 border-lime-200';
         case 'PROCESSING': return 'bg-blue-100 text-blue-800 hover:bg-blue-200 border-blue-200';
         case 'SHIPPED': return 'bg-cyan-100 text-cyan-800 hover:bg-cyan-200 border-cyan-200';
-        case 'DELIVERED': return 'bg-green-100 text-green-800 hover:bg-green-200 border-green-200';
+        case 'DELIVERED': return 'bg-green-100 text-green-800 hover:bg-green-200 border-brand-primary/20';
         case 'CANCELLED': return 'bg-gray-100 text-gray-800 hover:bg-gray-200 border-gray-200';
         case 'FAILED': return 'bg-red-100 text-red-800 hover:bg-red-200 border-red-200';
         default: return '';
@@ -435,3 +435,4 @@ export default function AdminOrdersPage() {
         </div>
     );
 }
+

@@ -63,10 +63,12 @@ export const BRAND_CONFIG = {
   LOGO: '/icons/logo.svg',
   LOGO_WHITE: '/icons/logo-white.svg',
   LOGO_BLACK: '/icons/logo-black.svg',
-  PRIMARY_COLOR: '#22c55e',
-  SECONDARY_COLOR: '#16a34a',
-  ACCENT_COLOR: '#22c55e', // Green accent instead of orange
-  ACCENT_HOVER: '#16a34a', // Darker green on hover
+  // Colors are defined in globals.css under the :root selector.
+  // These constants are kept for referencing the variables directly in JS.
+  PRIMARY_COLOR: 'var(--brand-primary)',
+  SECONDARY_COLOR: 'var(--brand-secondary)',
+  ACCENT_COLOR: 'var(--brand-accent)', 
+  ACCENT_HOVER: 'var(--brand-accent-hover)',
 } as const;
 
 // Newer modules import `BRAND`; keep both names valid.
@@ -108,7 +110,7 @@ export const STATUS_EXPLANATIONS = {
 // Shipping Configuration
 export const SHIPPING_CONFIG = {
   FREE_SHIPPING_MIN_PRICE: 500,
-} as const; 
+} as const;
 
 // Newer modules import `SHIPPING`; keep both names valid.
 export const SHIPPING = SHIPPING_CONFIG;
@@ -189,4 +191,18 @@ export const PAGINATION = {
 // UI defaults used across admin tables and filters.
 export const UI = {
   DEBOUNCE_TIME: 300,
+} as const;
+
+// Product Tags
+export const PRODUCT_TAGS = {
+  TODAYS_DEAL: 'todays-deal',
+  BEST_SELLER: 'best-seller',
+  NEW_ARRIVAL: 'new-arrival',
+  FEATURED: 'featured',
+} as const;
+
+// Assets
+export const ASSETS = {
+  PLACEHOLDER: '/placeholder.jpg',
+  CATEGORY_IMAGE: (slug: string) => `/images/${slug}.jpg`,
 } as const;

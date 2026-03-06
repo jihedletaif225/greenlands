@@ -255,7 +255,7 @@ Original JSX for reference if needed:
       </button>
       <p className="text-sm text-center text-gray-600">
         Already have an account?{' '}
-        <Link href="/sign-in" className="font-medium text-green-600 hover:text-green-500">
+        <Link href="/sign-in" className="font-medium text-brand-primary hover:text-brand-secondary">
           Login here
         </Link>
       </p>
@@ -263,3 +263,4 @@ Original JSX for reference if needed:
   );
 }
 */
+

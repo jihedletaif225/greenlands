@@ -116,25 +116,25 @@ export default function CheckoutPage() {
 
   if (items.length === 0) {
     return (
-      <div className='mx-auto max-w-7xl px-amazon-xl py-amazon-4xl text-center'>
-        <FiAlertCircle className='mx-auto mb-amazon h-12 w-12 text-muted-foreground' />
-        <h1 className='mb-amazon text-amazon-2xl font-semibold'>{t('emptyCart.title')}</h1>
-        <p className='mb-amazon-xl text-amazon-sm text-muted-foreground'>
+      <div className='mx-auto max-w-7xl px-greenland-xl py-greenland-4xl text-center'>
+        <FiAlertCircle className='mx-auto mb-greenland h-12 w-12 text-muted-foreground' />
+        <h1 className='mb-greenland text-greenland-2xl font-semibold'>{t('emptyCart.title')}</h1>
+        <p className='mb-greenland-xl text-greenland-sm text-muted-foreground'>
           {t('emptyCart.description')}
         </p>
-        <Link href='/' className='inline-flex items-center text-amazon-sm text-primary hover:underline'>
-          <FiArrowLeft className='mr-amazon-sm' /> {t('emptyCart.cta')}
+        <Link href='/' className='inline-flex items-center text-greenland-sm text-primary hover:underline'>
+          <FiArrowLeft className='mr-greenland-sm' /> {t('emptyCart.cta')}
         </Link>
       </div>
     )
   }
 
   return (
-    <main className='mx-auto max-w-7xl px-amazon-xl py-amazon-4xl'>
-      <h1 className='mb-amazon-4xl text-amazon-2xl font-bold'>{t('title')}</h1>
+    <main className='mx-auto max-w-7xl px-greenland-xl py-greenland-4xl'>
+      <h1 className='mb-greenland-4xl text-greenland-2xl font-bold'>{t('title')}</h1>
 
       {(hasStockIssue || submitError) && (
-        <div className='mb-amazon-xl space-y-amazon'>
+        <div className='mb-greenland-xl space-y-greenland'>
           {hasStockIssue && (
             <Alert variant='destructive'>
               <FiAlertCircle className='h-4 w-4' />
@@ -152,7 +152,7 @@ export default function CheckoutPage() {
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className='grid gap-amazon-4xl lg:grid-cols-3'>
+      <form onSubmit={handleSubmit} className='grid gap-greenland-4xl lg:grid-cols-3'>
         <CheckoutForm
           formState={{
             fullName,

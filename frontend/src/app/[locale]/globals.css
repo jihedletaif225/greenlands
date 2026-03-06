@@ -39,66 +39,66 @@
     --brand-accent: var(--brand-primary);
     --brand-accent-hover: var(--brand-secondary);
 
-    /* Amazon System Tokens */
-    --amazon-font-family: "Amazon Ember", Arial, sans-serif;
-    --amazon-font-size-xs: 11px;
-    --amazon-font-size-sm: 12px;
-    --amazon-font-size-base: 14px;
-    --amazon-font-size-lg: 16px;
-    --amazon-font-size-xl: 20px;
-    --amazon-font-size-2xl: 28px;
-    --amazon-font-size-3xl: 36px;
-    --amazon-line-height-xs: 16px;
-    --amazon-line-height-sm: 18px;
-    --amazon-line-height-base: 20px;
-    --amazon-line-height-lg: 24px;
-    --amazon-font-weight-normal: 400;
-    --amazon-font-weight-bold: 700;
+    /* greenland System Tokens */
+    --greenland-font-family: "greenland Ember", Arial, sans-serif;
+    --greenland-font-size-xs: 11px;
+    --greenland-font-size-sm: 12px;
+    --greenland-font-size-base: 14px;
+    --greenland-font-size-lg: 16px;
+    --greenland-font-size-xl: 20px;
+    --greenland-font-size-2xl: 28px;
+    --greenland-font-size-3xl: 36px;
+    --greenland-line-height-xs: 16px;
+    --greenland-line-height-sm: 18px;
+    --greenland-line-height-base: 20px;
+    --greenland-line-height-lg: 24px;
+    --greenland-font-weight-normal: 400;
+    --greenland-font-weight-bold: 700;
 
-    --amazon-primary: #0f1111;
-    --amazon-secondary: #232f3e;
-    --amazon-green: var(--brand-primary);
-    --amazon-red: #cc0c39;
-    --amazon-orange: #ff6200;
-    --amazon-orange-dark: #d14900;
-    --amazon-yellow: #ffd814;
-    --amazon-blue: #0064f9;
-    --amazon-star: #ffa41c;
-    --amazon-text-primary: #0f1111;
-    --amazon-text-secondary: #565959;
-    --amazon-text-muted: #888c8c;
-    --amazon-link-primary: #007185;
-    --amazon-link-hover: #c7511f;
-    --amazon-background: #ffffff;
-    --amazon-bg-light: #f0f2f2;
-    --amazon-bg-hover: #e3e6e6;
-    --amazon-blue-subtle: #e3f2fd;
-    --amazon-border-light: #d5d9d9;
-    --amazon-border-hover: #c8cccc;
-    --amazon-border-faint: #f5f5f5;
-    --amazon-footer-top: #37475a;
-    --amazon-footer-main: #232f3e;
-    --amazon-footer-bottom: #131a22;
-    --amazon-footer-text: #dddddd;
-    --amazon-footer-link: #dddddd;
-    --amazon-footer-link-hover: #ffffff;
-    --amazon-footer-divider: #3a4553;
+    --greenland-primary: #0f1111;
+    --greenland-secondary: #232f3e;
+    --greenland-green: var(--brand-primary);
+    --greenland-red: #cc0c39;
+    --greenland-orange: #ff6200;
+    --greenland-orange-dark: #d14900;
+    --greenland-yellow: #ffd814;
+    --greenland-blue: #0064f9;
+    --greenland-star: #ffa41c;
+    --greenland-text-primary: #0f1111;
+    --greenland-text-secondary: #565959;
+    --greenland-text-muted: #888c8c;
+    --greenland-link-primary: #007185;
+    --greenland-link-hover: #c7511f;
+    --greenland-background: #ffffff;
+    --greenland-bg-light: #f0f2f2;
+    --greenland-bg-hover: #e3e6e6;
+    --greenland-blue-subtle: #e3f2fd;
+    --greenland-border-light: #d5d9d9;
+    --greenland-border-hover: #c8cccc;
+    --greenland-border-faint: #f5f5f5;
+    --greenland-footer-top: #37475a;
+    --greenland-footer-main: #232f3e;
+    --greenland-footer-bottom: #131a22;
+    --greenland-footer-text: #dddddd;
+    --greenland-footer-link: #dddddd;
+    --greenland-footer-link-hover: #ffffff;
+    --greenland-footer-divider: #3a4553;
 
-    --amazon-shadow: 0px 2px 5px rgba(15, 17, 17, 0.15);
-    --amazon-shadow-subtle: 0px 1px 3px rgba(15, 17, 17, 0.12);
+    --greenland-shadow: 0px 2px 5px rgba(15, 17, 17, 0.15);
+    --greenland-shadow-subtle: 0px 1px 3px rgba(15, 17, 17, 0.12);
 
-    --amazon-space-xs: 4px;
-    --amazon-space-sm: 8px;
-    --amazon-space-md: 12px;
-    --amazon-space-lg: 16px;
-    --amazon-space-xl: 20px;
+    --greenland-space-xs: 4px;
+    --greenland-space-sm: 8px;
+    --greenland-space-md: 12px;
+    --greenland-space-lg: 16px;
+    --greenland-space-xl: 20px;
 
-    --amazon-card-search-width-min: 220px;
-    --amazon-card-search-width-max: 260px;
-    --amazon-card-carousel-width-min: 160px;
-    --amazon-card-carousel-width-max: 180px;
-    --amazon-card-search-image-height: 200px;
-    --amazon-card-carousel-image-height: 150px;
+    --greenland-card-search-width-min: 220px;
+    --greenland-card-search-width-max: 260px;
+    --greenland-card-carousel-width-min: 160px;
+    --greenland-card-carousel-width-max: 180px;
+    --greenland-card-search-image-height: 200px;
+    --greenland-card-carousel-image-height: 150px;
   }
 
   .dark {
@@ -137,7 +137,43 @@
   }
 
   body {
-    @apply bg-background text-foreground font-amazon;
+    @apply bg-background text-foreground font-greenland;
+  }
+
+  /* Typography Hierarchy Engine */
+  h1 {
+    font-size: var(--greenland-font-size-3xl);
+    line-height: var(--greenland-line-height-lg);
+    font-weight: var(--greenland-font-weight-bold);
+    color: var(--greenland-text-primary);
+    margin-bottom: var(--greenland-space-md);
+  }
+
+  h2 {
+    font-size: var(--greenland-font-size-2xl);
+    line-height: var(--greenland-line-height-lg);
+    font-weight: var(--greenland-font-weight-bold);
+    color: var(--greenland-text-primary);
+    margin-bottom: var(--greenland-space-md);
+  }
+
+  h3 {
+    font-size: var(--greenland-font-size-xl);
+    line-height: var(--greenland-line-height-base);
+    font-weight: var(--greenland-font-weight-bold);
+    color: var(--greenland-text-primary);
+    margin-bottom: var(--greenland-space-sm);
+  }
+
+  p {
+    font-size: var(--greenland-font-size-base);
+    line-height: var(--greenland-line-height-base);
+    color: var(--greenland-text-primary);
+  }
+
+  small {
+    font-size: var(--greenland-font-size-sm);
+    color: var(--greenland-text-secondary);
   }
 }
 
@@ -158,98 +194,98 @@
     @apply bg-muted;
   }
 
-  /* Amazon Sort Selector - Exact Amazon Styling */
-  .amazon-sort-selector {
+  /* greenland Sort Selector - Exact greenland Styling */
+  .greenland-sort-selector {
     height: 22px !important;
-    background: var(--amazon-bg-light);
+    background: var(--greenland-bg-light);
     border-radius: 7px;
-    border: 1px solid var(--amazon-border-light);
+    border: 1px solid var(--greenland-border-light);
     box-shadow: none;
     font-size: 12px;
-    color: var(--amazon-text-primary);
+    color: var(--greenland-text-primary);
     padding: 0 8px;
     min-width: 200px;
-    font-family: var(--amazon-font-family);
+    font-family: var(--greenland-font-family);
   }
 
-  .amazon-sort-selector:hover {
-    background: var(--amazon-bg-hover);
-    border-color: var(--amazon-border-hover);
+  .greenland-sort-selector:hover {
+    background: var(--greenland-bg-hover);
+    border-color: var(--greenland-border-hover);
   }
 
-  .amazon-sort-selector:focus {
-    background: var(--amazon-background);
-    border-color: var(--amazon-link-primary);
+  .greenland-sort-selector:focus {
+    background: var(--greenland-background);
+    border-color: var(--greenland-link-primary);
     box-shadow: 0 0 0 2px rgba(0, 113, 133, 0.2);
     outline: none;
   }
 
-  .amazon-sort-content {
-    background: var(--amazon-background);
-    border: 1px solid var(--amazon-border-light);
+  .greenland-sort-content {
+    background: var(--greenland-background);
+    border: 1px solid var(--greenland-border-light);
     border-radius: 4px;
-    box-shadow: var(--amazon-shadow);
+    box-shadow: var(--greenland-shadow);
     font-size: 12px;
   }
 
-  .amazon-sort-item {
-    color: var(--amazon-text-primary);
+  .greenland-sort-item {
+    color: var(--greenland-text-primary);
     padding: 4px 8px;
     font-size: 12px;
-    font-family: var(--amazon-font-family);
+    font-family: var(--greenland-font-family);
   }
 
-  .amazon-sort-item:hover {
-    background: var(--amazon-bg-light);
+  .greenland-sort-item:hover {
+    background: var(--greenland-bg-light);
   }
 
-  .amazon-sort-item[data-state="checked"] {
-    background: var(--amazon-blue-subtle);
-    color: var(--amazon-link-primary);
+  .greenland-sort-item[data-state="checked"] {
+    background: var(--greenland-blue-subtle);
+    color: var(--greenland-link-primary);
   }
 
-  /* Amazon Results Text */
-  .amazon-results-text {
+  /* greenland Results Text */
+  .greenland-results-text {
     direction: ltr;
     word-break: break-word;
     word-wrap: break-word;
     list-style: none;
     box-sizing: border-box;
     font-size: 14px !important;
-    color: var(--amazon-text-primary) !important;
+    color: var(--greenland-text-primary) !important;
     line-height: 16px !important;
-    font-family: var(--amazon-font-family);
+    font-family: var(--greenland-font-family);
     font-weight: 400;
   }
 
-  /* Amazon Filter Links */
-  .amazon-filter-link {
-    color: var(--amazon-text-primary);
+  /* greenland Filter Links */
+  .greenland-filter-link {
+    color: var(--greenland-text-primary);
     font-size: 14px;
     line-height: 20px;
     text-decoration: none;
     transition: color 0.15s ease;
-    font-family: var(--amazon-font-family);
+    font-family: var(--greenland-font-family);
   }
 
-  .amazon-filter-link:hover {
-    color: var(--amazon-link-hover);
+  .greenland-filter-link:hover {
+    color: var(--greenland-link-hover);
     text-decoration: underline;
   }
 
-  .amazon-filter-link.active {
-    color: var(--amazon-link-primary);
+  .greenland-filter-link.active {
+    color: var(--greenland-link-primary);
     font-weight: 700;
   }
 
-  /* Amazon Sort Container */
-  .amazon-sort-container {
+  /* greenland Sort Container */
+  .greenland-sort-container {
     min-width: 200px;
     justify-content: flex-end;
   }
 
   @media (max-width: 768px) {
-    .amazon-sort-container {
+    .greenland-sort-container {
       justify-content: flex-start;
       min-width: auto;
     }
@@ -278,16 +314,16 @@
     @apply flex justify-between items-center;
   }
 
-  /* Amazon Design System Utilities */
-  .amazon-text-primary {
+  /* greenland Design System Utilities */
+  .greenland-text-primary {
     @apply text-gray-900;
   }
 
-  .amazon-text-secondary {
+  .greenland-text-secondary {
     @apply text-gray-600;
   }
 
-  .amazon-link {
+  .greenland-link {
     @apply text-blue-600 hover:text-orange-600 transition-colors;
   }
 
@@ -308,44 +344,44 @@
     overflow: hidden;
   }
 
-  /* Amazon Card Sizes */
-  .amazon-card-search {
+  /* greenland Card Sizes */
+  .greenland-card-search {
     min-width: 220px;
     max-width: 260px;
     width: 100%;
   }
 
-  .amazon-card-grid-desktop {
+  .greenland-card-grid-desktop {
     width: 240px;
   }
 
-  /* Amazon Typography Utilities (Tailwind-integrated) */
-  .amazon-text-xs {
+  /* greenland Typography Utilities (Tailwind-integrated) */
+  .greenland-text-xs {
     font-size: 11px;
     line-height: 16px;
-    font-family: "Amazon Ember", Arial, sans-serif;
+    font-family: "greenland Ember", Arial, sans-serif;
   }
 
-  .amazon-text-sm {
+  .greenland-text-sm {
     font-size: 12px;
     line-height: 18px;
-    font-family: "Amazon Ember", Arial, sans-serif;
+    font-family: "greenland Ember", Arial, sans-serif;
   }
 
-  .amazon-text-base {
+  .greenland-text-base {
     font-size: 14px;
     line-height: 20px;
-    font-family: "Amazon Ember", Arial, sans-serif;
+    font-family: "greenland Ember", Arial, sans-serif;
   }
 
-  .amazon-text-lg {
+  .greenland-text-lg {
     font-size: 16px;
     line-height: 24px;
-    font-family: "Amazon Ember", Arial, sans-serif;
+    font-family: "greenland Ember", Arial, sans-serif;
   }
 
-  /* Amazon Product Card Text Styles (Tailwind-compatible) */
-  .amazon-product-title {
+  /* greenland Product Card Text Styles (Tailwind-compatible) */
+  .greenland-product-title {
     color: #0f1111;
     font-size: 14px;
     line-height: 20px;
@@ -358,32 +394,32 @@
     overflow: hidden;
     word-break: break-word;
     margin-bottom: 8px;
-    font-family: "Amazon Ember", Arial, sans-serif;
+    font-family: "greenland Ember", Arial, sans-serif;
   }
 
-  .amazon-product-title:hover {
+  .greenland-product-title:hover {
     color: #c7511f;
     text-decoration: none;
   }
 
-  /* Amazon Stock Status */
-  .amazon-stock-in {
+  /* greenland Stock Status */
+  .greenland-stock-in {
     font-size: 14px;
     color: #0b7b3c;
     margin-bottom: 8px;
-    font-family: "Amazon Ember", Arial, sans-serif;
+    font-family: "greenland Ember", Arial, sans-serif;
   }
 
-  .amazon-stock-out {
+  .greenland-stock-out {
     font-size: 14px;
     color: #cc0c39;
     margin-bottom: 8px;
-    font-family: "Amazon Ember", Arial, sans-serif;
+    font-family: "greenland Ember", Arial, sans-serif;
   }
 
-  /* Amazon grid layout for desktop - matches their exact implementation */
+  /* greenland grid layout for desktop - matches their exact implementation */
   @media (min-width: 1024px) {
-    .amazon-grid-desktop {
+    .greenland-grid-desktop {
       display: grid;
       grid-template-columns: repeat(auto-fill, 240px);
       gap: 12px;
@@ -393,12 +429,12 @@
 }
 
 /* ========================================
-   AMAZON CSS SYSTEM - EXACT IMPLEMENTATION
+   greenland CSS SYSTEM - EXACT IMPLEMENTATION
    ======================================== */
 
 
-/* Amazon Base Styles */
-.amazon-container {
+/* greenland Base Styles */
+.greenland-container {
   box-sizing: border-box;
   display: flex;
   flex-direction: row;
@@ -411,7 +447,7 @@
   align-items: flex-start;
   max-width: 1800px;
   width: calc(100vw - 128px);
-  font-family: var(--amazon-font-family);
+  font-family: var(--greenland-font-family);
   color: #0f1111;
   font-size: 14px;
   line-height: 20px;
@@ -420,14 +456,14 @@
 }
 
 @media (max-width: 1200px) {
-  .amazon-container {
+  .greenland-container {
     min-width: auto;
     width: calc(100vw - 32px);
   }
 }
 
-/* Amazon Grid Styles */
-.amazon-grid {
+/* greenland Grid Styles */
+.greenland-grid {
   display: grid;
   gap: 0.5rem;
   width: 100%;
@@ -435,7 +471,7 @@
 
 /* Desktop-specific product grid layout - matches SearchPage implementation */
 @media (min-width: 1024px) {
-  .amazon-grid.grid-cols-1.sm\:grid-cols-2.md\:grid-cols-3.lg\:grid-cols-4 {
+  .greenland-grid.grid-cols-1.sm\:grid-cols-2.md\:grid-cols-3.lg\:grid-cols-4 {
     display: flex !important;
     flex-wrap: wrap !important;
     justify-content: flex-start !important;
@@ -444,34 +480,34 @@
   }
 
   /* Ensure cards maintain fixed size and don't stretch */
-  .amazon-grid.grid-cols-1.sm\:grid-cols-2.md\:grid-cols-3.lg\:grid-cols-4>* {
+  .greenland-grid.grid-cols-1.sm\:grid-cols-2.md\:grid-cols-3.lg\:grid-cols-4>* {
     flex: 0 0 240px !important;
     max-width: 240px !important;
   }
 }
 
-/* Amazon Text Styles */
-.amazon-text-primary {
+/* greenland Text Styles */
+.greenland-text-primary {
   color: #0f1111;
 }
 
-.amazon-text-secondary {
+.greenland-text-secondary {
   color: #565959;
 }
 
-.amazon-text-muted {
+.greenland-text-muted {
   color: #888c8c;
 }
 
-.amazon-link {
+.greenland-link {
   color: #007185;
 }
 
-.amazon-link:hover {
+.greenland-link:hover {
   color: #c7511f;
 }
 
-/* Amazon Gap Classes */
+/* greenland Gap Classes */
 
 /* Line clamp utility */
 
@@ -484,12 +520,12 @@
   overflow: hidden;
 }
 
-/* Amazon Product Card Styles - Exact Amazon Design System */
-.amazon-product-card {
-  font-family: var(--amazon-font-family);
-  font-size: var(--amazon-font-size-base);
-  line-height: var(--amazon-line-height-base);
-  color: var(--amazon-text-primary);
+/* greenland Product Card Styles - Exact greenland Design System */
+.greenland-product-card {
+  font-family: var(--greenland-font-family);
+  font-size: var(--greenland-font-size-base);
+  line-height: var(--greenland-line-height-base);
+  color: var(--greenland-text-primary);
   direction: ltr;
   box-sizing: border-box;
   overflow: visible;
@@ -497,52 +533,53 @@
   flex-direction: column;
   transition: box-shadow 0.15s ease, transform 0.15s ease;
   border-radius: 4px;
-  background: var(--amazon-background);
+  background: var(--greenland-background);
   height: 100%;
 }
 
-/* Search result cards - Amazon exact styling with borders */
-.amazon-product-card.search-variant {
-  border: 1px solid var(--amazon-border-light);
-  min-width: var(--amazon-card-search-width-min);
-  max-width: var(--amazon-card-search-width-max);
+/* Search result cards - greenland exact styling with borders */
+.greenland-product-card.search-variant {
+  border: 1px solid var(--greenland-border-light);
+  min-width: var(--greenland-card-search-width-min);
+  max-width: var(--greenland-card-search-width-max);
   width: 100%;
 }
 
-.amazon-product-card.search-variant:hover {
-  box-shadow: var(--amazon-shadow);
+.greenland-product-card.search-variant:hover {
+  box-shadow: var(--greenland-shadow);
   transform: translateY(-1px);
 }
 
 /* Carousel cards - no border, subtle hover, smaller size */
-.amazon-product-card.carousel-variant {
+.greenland-product-card.carousel-variant {
   border: none;
-  min-width: var(--amazon-card-carousel-width-min);
-  max-width: var(--amazon-card-carousel-width-max);
+  min-width: var(--greenland-card-carousel-width-min);
+  max-width: var(--greenland-card-carousel-width-max);
   width: 100%;
 }
 
-.amazon-product-card.carousel-variant:hover {
+.greenland-product-card.carousel-variant:hover {
   transform: translateY(-1px);
-  box-shadow: var(--amazon-shadow-subtle);
+  box-shadow: var(--greenland-shadow-subtle);
 }
 
 /* Grid cards - default styling */
-.amazon-product-card.grid-variant {
+.greenland-product-card.grid-variant {
   border: none;
   width: 100%;
 }
 
-.amazon-product-card.grid-variant:hover {
-  transform: translateY(-1px);
-  box-shadow: var(--amazon-shadow-subtle);
+.greenland-product-card.grid-variant:hover {
+  transform: translateY(-2px) scale(1.01);
+  box-shadow: var(--greenland-shadow);
+  z-index: 10;
 }
 
 /* Desktop-specific grid card styling - explicit rules */
 @media (min-width: 1024px) {
 
-  .amazon-product-card.grid-variant,
-  .amazon-product-card.search-variant {
+  .greenland-product-card.grid-variant,
+  .greenland-product-card.search-variant {
     width: 240px !important;
     min-height: 360px !important;
     height: auto !important;
@@ -555,8 +592,8 @@
   }
 
   /* Ensure content area takes available space */
-  .amazon-product-card.grid-variant .px-3,
-  .amazon-product-card.search-variant .px-3 {
+  .greenland-product-card.grid-variant .px-3,
+  .greenland-product-card.search-variant .px-3 {
     flex: 1 !important;
     display: flex !important;
     flex-direction: column !important;
@@ -564,72 +601,73 @@
 }
 
 /* Affiliate cards - no border, clean management style */
-.amazon-product-card.affiliate-variant {
+.greenland-product-card.affiliate-variant {
   border: none;
   width: 100%;
-  min-width: var(--amazon-card-search-width-min);
-  max-width: var(--amazon-card-search-width-max);
+  min-width: var(--greenland-card-search-width-min);
+  max-width: var(--greenland-card-search-width-max);
   border-radius: 4px;
-  background: var(--amazon-background);
+  background: var(--greenland-background);
   transition: all 0.2s ease;
 }
 
-.amazon-product-card.affiliate-variant:hover {
-  transform: translateY(-2px);
+.greenland-product-card.affiliate-variant:hover {
+  transform: translateY(-2px) scale(1.01);
   box-shadow: 0 4px 12px rgba(15, 17, 17, 0.12);
+  z-index: 10;
 }
 
-/* Amazon Product Card Image Containers */
-.amazon-product-image-search {
+/* greenland Product Card Image Containers */
+.greenland-product-image-search {
   position: relative;
   width: 100%;
-  height: var(--amazon-card-search-image-height);
-  background: var(--amazon-background);
+  height: var(--greenland-card-search-image-height);
+  background: var(--greenland-background);
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
 }
 
-.amazon-product-image-carousel {
+.greenland-product-image-carousel {
   position: relative;
   width: 100%;
-  height: var(--amazon-card-carousel-image-height);
-  background: var(--amazon-background);
+  height: var(--greenland-card-carousel-image-height);
+  background: var(--greenland-background);
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
 }
 
-.amazon-product-image-grid {
+.greenland-product-image-grid {
   position: relative;
   width: 100%;
   height: 180px;
-  background: var(--amazon-background);
+  background: var(--greenland-background);
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
 }
 
-.amazon-product-image-affiliate {
+.greenland-product-image-affiliate {
   position: relative;
   width: 100%;
-  height: var(--amazon-card-search-image-height);
-  background: var(--amazon-background);
+  height: var(--greenland-card-search-image-height);
+  background: var(--greenland-background);
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
 }
 
-/* Amazon Product Card Text Styles */
-.amazon-product-title {
-  color: var(--amazon-text-primary);
-  font-size: var(--amazon-font-size-base);
-  line-height: var(--amazon-line-height-base);
-  font-weight: var(--amazon-font-weight-normal);
+/* greenland Product Card Text Styles */
+.greenland-product-title {
+  color: var(--greenland-text-primary);
+  font-size: var(--greenland-font-size-base);
+  line-height: var(--greenland-line-height-base);
+  font-weight: var(--greenland-font-weight-normal);
   text-decoration: none;
   display: -webkit-box;
   -webkit-line-clamp: 4;
@@ -637,50 +675,50 @@
   -webkit-box-orient: vertical;
   overflow: hidden;
   word-break: break-word;
-  margin-bottom: var(--amazon-space-md);
+  margin-bottom: var(--greenland-space-md);
 }
 
-.amazon-product-title:hover {
-  color: var(--amazon-link-hover);
+.greenland-product-title:hover {
+  color: var(--greenland-link-hover);
   text-decoration: none;
 }
 
-.amazon-product-rating {
+.greenland-product-rating {
   display: flex;
   align-items: center;
-  gap: var(--amazon-space-md);
-  margin-bottom: var(--amazon-space-md);
+  gap: var(--greenland-space-md);
+  margin-bottom: var(--greenland-space-md);
 }
 
-.amazon-product-rating-number {
-  font-size: var(--amazon-font-size-base);
-  color: var(--amazon-text-primary);
-  margin-right: var(--amazon-space-xs);
+.greenland-product-rating-number {
+  font-size: var(--greenland-font-size-base);
+  color: var(--greenland-text-primary);
+  margin-right: var(--greenland-space-xs);
 }
 
-.amazon-product-rating-link {
-  font-size: var(--amazon-font-size-base);
-  color: var(--amazon-link-primary);
+.greenland-product-rating-link {
+  font-size: var(--greenland-font-size-base);
+  color: var(--greenland-link-primary);
   text-decoration: none;
 }
 
-.amazon-product-rating-link:hover {
-  color: var(--amazon-link-hover);
+.greenland-product-rating-link:hover {
+  color: var(--greenland-link-hover);
   text-decoration: underline;
 }
 
-.amazon-product-stock-in {
-  font-size: var(--amazon-font-size-base);
-  color: var(--amazon-green);
-  margin-bottom: var(--amazon-space-md);
+.greenland-product-stock-in {
+  font-size: var(--greenland-font-size-base);
+  color: var(--greenland-green);
+  margin-bottom: var(--greenland-space-md);
   display: block !important;
   visibility: visible !important;
 }
 
-.amazon-product-stock-out {
-  font-size: var(--amazon-font-size-base);
-  color: var(--amazon-red);
-  margin-bottom: var(--amazon-space-md);
+.greenland-product-stock-out {
+  font-size: var(--greenland-font-size-base);
+  color: var(--greenland-red);
+  margin-bottom: var(--greenland-space-md);
   display: block !important;
   visibility: visible !important;
 }

@@ -14,7 +14,7 @@ export default async function AffiliateLayout({
   }
 
   return (
-    <div className="min-h-screen bg-amazon-bg-light">
+    <div className="min-h-screen bg-greenland-bg-light">
       {children}
     </div>
   )

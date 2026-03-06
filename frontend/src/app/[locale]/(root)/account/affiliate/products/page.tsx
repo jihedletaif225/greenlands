@@ -35,16 +35,16 @@ export default async function AffiliateProductsPage(props: {
 
   if (error && results.length === 0) {
     return (
-      <div className="min-h-screen bg-amazon-bg-light">
-        <div className="mx-auto flex w-full max-w-7xl gap-amazon-4xl px-amazon-xl py-amazon-3xl">
-          <aside className="hidden w-56 flex-shrink-0 rounded-xl bg-amazon-secondary text-white lg:flex">
-            <div className="flex w-full flex-col gap-amazon px-amazon-xl py-amazon-3xl">
-              <nav className="space-y-amazon-sm">
+      <div className="min-h-screen bg-greenland-bg-light">
+        <div className="mx-auto flex w-full max-w-7xl gap-greenland-4xl px-greenland-xl py-greenland-3xl">
+          <aside className="hidden w-56 flex-shrink-0 rounded-xl bg-greenland-secondary text-white lg:flex">
+            <div className="flex w-full flex-col gap-greenland px-greenland-xl py-greenland-3xl">
+              <nav className="space-y-greenland-sm">
                 {navItems.map((item) => (
                   <Link
                     key={`${item.href}-${item.label}`}
                     href={item.href}
-                    className="flex items-center gap-amazon text-amazon-sm text-white/80 transition-colors hover:text-white"
+                    className="flex items-center gap-greenland text-greenland-sm text-white/80 transition-colors hover:text-white"
                   >
                     <item.icon className="h-4 w-4" />
                     {item.label}
@@ -52,7 +52,7 @@ export default async function AffiliateProductsPage(props: {
                 ))}
               </nav>
               {user?.affiliateCode && (
-                <div className="mt-auto rounded-lg border border-white/10 bg-white/5 px-amazon py-amazon-sm text-amazon-xs text-white/70">
+                <div className="mt-auto rounded-lg border border-white/10 bg-white/5 px-greenland py-greenland-sm text-greenland-xs text-white/70">
                   Affiliate code: <span className="font-semibold text-white">{user.affiliateCode}</span>
                 </div>
               )}
@@ -60,11 +60,11 @@ export default async function AffiliateProductsPage(props: {
           </aside>
           <main className="flex-1 min-w-0">
             <div className="flex flex-col items-center justify-center min-h-[60vh] text-center">
-              <div className="flex h-16 w-16 items-center justify-center rounded-full border border-amazon-border-light bg-amazon-bg-light mb-amazon-lg">
-                <RefreshCw className="h-8 w-8 text-amazon-red" />
+              <div className="flex h-16 w-16 items-center justify-center rounded-full border border-greenland-border-light bg-greenland-bg-light mb-greenland-lg">
+                <RefreshCw className="h-8 w-8 text-greenland-red" />
               </div>
-              <h2 className="text-amazon-xl font-semibold mb-amazon-sm amazon-text-primary">Something went wrong</h2>
-              <p className="amazon-text-secondary mb-amazon-2xl max-w-md">{error}</p>
+              <h2 className="text-greenland-xl font-semibold mb-greenland-sm greenland-text-primary">Something went wrong</h2>
+              <p className="greenland-text-secondary mb-greenland-2xl max-w-md">{error}</p>
               <Button asChild variant="default">
                 <Link href="/account/affiliate/products">Try Again</Link>
               </Button>
@@ -76,16 +76,16 @@ export default async function AffiliateProductsPage(props: {
   }
 
   return (
-    <div className="min-h-screen bg-amazon-bg-light">
-      <div className="mx-auto flex w-full max-w-7xl gap-amazon-4xl px-amazon-xl py-amazon-3xl">
-        <aside className="hidden w-56 flex-shrink-0 rounded-xl bg-amazon-secondary text-white lg:flex">
-          <div className="flex w-full flex-col gap-amazon px-amazon-xl py-amazon-3xl">
-            <nav className="space-y-amazon-sm">
+    <div className="min-h-screen bg-greenland-bg-light">
+      <div className="mx-auto flex w-full max-w-7xl gap-greenland-4xl px-greenland-xl py-greenland-3xl">
+        <aside className="hidden w-56 flex-shrink-0 rounded-xl bg-greenland-secondary text-white lg:flex">
+          <div className="flex w-full flex-col gap-greenland px-greenland-xl py-greenland-3xl">
+            <nav className="space-y-greenland-sm">
               {navItems.map((item) => (
                 <Link
                   key={`${item.href}-${item.label}`}
                   href={item.href}
-                  className="flex items-center gap-amazon text-amazon-sm text-white/80 transition-colors hover:text-white"
+                  className="flex items-center gap-greenland text-greenland-sm text-white/80 transition-colors hover:text-white"
                 >
                   <item.icon className="h-4 w-4" />
                   {item.label}
@@ -93,7 +93,7 @@ export default async function AffiliateProductsPage(props: {
               ))}
             </nav>
             {user?.affiliateCode && (
-              <div className="mt-auto rounded-lg border border-white/10 bg-white/5 px-amazon py-amazon-sm text-amazon-xs text-white/70">
+              <div className="mt-auto rounded-lg border border-white/10 bg-white/5 px-greenland py-greenland-sm text-greenland-xs text-white/70">
                 Affiliate code: <span className="font-semibold text-white">{user.affiliateCode}</span>
               </div>
             )}
@@ -101,11 +101,11 @@ export default async function AffiliateProductsPage(props: {
         </aside>
 
         <main className="flex-1 min-w-0">
-          <div className="mb-amazon-4xl">
-            <div className="flex items-center justify-between mb-amazon-xl">
+          <div className="mb-greenland-4xl">
+            <div className="flex items-center justify-between mb-greenland-xl">
               <div>
-                <h1 className="text-amazon-2xl font-bold amazon-text-primary mb-amazon-sm">Affiliate Products</h1>
-                <p className="amazon-text-secondary">Copy affiliate links and start earning commissions</p>
+                <h1 className="text-greenland-2xl font-bold greenland-text-primary mb-greenland-sm">Affiliate Products</h1>
+                <p className="greenland-text-secondary">Copy affiliate links and start earning commissions</p>
               </div>
               <Button asChild variant="outline">
                 <Link href="/account/affiliate/dashboard">
@@ -118,11 +118,11 @@ export default async function AffiliateProductsPage(props: {
 
           {results.length === 0 && !error && (
             <div className="flex flex-col items-center justify-center min-h-[40vh] text-center">
-              <div className="flex h-16 w-16 items-center justify-center rounded-full border border-amazon-border-light bg-amazon-bg-light mb-amazon-lg">
-                <PackageOpen className="h-8 w-8 text-amazon-text-muted" />
+              <div className="flex h-16 w-16 items-center justify-center rounded-full border border-greenland-border-light bg-greenland-bg-light mb-greenland-lg">
+                <PackageOpen className="h-8 w-8 text-greenland-text-muted" />
               </div>
-              <h2 className="text-amazon-lg font-semibold mb-amazon-sm amazon-text-primary">No products available</h2>
-              <p className="amazon-text-secondary max-w-md">
+              <h2 className="text-greenland-lg font-semibold mb-greenland-sm greenland-text-primary">No products available</h2>
+              <p className="greenland-text-secondary max-w-md">
                 There are no affiliate-enabled products at the moment. Please check back later.
               </p>
             </div>
@@ -130,7 +130,7 @@ export default async function AffiliateProductsPage(props: {
 
           {results.length > 0 && (
             <>
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-amazon-lg mb-amazon-4xl">
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-greenland-lg mb-greenland-4xl">
                 {results.map((product) => (
                   <ProductCard
                     key={product.id}
@@ -142,7 +142,7 @@ export default async function AffiliateProductsPage(props: {
                 ))}
               </div>
 
-              <div className="flex justify-center gap-amazon-lg">
+              <div className="flex justify-center gap-greenland-lg">
                 <Button asChild variant="outline" disabled={page <= 1}>
                   <Link href={`/account/affiliate/products?page=${Math.max(1, page - 1)}`}>Previous</Link>
                 </Button>
@@ -154,7 +154,7 @@ export default async function AffiliateProductsPage(props: {
           )}
 
           {error && results.length > 0 && (
-            <Alert className="mt-amazon-2xl">
+            <Alert className="mt-greenland-2xl">
               <AlertDescription>{error}</AlertDescription>
             </Alert>
           )}

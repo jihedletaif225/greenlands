@@ -45,11 +45,11 @@ export default function PriceFilters({ currentPrice, params }: PriceFiltersProps
 
   return (
     <div>
-      <div className='font-bold amazon-text-primary p-amazon-xs'>{t('Search.Price')}</div>
+      <div className='font-bold greenland-text-primary p-greenland-xs'>{t('Search.Price')}</div>
       <ul className='space-y-1'>
         <li>
           <Link
-            className={`amazon-filter-link ${'all' === currentPrice && 'active'}`}
+            className={`greenland-filter-link ${'all' === currentPrice && 'active'}`}
             href={getFilterUrl({ price: 'all', params })}
           >
             All
@@ -59,7 +59,7 @@ export default function PriceFilters({ currentPrice, params }: PriceFiltersProps
           <li key={p.value}>
             <Link
               href={getFilterUrl({ price: p.value, params })}
-              className={`amazon-filter-link ${p.value === currentPrice && 'active'}`}
+              className={`greenland-filter-link ${p.value === currentPrice && 'active'}`}
             >
               {p.name}
             </Link>

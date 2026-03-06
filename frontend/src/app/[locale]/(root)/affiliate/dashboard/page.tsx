@@ -286,9 +286,9 @@ export default function AffiliateDashboardPage() {
                                 <h3 className="text-sm font-medium text-blue-600">Total Referrals</h3>
                                 <p className="text-2xl font-bold text-blue-900">{stats.totalReferrals}</p>
                             </div>
-                            <div className="bg-green-50 p-4 rounded-lg">
-                                <h3 className="text-sm font-medium text-green-600">Sales via Your Links</h3>
-                                <p className="text-2xl font-bold text-green-900">{formatCurrency(parseFloat(stats.totalSalesFromReferrals))}</p>
+                            <div className="bg-brand-primary/10 p-4 rounded-lg">
+                                <h3 className="text-sm font-medium text-brand-primary">Sales via Your Links</h3>
+                                <p className="text-2xl font-bold text-brand-primary">{formatCurrency(parseFloat(stats.totalSalesFromReferrals))}</p>
                             </div>
                             <div className="bg-orange-50 p-4 rounded-lg">
                                 <h3 className="text-sm font-medium text-orange-600">Pending Commission</h3>
@@ -530,3 +530,5 @@ export default function AffiliateDashboardPage() {
         </div>
     );
 }
+
+

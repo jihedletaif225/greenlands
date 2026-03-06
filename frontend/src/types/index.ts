@@ -29,7 +29,7 @@ export interface User {
   role: 'CUSTOMER' | 'VENDOR' | 'AFFILIATE' | 'ADMIN'; // Corrected to uppercase
   /** The unique code assigned if the user is an affiliate. */
   affiliateCode?: string | null;
-  /** Affiliate application status - Amazon-like model */
+  /** Affiliate application status - greenland-like model */
   affiliateStatus?: 'NONE' | 'PENDING' | 'APPROVED' | 'REJECTED';
   /** ISO 8601 timestamp string indicating when the user joined. */
   dateJoined?: string;
@@ -351,7 +351,7 @@ export type VendorOrder = Pick<Order,
 // Affiliate Models
 // ============================================================================
 
-/** Affiliate application status following Amazon's model */
+/** Affiliate application status following greenland's model */
 export type AffiliateStatus = 'NONE' | 'PENDING' | 'APPROVED' | 'REJECTED';
 
 /** Affiliate application form data */

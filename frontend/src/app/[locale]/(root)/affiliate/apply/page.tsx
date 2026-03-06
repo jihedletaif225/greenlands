@@ -21,7 +21,7 @@ export default async function AffiliateApplyPage() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      {/* Hero Section - Amazon-like */}
+      {/* Hero Section - greenland-like */}
       <AffiliateHero />
 
       {/* Benefits Section */}

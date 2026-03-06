@@ -63,33 +63,33 @@ export default function UserButton({ onClose }: UserButtonProps) {
       {/* Dropdown Menu */}
       <div
         className={`
-          absolute top-full right-0 w-64 bg-amazon-background text-amazon-text-primary border border-amazon-border-light rounded-md shadow-amazon z-50
+          absolute top-full right-0 w-64 bg-greenland-background text-greenland-text-primary border border-greenland-border-light rounded-md shadow-greenland z-50
           transition-all duration-200 ease-out
           ${isHovered ? 'opacity-100 visible translate-y-0' : 'opacity-0 invisible -translate-y-1'}
         `}
       >
         {user ? (
           <div className='p-4'>
-            <div className='text-base font-bold mb-3 text-amazon-text-primary'>
+            <div className='text-base font-bold mb-3 text-greenland-text-primary'>
               {user.username}
             </div>
             <div className='space-y-2'>
-              <Link href='/account' className='block text-sm text-amazon-text-primary hover:text-amazon-link-hover' onClick={handleLinkClick}>
+              <Link href='/account' className='block text-sm text-greenland-text-primary hover:text-greenland-link-hover' onClick={handleLinkClick}>
                 {t('Header.Your account')}
               </Link>
-              <Link href='/account/customer/orders' className='block text-sm text-amazon-text-primary hover:text-amazon-link-hover' onClick={handleLinkClick}>
+              <Link href='/account/customer/orders' className='block text-sm text-greenland-text-primary hover:text-greenland-link-hover' onClick={handleLinkClick}>
                 {t('Header.Your orders')}
               </Link>
               {user.role === 'ADMIN' && (
-                <Link href='/account/admin' className='block text-sm text-amazon-text-primary hover:text-amazon-link-hover' onClick={handleLinkClick}>
+                <Link href='/account/admin' className='block text-sm text-greenland-text-primary hover:text-greenland-link-hover' onClick={handleLinkClick}>
                   {t('Header.Admin')}
                 </Link>
               )}
             </div>
-            <div className='border-t border-amazon-border-light my-3'></div>
+            <div className='border-t border-greenland-border-light my-3'></div>
             <button
               onClick={handleSignOut}
-              className='text-sm text-amazon-text-primary hover:text-amazon-link-hover w-full text-left'
+              className='text-sm text-greenland-text-primary hover:text-greenland-link-hover w-full text-left'
             >
               {t('Header.Sign out')}
             </button>
@@ -103,9 +103,9 @@ export default function UserButton({ onClose }: UserButtonProps) {
             >
               {t('Header.Sign in')}
             </Link>
-            <div className='text-xs text-center text-amazon-text-secondary'>
+            <div className='text-xs text-center text-greenland-text-secondary'>
               {t('Header.New Customer')}{' '}
-              <Link href='/sign-up' className='text-amazon-blue hover:text-amazon-link-hover' onClick={handleLinkClick}>
+              <Link href='/sign-up' className='text-greenland-blue hover:text-greenland-link-hover' onClick={handleLinkClick}>
                 {t('Header.Sign up')}
               </Link>
             </div>

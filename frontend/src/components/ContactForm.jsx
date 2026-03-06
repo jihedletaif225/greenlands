@@ -90,7 +90,7 @@ export default function ContactForm() {
         {status === 'submitting' ? 'Sending...' : 'Send Message'}
       </button>
       {status === 'success' && (
-        <p className="text-center text-green-600 mt-4">Message sent successfully!</p>
+        <p className="text-center text-brand-primary mt-4">Message sent successfully!</p>
       )}
       {status === 'error' && (
         <p className="text-center text-red-600 mt-4">There was an error sending your message. Please try again.</p>

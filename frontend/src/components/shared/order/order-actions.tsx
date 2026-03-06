@@ -226,8 +226,8 @@ export default function OrderActions({
     <div className="space-y-4">
       {/* Success message */}
       {success && (
-        <Alert className="border-green-200 bg-green-50">
-          <CheckCircle className="h-4 w-4 text-green-600" />
+        <Alert className="border-brand-primary/20 bg-brand-primary/10">
+          <CheckCircle className="h-4 w-4 text-brand-primary" />
           <AlertDescription className="text-green-800">
             {success}
           </AlertDescription>

@@ -182,7 +182,7 @@ export default function CartPage() {
                   {itemsPrice < SHIPPING.FREE_SHIPPING_MIN_PRICE ? (
                     <div className='flex-1'>
                       Add{' '}
-                      <span className='text-amazon-green font-bold'>
+                      <span className='text-brand-primary font-bold'>
                         <ProductPrice
                           price={SHIPPING.FREE_SHIPPING_MIN_PRICE - itemsPrice}
                         />
@@ -191,7 +191,7 @@ export default function CartPage() {
                     </div>
                   ) : (
                     <div className='flex-1'>
-                      <span className='text-amazon-green font-bold'>
+                      <span className='text-brand-primary font-bold'>
                         {t('Cart.Your order qualifies for FREE Shipping')}
                       </span>{' '}
                       {t('Cart.Choose this option at checkout')}

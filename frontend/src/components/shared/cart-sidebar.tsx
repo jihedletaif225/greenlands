@@ -38,21 +38,21 @@ export default function CartSidebar() {
   const t = useTranslations()
   const locale = useLocale()
   return (
-    <div className='w-32 overflow-y-auto bg-white border-l border-amazon-border-light'>
+    <div className='w-32 overflow-y-auto bg-white border-l border-greenland-border-light'>
       <div
         className={cn(
           'w-32 fixed h-full bg-white',
           getDirection(locale) === 'rtl' ? 'left-0 border-r' : 'right-0 border-l'
         )}
       >
-        <div className='p-amazon-sm h-full flex flex-col gap-amazon-sm justify-center items-center'>
+        <div className='p-greenland-sm h-full flex flex-col gap-greenland-sm justify-center items-center'>
           <div className='text-center space-y-2'>
-            <div className='text-amazon-xs text-amazon-text-primary'> {t('Cart.Subtotal')} </div>
-            <div className='text-amazon-base font-amazon-weight-bold'>
+            <div className='text-greenland-xs text-greenland-text-primary'> {t('Cart.Subtotal')} </div>
+            <div className='text-greenland-base font-greenland-weight-bold'>
               <ProductPrice price={itemsPrice} plain />
             </div>
             {itemsPrice >= freeShippingMinPrice && (
-              <div className='text-center text-[10px] text-amazon-green font-medium leading-tight'>
+              <div className='text-center text-[10px] text-brand-primary font-medium leading-tight'>
                 {t('Cart.Your order qualifies for FREE Shipping')}
               </div>
             )}
@@ -60,7 +60,7 @@ export default function CartSidebar() {
             <Link
               className={cn(
                 buttonVariants({ variant: 'outline' }),
-                'rounded-full hover:no-underline w-full bg-brand-primary hover:bg-brand-secondary border-brand-primary text-brand-primary-foreground text-amazon-sm px-amazon-sm py-amazon-xs h-auto font-medium'
+                'rounded-full hover:no-underline w-full bg-brand-primary hover:bg-brand-secondary border-brand-primary text-brand-primary-foreground text-greenland-sm px-greenland-sm py-greenland-xs h-auto font-medium'
               )}
               href='/cart'
             >
@@ -87,7 +87,7 @@ export default function CartSidebar() {
                   <div className='text-sm text-center font-bold'>
                     <ProductPrice price={item.price} plain />
                   </div>
-                  <div className='flex gap-amazon-sm mt-amazon-sm'>
+                  <div className='flex gap-greenland-sm mt-greenland-sm'>
                     <Select
                       value={item.quantity.toString()}
                       onValueChange={(value) => {
@@ -105,7 +105,7 @@ export default function CartSidebar() {
                         }, Number(value))
                       }}
                     >
-                      <SelectTrigger className='text-amazon-xs w-12 h-8 bg-amazon-bg-light border-amazon-border-light'>
+                      <SelectTrigger className='text-greenland-xs w-12 h-8 bg-greenland-bg-light border-greenland-border-light'>
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -121,7 +121,7 @@ export default function CartSidebar() {
                     <Button
                       variant='outline'
                       size='sm'
-                      className='h-8 w-8 p-0 border-amazon-border-light hover:bg-red-50 hover:text-amazon-red hover:border-amazon-red transition-colors'
+                      className='h-8 w-8 p-0 border-greenland-border-light hover:bg-red-50 hover:text-greenland-red hover:border-greenland-red transition-colors'
                       onClick={() => {
                         removeItem({
                           productId: item.product.id,
@@ -141,7 +141,7 @@ export default function CartSidebar() {
                     </Button>
                   </div>
                 </div>
-                <Separator className='bg-amazon-border-light' />
+                <Separator className='bg-greenland-border-light' />
               </div>
             ))}
           </ScrollArea>

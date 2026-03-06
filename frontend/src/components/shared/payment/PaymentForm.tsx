@@ -395,7 +395,7 @@
 //                   <CardContent className="p-6">
 //                     <div className="flex items-center space-x-3">
 //                       <div className="flex-shrink-0 w-6 h-6 bg-green-100 rounded-full flex items-center justify-center">
-//                         <FiCheckCircle className="h-3 w-3 text-green-600" />
+//                         <FiCheckCircle className="h-3 w-3 text-brand-primary" />
 //                       </div>
 //                       <span className="text-sm font-medium text-gray-900">{paymentMethod}</span>
 //                     </div>

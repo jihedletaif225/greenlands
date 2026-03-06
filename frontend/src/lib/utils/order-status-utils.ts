@@ -80,7 +80,7 @@ export const ORDER_STATUS_CONFIG: Record<OrderStatus, OrderStatusInfo> = {
     description: 'Order successfully delivered',
     color: 'text-green-800',
     bgColor: 'bg-green-100',
-    borderColor: 'border-green-200',
+    borderColor: 'border-brand-primary/20',
     icon: 'check-circle-2',
     canCancel: false,
     canRefund: true,

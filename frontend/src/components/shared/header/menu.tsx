@@ -34,10 +34,10 @@ const Menu = ({ forAdmin = false }: { forAdmin?: boolean }) => {
           <SheetTrigger className='header-button'>
             <MenuIcon className='h-6 w-6' />
           </SheetTrigger>
-          <SheetContent className='bg-amazon-primary text-white border-amazon-secondary'>
+          <SheetContent className='bg-greenland-primary text-white border-greenland-secondary'>
             <SheetHeader className='text-left'>
-              <SheetTitle className='text-white text-amazon-lg'>Menu</SheetTitle>
-              <SheetDescription className='text-amazon-text-muted'>
+              <SheetTitle className='text-white text-greenland-lg'>Menu</SheetTitle>
+              <SheetDescription className='text-greenland-text-muted'>
                 Access your account and preferences
               </SheetDescription>
             </SheetHeader>

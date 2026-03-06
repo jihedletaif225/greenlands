@@ -56,7 +56,7 @@ export default function AffiliateJoinPage() {
                             </div>
                             <div className="text-center space-y-3">
                                 <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mx-auto">
-                                    <span className="text-green-600 font-bold">2</span>
+                                    <span className="text-brand-primary font-bold">2</span>
                                 </div>
                                 <h3 className="font-semibold">Get Your Link</h3>
                                 <p className="text-sm text-gray-600">Receive your unique referral link</p>
@@ -81,37 +81,37 @@ export default function AffiliateJoinPage() {
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <div className="space-y-4">
                                 <div className="flex items-center gap-3">
-                                    <CheckCircle className="h-5 w-5 text-green-600" />
+                                    <CheckCircle className="h-5 w-5 text-brand-primary" />
                                     <span>Instant approval process</span>
                                 </div>
                                 <div className="flex items-center gap-3">
-                                    <CheckCircle className="h-5 w-5 text-green-600" />
+                                    <CheckCircle className="h-5 w-5 text-brand-primary" />
                                     <span>Real-time commission tracking</span>
                                 </div>
                                 <div className="flex items-center gap-3">
-                                    <CheckCircle className="h-5 w-5 text-green-600" />
+                                    <CheckCircle className="h-5 w-5 text-brand-primary" />
                                     <span>Multiple payment methods</span>
                                 </div>
                                 <div className="flex items-center gap-3">
-                                    <CheckCircle className="h-5 w-5 text-green-600" />
+                                    <CheckCircle className="h-5 w-5 text-brand-primary" />
                                     <span>Marketing materials provided</span>
                                 </div>
                             </div>
                             <div className="space-y-4">
                                 <div className="flex items-center gap-3">
-                                    <CheckCircle className="h-5 w-5 text-green-600" />
+                                    <CheckCircle className="h-5 w-5 text-brand-primary" />
                                     <span>Detailed analytics dashboard</span>
                                 </div>
                                 <div className="flex items-center gap-3">
-                                    <CheckCircle className="h-5 w-5 text-green-600" />
+                                    <CheckCircle className="h-5 w-5 text-brand-primary" />
                                     <span>24/7 support available</span>
                                 </div>
                                 <div className="flex items-center gap-3">
-                                    <CheckCircle className="h-5 w-5 text-green-600" />
+                                    <CheckCircle className="h-5 w-5 text-brand-primary" />
                                     <span>No monthly fees</span>
                                 </div>
                                 <div className="flex items-center gap-3">
-                                    <CheckCircle className="h-5 w-5 text-green-600" />
+                                    <CheckCircle className="h-5 w-5 text-brand-primary" />
                                     <span>Competitive commission rates</span>
                                 </div>
                             </div>

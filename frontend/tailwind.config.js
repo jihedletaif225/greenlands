@@ -9,48 +9,48 @@ module.exports = {
   ],
   theme: {
     extend: {
-      // AMAZON-EXACT SPACING SYSTEM (Enhanced)
+      // greenland-EXACT SPACING SYSTEM (Enhanced)
       spacing: {
-        'amazon-0': '0px',      // --amazon-space-0
-        'amazon-xs': '2px',     // --amazon-space-xs: 0.125rem
-        'amazon-sm': '4px',     // --amazon-space-sm: 0.25rem  
-        'amazon': '8px',        // --amazon-space-md: 0.5rem
-        'amazon-lg': '12px',    // --amazon-space-lg: 0.75rem
-        'amazon-xl': '16px',    // --amazon-space-xl: 1rem
-        'amazon-2xl': '20px',   // --amazon-space-2xl: 1.25rem
-        'amazon-3xl': '24px',   // --amazon-space-3xl: 1.5rem
-        'amazon-4xl': '32px',   // --amazon-space-4xl: 2rem
-        'card-gap': '12px',     // Amazon desktop grid gap
-        'card-gap-sm': '8px',   // Amazon mobile grid gap
-        'card-padding': '8px',  // Amazon card internal padding
+        'greenland-0': '0px',      // --greenland-space-0
+        'greenland-xs': '2px',     // --greenland-space-xs: 0.125rem
+        'greenland-sm': '4px',     // --greenland-space-sm: 0.25rem  
+        'greenland': '8px',        // --greenland-space-md: 0.5rem
+        'greenland-lg': '12px',    // --greenland-space-lg: 0.75rem
+        'greenland-xl': '16px',    // --greenland-space-xl: 1rem
+        'greenland-2xl': '20px',   // --greenland-space-2xl: 1.25rem
+        'greenland-3xl': '24px',   // --greenland-space-3xl: 1.5rem
+        'greenland-4xl': '32px',   // --greenland-space-4xl: 2rem
+        'card-gap': '12px',     // greenland desktop grid gap
+        'card-gap-sm': '8px',   // greenland mobile grid gap
+        'card-padding': '8px',  // greenland card internal padding
       },
-      // AMAZON-EXACT TYPOGRAPHY
+      // greenland-EXACT TYPOGRAPHY
       fontSize: {
-        'amazon-xs': '11px',    // --amazon-font-size-xs
-        'amazon-sm': '12px',    // --amazon-font-size-sm
-        'amazon-base': '14px',  // --amazon-font-size-base
-        'amazon-lg': '16px',    // --amazon-font-size-lg
-        'amazon-xl': '20px',    // --amazon-font-size-xl
-        'amazon-2xl': '28px',   // --amazon-font-size-2xl
-        'amazon-3xl': '36px',   // --amazon-font-size-3xl
+        'greenland-xs': '11px',    // --greenland-font-size-xs
+        'greenland-sm': '12px',    // --greenland-font-size-sm
+        'greenland-base': '14px',  // --greenland-font-size-base
+        'greenland-lg': '16px',    // --greenland-font-size-lg
+        'greenland-xl': '20px',    // --greenland-font-size-xl
+        'greenland-2xl': '28px',   // --greenland-font-size-2xl
+        'greenland-3xl': '36px',   // --greenland-font-size-3xl
       },
       lineHeight: {
-        'amazon-xs': '16px',    // --amazon-line-height-xs
-        'amazon-sm': '18px',    // --amazon-line-height-sm
-        'amazon-base': '20px',  // --amazon-line-height-base
-        'amazon-lg': '24px',    // --amazon-line-height-lg
+        'greenland-xs': '16px',    // --greenland-line-height-xs
+        'greenland-sm': '18px',    // --greenland-line-height-sm
+        'greenland-base': '20px',  // --greenland-line-height-base
+        'greenland-lg': '24px',    // --greenland-line-height-lg
       },
       width: {
-        'card-search-min': '220px', // Amazon search card minimum
-        'card-search-max': '260px', // Amazon search card maximum
-        'card-carousel-min': '160px', // Amazon carousel minimum
-        'card-carousel-max': '180px', // Amazon carousel maximum
-        'card-grid-desktop': '240px', // Amazon fixed desktop grid width
+        'card-search-min': '220px', // greenland search card minimum
+        'card-search-max': '260px', // greenland search card maximum
+        'card-carousel-min': '160px', // greenland carousel minimum
+        'card-carousel-max': '180px', // greenland carousel maximum
+        'card-grid-desktop': '240px', // greenland fixed desktop grid width
       },
       height: {
-        'card-image-search': '200px', // Amazon search image height
-        'card-image-carousel': '150px', // Amazon carousel image height
-        'card-image-grid': '180px', // Amazon grid image height
+        'card-image-search': '200px', // greenland search image height
+        'card-image-carousel': '150px', // greenland carousel image height
+        'card-image-grid': '180px', // greenland grid image height
       },
       aspectRatio: {
         'product': '1 / 1', // Keep for fallback
@@ -104,49 +104,49 @@ module.exports = {
           accent: 'var(--brand-accent)',
           'accent-hover': 'var(--brand-accent-hover)',
         },
-        // Amazon Brand Colors - Centralized via CSS Variables
-        amazon: {
-          primary: 'var(--amazon-primary)',
-          secondary: 'var(--amazon-secondary)',
+        // greenland Brand Colors - Centralized via CSS Variables
+        greenland: {
+          primary: 'var(--greenland-primary)',
+          secondary: 'var(--greenland-secondary)',
           text: {
-            primary: 'var(--amazon-text-primary)',
-            secondary: 'var(--amazon-text-secondary)',
-            muted: 'var(--amazon-text-muted)',
+            primary: 'var(--greenland-text-primary)',
+            secondary: 'var(--greenland-text-secondary)',
+            muted: 'var(--greenland-text-muted)',
           },
           footer: {
-            top: 'var(--amazon-footer-top)',
-            main: 'var(--amazon-footer-main)',
-            bottom: 'var(--amazon-footer-bottom)',
-            text: 'var(--amazon-footer-text)',
-            link: 'var(--amazon-footer-link)',
-            'link-hover': 'var(--amazon-footer-link-hover)',
-            divider: 'var(--amazon-footer-divider)',
+            top: 'var(--greenland-footer-top)',
+            main: 'var(--greenland-footer-main)',
+            bottom: 'var(--greenland-footer-bottom)',
+            text: 'var(--greenland-footer-text)',
+            link: 'var(--greenland-footer-link)',
+            'link-hover': 'var(--greenland-footer-link-hover)',
+            divider: 'var(--greenland-footer-divider)',
           },
           link: {
-            DEFAULT: 'var(--amazon-link-primary)',
-            primary: 'var(--amazon-link-primary)',
-            hover: 'var(--amazon-link-hover)',
+            DEFAULT: 'var(--greenland-link-primary)',
+            primary: 'var(--greenland-link-primary)',
+            hover: 'var(--greenland-link-hover)',
           },
-          orange: 'var(--amazon-orange)',
-          'orange-dark': 'var(--amazon-orange-dark)',
-          blue: 'var(--amazon-blue)',
-          star: 'var(--amazon-star)',
-          green: 'var(--amazon-green)',
-          red: 'var(--amazon-red)',
-          yellow: 'var(--amazon-yellow)',
-          background: 'var(--amazon-background)',
-          border: 'var(--amazon-border-light)',
-          'border-light': 'var(--amazon-border-faint)',
+          orange: 'var(--greenland-orange)',
+          'orange-dark': 'var(--greenland-orange-dark)',
+          blue: 'var(--greenland-blue)',
+          star: 'var(--greenland-star)',
+          green: 'var(--greenland-green)',
+          red: 'var(--greenland-red)',
+          yellow: 'var(--greenland-yellow)',
+          background: 'var(--greenland-background)',
+          border: 'var(--greenland-border-light)',
+          'border-light': 'var(--greenland-border-faint)',
         },
       },
       fontFamily: {
-        'amazon': ['"Amazon Ember"', 'Arial', 'sans-serif'],
-        'sans': ['"Amazon Ember"', 'Arial', 'sans-serif'],
+        'greenland': ['"greenland Ember"', 'Arial', 'sans-serif'],
+        'sans': ['"greenland Ember"', 'Arial', 'sans-serif'],
       },
       boxShadow: {
-        'amazon': '0px 2px 5px rgba(15, 17, 17, 0.15)',        // --amazon-shadow
-        'amazon-hover': '0px 0px 14px rgba(15, 17, 17, 0.5)',  // --amazon-shadow-hover
-        'amazon-subtle': '0px 2px 8px rgba(15, 17, 17, 0.08)', // --amazon-shadow-subtle
+        'greenland': '0px 2px 5px rgba(15, 17, 17, 0.15)',        // --greenland-shadow
+        'greenland-hover': '0px 0px 14px rgba(15, 17, 17, 0.5)',  // --greenland-shadow-hover
+        'greenland-subtle': '0px 2px 8px rgba(15, 17, 17, 0.08)', // --greenland-shadow-subtle
       },
       borderRadius: {
         lg: 'var(--radius)',

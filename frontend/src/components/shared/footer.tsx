@@ -25,11 +25,11 @@ export default function Footer() {
   const t = useTranslations()
 
   return (
-    <footer className='bg-[#0f1111] text-white' suppressHydrationWarning>
+    <footer className='bg-greenland-primary text-white' suppressHydrationWarning>
       {/* Back to Top Button */}
       <Button
         variant='ghost'
-        className='bg-[#232f3e] hover:bg-[#374151] w-full rounded-none py-3 text-white border-none text-sm'
+        className='bg-greenland-secondary hover:bg-gray-700 w-full rounded-none py-3 text-white border-none text-greenland-sm'
         onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
       >
         <ChevronUp className='mr-2 h-4 w-4' />
@@ -40,7 +40,7 @@ export default function Footer() {
       <div className='px-6 py-6'>
         <div className='max-w-full mx-auto'>
           <div className='flex flex-col md:flex-row items-center justify-between gap-6'>
-            
+
             {/* Logo and Brand */}
             <div className='flex items-center gap-3'>
               <img
@@ -55,27 +55,27 @@ export default function Footer() {
 
             {/* Quick Links */}
             <div className='flex flex-wrap items-center gap-6 text-sm'>
-              <Link 
-                href='/page/help' 
-                className='text-[#cccccc] hover:text-[#22c55e] transition-colors'
+              <Link
+                href='/page/help'
+                className='text-greenland-text-muted hover:text-greenland-green transition-colors'
               >
                 Help
               </Link>
-              <Link 
-                href='/page/shipping' 
-                className='text-[#cccccc] hover:text-[#22c55e] transition-colors'
+              <Link
+                href='/page/shipping'
+                className='text-greenland-text-muted hover:text-greenland-green transition-colors'
               >
                 Shipping
               </Link>
-              <Link 
-                href='/page/returns-policy' 
-                className='text-[#cccccc] hover:text-[#22c55e] transition-colors'
+              <Link
+                href='/page/returns-policy'
+                className='text-greenland-text-muted hover:text-greenland-green transition-colors'
               >
                 Returns
               </Link>
-              <Link 
-                href='/page/about-us' 
-                className='text-[#cccccc] hover:text-[#22c55e] transition-colors'
+              <Link
+                href='/page/about-us'
+                className='text-greenland-text-muted hover:text-greenland-green transition-colors'
               >
                 About
               </Link>
@@ -90,19 +90,19 @@ export default function Footer() {
                   router.push(pathname, { locale: value })
                 }}
               >
-                <SelectTrigger className='w-auto h-8 bg-[#232f3e] border-[#374151] text-white hover:bg-[#374151] text-sm px-3'>
+                <SelectTrigger className='w-auto h-8 bg-greenland-secondary border-gray-700 text-white hover:bg-gray-700 text-greenland-sm px-3'>
                   <Globe className='w-4 h-4 mr-1' />
                   <SelectValue />
                 </SelectTrigger>
-                <SelectContent className='bg-[#232f3e] border-[#374151]'>
+                <SelectContent className='bg-greenland-secondary border-gray-700'>
                   {locales.map((lang, index) => (
-                    <SelectItem 
-                      key={index} 
+                    <SelectItem
+                      key={index}
                       value={lang.code}
-                      className='text-white hover:bg-[#374151] focus:bg-[#374151] text-sm'
+                      className='text-white hover:bg-gray-700 focus:bg-gray-700 text-greenland-sm'
                     >
                       <span className='flex items-center gap-2'>
-                        <span>{lang.icon}</span> 
+                        <span>{lang.icon}</span>
                         <span>{lang.name}</span>
                       </span>
                     </SelectItem>
@@ -117,18 +117,18 @@ export default function Footer() {
                   setCurrency(value)
                 }}
               >
-                <SelectTrigger className='w-auto h-8 bg-[#232f3e] border-[#374151] text-white hover:bg-[#374151] text-sm px-3'>
+                <SelectTrigger className='w-auto h-8 bg-greenland-secondary border-gray-700 text-white hover:bg-gray-700 text-greenland-sm px-3'>
                   <DollarSign className='w-4 h-4 mr-1' />
                   <SelectValue />
                 </SelectTrigger>
-                <SelectContent className='bg-[#232f3e] border-[#374151]'>
+                <SelectContent className='bg-greenland-secondary border-gray-700'>
                   {availableCurrencies
                     .filter((x) => x.code)
                     .map((currency, index) => (
-                      <SelectItem 
-                        key={index} 
+                      <SelectItem
+                        key={index}
                         value={currency.code}
-                        className='text-white hover:bg-[#374151] focus:bg-[#374151] text-sm'
+                        className='text-white hover:bg-gray-700 focus:bg-gray-700 text-greenland-sm'
                       >
                         {currency.code}
                       </SelectItem>
@@ -141,25 +141,25 @@ export default function Footer() {
       </div>
 
       {/* Bottom Bar */}
-      <div className='border-t border-[#232f3e] bg-[#232f3e] px-6 py-4'>
+      <div className='border-t border-greenland-secondary bg-greenland-secondary px-6 py-4'>
         <div className='max-w-full mx-auto flex flex-col md:flex-row items-center justify-between gap-3'>
-          
+
           {/* Copyright */}
-          <div className='text-xs text-[#cccccc]'>
+          <div className='text-greenland-xs text-greenland-text-muted'>
             © {new Date().getFullYear()} {BRAND_CONFIG.NAME}. All rights reserved.
           </div>
 
           {/* Legal Links */}
-          <div className='flex items-center gap-4 text-xs'>
-            <Link 
-              href='/page/privacy-policy' 
-              className='text-[#cccccc] hover:text-[#22c55e] transition-colors'
+          <div className='flex items-center gap-4 text-greenland-xs'>
+            <Link
+              href='/page/privacy-policy'
+              className='text-greenland-text-muted hover:text-greenland-green transition-colors'
             >
               Privacy
             </Link>
-            <Link 
-              href='/page/conditions-of-use' 
-              className='text-[#cccccc] hover:text-[#22c55e] transition-colors'
+            <Link
+              href='/page/conditions-of-use'
+              className='text-greenland-text-muted hover:text-greenland-green transition-colors'
             >
               Terms
             </Link>

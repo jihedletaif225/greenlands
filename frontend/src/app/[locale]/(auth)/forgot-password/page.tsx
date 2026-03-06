@@ -36,7 +36,7 @@ export default function ForgotPasswordPage() {
           <div className="mt-6 text-center">
             <Link
               href="/sign-in"
-              className="text-sm text-green-600 hover:text-green-500 font-medium"
+              className="text-sm text-brand-primary hover:text-brand-secondary font-medium"
             >
               {t('Back to Sign In link')}
             </Link>
@@ -46,7 +46,7 @@ export default function ForgotPasswordPage() {
         <div className="text-center">
           <p className="text-sm text-gray-600">
             {t('Dont have an account?')} {' '}
-            <Link href="/sign-up" className="font-medium text-green-600 hover:text-green-500">
+            <Link href="/sign-up" className="font-medium text-brand-primary hover:text-brand-secondary">
               {t('Sign Up')}
             </Link>
           </p>

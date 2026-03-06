@@ -18,10 +18,10 @@ export default function AffiliateBenefits() {
     <section className="py-16 bg-gray-50">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-12">
-          <h2 className="text-3xl font-bold amazon-text-primary mb-4">
+          <h2 className="text-3xl font-bold greenland-text-primary mb-4">
             Why Choose Our Affiliate Program?
           </h2>
-          <p className="text-lg amazon-text-secondary">
+          <p className="text-lg greenland-text-secondary">
             We provide everything you need to succeed as an affiliate partner
           </p>
         </div>
@@ -29,10 +29,10 @@ export default function AffiliateBenefits() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {benefits.map((benefit, index) => (
             <div key={index} className="flex items-start space-x-3">
-              <div className="bg-green-50 rounded-full p-1 mt-1">
-                <Check className="w-4 h-4 text-[var(--amazon-green)]" />
+              <div className="bg-brand-primary/10 rounded-full p-1 mt-1">
+                <Check className="w-4 h-4 text-brand-primary" />
               </div>
-              <span className="amazon-text-secondary font-medium">{benefit}</span>
+              <span className="greenland-text-secondary font-medium">{benefit}</span>
             </div>
           ))}
         </div>
@@ -40,3 +40,4 @@ export default function AffiliateBenefits() {
     </section>
   )
 }
+

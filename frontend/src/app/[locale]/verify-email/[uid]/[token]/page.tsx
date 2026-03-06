@@ -105,7 +105,7 @@ export default function VerifyEmailPage() {
 
                         {status === 'success' && (
                             <>
-                                <CheckCircle className="mx-auto h-12 w-12 text-green-600" />
+                                <CheckCircle className="mx-auto h-12 w-12 text-brand-primary" />
                                 <p className="text-foreground font-medium">{message}</p>
                                 <p className="text-sm text-muted-foreground">
                                     Redirecting to login page...
@@ -135,3 +135,4 @@ export default function VerifyEmailPage() {
         </div>
     );
 }
+

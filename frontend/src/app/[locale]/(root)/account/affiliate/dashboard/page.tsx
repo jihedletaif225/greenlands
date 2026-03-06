@@ -37,13 +37,13 @@ export default async function AffiliateDashboardPage(props: {
 
   if (error) {
     return (
-      <div className="amazon-container px-amazon-xl py-amazon-4xl">
+      <div className="greenland-container px-greenland-xl py-greenland-4xl">
         <div className="flex flex-col items-center justify-center min-h-[60vh] text-center">
-          <div className="flex h-16 w-16 items-center justify-center rounded-full border border-amazon-border-light bg-amazon-bg-light mb-amazon-lg">
-            <AlertCircle className="h-8 w-8 text-amazon-red" />
+          <div className="flex h-16 w-16 items-center justify-center rounded-full border border-greenland-border-light bg-greenland-bg-light mb-greenland-lg">
+            <AlertCircle className="h-8 w-8 text-greenland-red" />
           </div>
-          <h2 className="text-amazon-xl font-semibold mb-amazon-sm amazon-text-primary">Something went wrong</h2>
-          <p className="amazon-text-secondary mb-amazon-2xl max-w-md">{error}</p>
+          <h2 className="text-greenland-xl font-semibold mb-greenland-sm greenland-text-primary">Something went wrong</h2>
+          <p className="greenland-text-secondary mb-greenland-2xl max-w-md">{error}</p>
           <Button asChild variant="default">
             <Link href="/account/affiliate/dashboard">Try Again</Link>
           </Button>
@@ -91,63 +91,63 @@ export default async function AffiliateDashboardPage(props: {
       label: 'Total Earnings',
       value: formatCurrencyWithContext(totalEarnings),
       icon: DollarSign,
-      accent: 'text-amazon-green',
+      accent: 'text-brand-primary',
     },
     {
       label: 'Available for Payout',
       value: formatCurrencyWithContext(availableForPayout),
       icon: DollarSign,
-      accent: 'text-amazon-green',
+      accent: 'text-brand-primary',
     },
     {
       label: 'Pending Commission',
       value: formatCurrencyWithContext(pendingAmount),
       icon: DollarSign,
-      accent: 'text-amazon-orange',
+      accent: 'text-greenland-orange',
     },
     {
       label: 'Pending Payouts',
       value: formatCurrencyWithContext(pendingPayouts),
       icon: DollarSign,
-      accent: 'text-amazon-orange',
+      accent: 'text-greenland-orange',
     },
     {
       label: 'Paid Commission',
       value: formatCurrencyWithContext(paidAmount),
       icon: DollarSign,
-      accent: 'text-amazon-blue',
+      accent: 'text-greenland-blue',
     },
     {
       label: 'Total Sales',
       value: formatCurrencyWithContext(totalSales),
       icon: ShoppingCart,
-      accent: 'text-amazon-link-primary',
+      accent: 'text-greenland-link-primary',
     },
     {
       label: 'Ordered Items',
       value: (reports?.summary?.orderedItems ?? totalReferrals).toLocaleString(),
       icon: Target,
-      accent: 'text-amazon-link-primary',
+      accent: 'text-greenland-link-primary',
     },
     {
       label: 'Conversion Rate',
       value: conversionRate ? `${conversionRate.toFixed(1)}%` : '—',
       icon: TrendingUp,
-      accent: 'text-amazon-link-primary',
+      accent: 'text-greenland-link-primary',
     },
   ]
 
   return (
-    <div className="min-h-screen bg-amazon-bg-light">
-      <div className="mx-auto flex w-full max-w-7xl gap-amazon-4xl px-amazon-xl py-amazon-3xl">
-        <aside className="hidden w-56 flex-shrink-0 rounded-xl bg-amazon-secondary text-white lg:flex">
-          <div className="flex w-full flex-col gap-amazon px-amazon-xl py-amazon-3xl">
-            <nav className="space-y-amazon-sm">
+    <div className="min-h-screen bg-greenland-bg-light">
+      <div className="mx-auto flex w-full max-w-7xl gap-greenland-4xl px-greenland-xl py-greenland-3xl">
+        <aside className="hidden w-56 flex-shrink-0 rounded-xl bg-greenland-secondary text-white lg:flex">
+          <div className="flex w-full flex-col gap-greenland px-greenland-xl py-greenland-3xl">
+            <nav className="space-y-greenland-sm">
               {navItems.map((item) => (
                 <Link
                   key={`${item.href}-${item.label}`}
                   href={item.href}
-                  className="flex items-center gap-amazon text-amazon-sm text-white/80 transition-colors hover:text-white"
+                  className="flex items-center gap-greenland text-greenland-sm text-white/80 transition-colors hover:text-white"
                 >
                   <item.icon className="h-4 w-4" />
                   {item.label}
@@ -155,20 +155,20 @@ export default async function AffiliateDashboardPage(props: {
               ))}
             </nav>
             {stats?.affiliateCode && (
-              <div className="mt-auto rounded-lg border border-white/10 bg-white/5 px-amazon py-amazon-sm text-amazon-xs text-white/70">
+              <div className="mt-auto rounded-lg border border-white/10 bg-white/5 px-greenland py-greenland-sm text-greenland-xs text-white/70">
                 Affiliate code: <span className="font-semibold text-white">{stats.affiliateCode}</span>
               </div>
             )}
           </div>
         </aside>
 
-        <main className="flex-1 space-y-amazon-4xl">
-          <header className="flex flex-wrap items-start justify-between gap-amazon-lg">
+        <main className="flex-1 space-y-greenland-4xl">
+          <header className="flex flex-wrap items-start justify-between gap-greenland-lg">
             <div>
-              <h1 className="text-amazon-2xl font-bold amazon-text-primary mb-amazon-sm">Affiliate Dashboard</h1>
-              <p className="amazon-text-secondary">Track your earnings and performance</p>
+              <h1 className="text-greenland-2xl font-bold greenland-text-primary mb-greenland-sm">Affiliate Dashboard</h1>
+              <p className="greenland-text-secondary">Track your earnings and performance</p>
             </div>
-            <div className="flex flex-wrap gap-amazon-sm">
+            <div className="flex flex-wrap gap-greenland-sm">
               {timeRanges.map((item) => (
                 <Button
                   key={item.value}
@@ -185,10 +185,10 @@ export default async function AffiliateDashboardPage(props: {
           </header>
 
           <section>
-            <div className="flex flex-wrap items-center justify-between gap-amazon-lg mb-amazon-xl">
+            <div className="flex flex-wrap items-center justify-between gap-greenland-lg mb-greenland-xl">
               <div>
-                <p className="text-amazon-sm uppercase tracking-wide amazon-text-secondary">All-time</p>
-                <h2 className="text-amazon-lg font-semibold amazon-text-primary">Performance overview</h2>
+                <p className="text-greenland-sm uppercase tracking-wide greenland-text-secondary">All-time</p>
+                <h2 className="text-greenland-lg font-semibold greenland-text-primary">Performance overview</h2>
               </div>
               <Button asChild variant="outline" size="sm">
                 <Link href="/account/affiliate/products">
@@ -198,19 +198,19 @@ export default async function AffiliateDashboardPage(props: {
               </Button>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-amazon-lg">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-greenland-lg">
               {statCards.map((card) => (
                 <div
                   key={card.label}
-                  className="bg-amazon-background rounded-lg p-amazon-3xl border border-amazon-border-light shadow-amazon-subtle hover:shadow-amazon transition-shadow duration-200"
+                  className="bg-greenland-background rounded-lg p-greenland-3xl border border-greenland-border-light shadow-greenland-subtle hover:shadow-greenland transition-shadow duration-200"
                 >
-                  <div className="flex items-center mb-amazon-lg">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-amazon-bg-light mr-amazon">
+                  <div className="flex items-center mb-greenland-lg">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-greenland-bg-light mr-greenland">
                       <card.icon className={`h-5 w-5 ${card.accent}`} />
                     </div>
-                    <h3 className="text-amazon-sm font-medium amazon-text-secondary">{card.label}</h3>
+                    <h3 className="text-greenland-sm font-medium greenland-text-secondary">{card.label}</h3>
                   </div>
-                  <p className={`text-amazon-2xl font-bold ${card.accent}`}>
+                  <p className={`text-greenland-2xl font-bold ${card.accent}`}>
                     {card.value}
                   </p>
                 </div>
@@ -218,11 +218,11 @@ export default async function AffiliateDashboardPage(props: {
             </div>
           </section>
 
-          <section className="bg-amazon-background rounded-lg border border-amazon-border-light shadow-amazon-subtle">
-            <div className="flex items-center justify-between px-amazon-3xl py-amazon-xl border-b border-amazon-border-light">
+          <section className="bg-greenland-background rounded-lg border border-greenland-border-light shadow-greenland-subtle">
+            <div className="flex items-center justify-between px-greenland-3xl py-greenland-xl border-b border-greenland-border-light">
               <div>
-                <h2 className="text-amazon-lg font-semibold amazon-text-primary">Recent affiliate activity</h2>
-                <p className="amazon-text-secondary text-amazon-sm">
+                <h2 className="text-greenland-lg font-semibold greenland-text-primary">Recent affiliate activity</h2>
+                <p className="greenland-text-secondary text-greenland-sm">
                   Commission details will appear here once orders are tracked.
                 </p>
               </div>
@@ -230,9 +230,9 @@ export default async function AffiliateDashboardPage(props: {
                 <Link href="/account/affiliate/dashboard">View reports</Link>
               </Button>
             </div>
-            <div className="px-amazon-3xl py-amazon-3xl">
-              <div className="overflow-hidden rounded-lg border border-amazon-border-light">
-                <div className="grid grid-cols-7 gap-amazon-sm bg-amazon-bg-light px-amazon-lg py-amazon-sm text-amazon-xs font-semibold uppercase tracking-wide amazon-text-secondary">
+            <div className="px-greenland-3xl py-greenland-3xl">
+              <div className="overflow-hidden rounded-lg border border-greenland-border-light">
+                <div className="grid grid-cols-7 gap-greenland-sm bg-greenland-bg-light px-greenland-lg py-greenland-sm text-greenland-xs font-semibold uppercase tracking-wide greenland-text-secondary">
                   <div>Reference</div>
                   <div>Order</div>
                   <div>Commission</div>
@@ -241,26 +241,26 @@ export default async function AffiliateDashboardPage(props: {
                   <div>Date</div>
                 </div>
                 {activityRows.length === 0 ? (
-                  <div className="px-amazon-lg py-amazon-3xl text-center">
-                    <Target className="h-10 w-10 text-amazon-text-muted mb-amazon mx-auto" />
-                    <p className="amazon-text-primary font-medium">No activity yet</p>
-                    <p className="amazon-text-secondary text-amazon-sm max-w-md mx-auto">
+                  <div className="px-greenland-lg py-greenland-3xl text-center">
+                    <Target className="h-10 w-10 text-greenland-text-muted mb-greenland mx-auto" />
+                    <p className="greenland-text-primary font-medium">No activity yet</p>
+                    <p className="greenland-text-secondary text-greenland-sm max-w-md mx-auto">
                       Once your links generate purchases, we will show order totals, commission rates, and payout status here.
                     </p>
                   </div>
                 ) : (
-                  <div className="divide-y divide-amazon-border-light">
+                  <div className="divide-y divide-greenland-border-light">
                     {activityRows.map((row) => (
                       <div
                         key={row.reference}
-                        className="grid grid-cols-7 gap-amazon-sm px-amazon-lg py-amazon text-amazon-sm amazon-text-primary"
+                        className="grid grid-cols-7 gap-greenland-sm px-greenland-lg py-greenland text-greenland-sm greenland-text-primary"
                       >
                         <div className="font-medium">{row.reference}</div>
                         <div>{row.orderTotal}</div>
                         <div>{row.commissionAmount}</div>
                         <div className="col-span-2">{row.productTitle}</div>
-                        <div className="text-amazon-text-secondary">{row.status}</div>
-                        <div className="text-amazon-text-secondary">{row.date}</div>
+                        <div className="text-greenland-text-secondary">{row.status}</div>
+                        <div className="text-greenland-text-secondary">{row.date}</div>
                       </div>
                     ))}
                   </div>
@@ -270,9 +270,9 @@ export default async function AffiliateDashboardPage(props: {
           </section>
 
           {totalEarnings <= 0 && pendingAmount <= 0 && paidAmount <= 0 && (
-            <Alert className="bg-amazon-bg-light border-amazon-border-light">
-              <AlertCircle className="h-4 w-4 text-amazon-link-primary" />
-              <AlertDescription className="text-amazon-text-primary">
+            <Alert className="bg-greenland-bg-light border-greenland-border-light">
+              <AlertCircle className="h-4 w-4 text-greenland-link-primary" />
+              <AlertDescription className="text-greenland-text-primary">
                 <strong>Ready to start earning?</strong> Browse our affiliate products and share your links to see your earnings grow.
               </AlertDescription>
             </Alert>
@@ -282,3 +282,4 @@ export default async function AffiliateDashboardPage(props: {
     </div>
   )
 }
+

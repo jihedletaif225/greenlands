@@ -242,7 +242,7 @@ function OrderConfirmationContent({ orderId }: { orderId: string }) {
                                                 </div>
                                                 <div className="flex justify-between text-sm">
                                                     <span className="text-muted-foreground">Shipping:</span>
-                                                    <span className={subtotal >= SHIPPING_CONFIG.FREE_SHIPPING_MIN_PRICE ? "text-green-600 font-medium" : "text-muted-foreground"}>
+                                                    <span className={subtotal >= SHIPPING_CONFIG.FREE_SHIPPING_MIN_PRICE ? "text-brand-primary font-medium" : "text-muted-foreground"}>
                                                         {subtotal >= SHIPPING_CONFIG.FREE_SHIPPING_MIN_PRICE ? "FREE" : "Calculated later"}
                                                     </span>
                                                 </div>
@@ -308,3 +308,4 @@ export default function CheckoutPaymentPage({ params }: { params: Promise<{ id: 
         </Suspense>
     );
 }
+

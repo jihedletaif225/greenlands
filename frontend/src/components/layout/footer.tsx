@@ -9,9 +9,9 @@ import { BRAND_CONFIG } from '@/lib/constants'
 export default function Footer() {
   const site = {
     name: BRAND_CONFIG.NAME,
-    copyright: `2024, ${BRAND_CONFIG.NAME}.com, Inc. or its affiliates`,
-    address: '123 Green Way, Eco City, 12345',
-    phone: '+1 (555) 123-4567',
+    copyright: `2025-2026, ${BRAND_CONFIG.NAME}.com, Inc. or its affiliates`,
+    address: 'Monastir, Tunisia',
+    phone: '+216 70 123 456',
   }
 
   const sections = [
@@ -54,34 +54,35 @@ export default function Footer() {
   ]
 
   const legalLinks = [
-    { href: '/page/conditions-of-use', label: 'Conditions of Use' },
+    { href: '/page/conditions-of-use', label: 'Conditions of Use & Sale' },
     { href: '/page/privacy-policy', label: 'Privacy Notice' },
-    { href: '/page/help', label: 'Help' },
+    { href: '/page/cookies-notice', label: 'Cookies Notice' },
+    { href: '/page/interest-based-ads', label: 'Interest-Based Ads Notice' },
   ]
 
   return (
-    <footer className='border-t border-amazon-footer-divider bg-amazon-footer-main text-amazon-footer-text'>
+    <footer className='border-t border-greenland-footer-divider bg-greenland-footer-main text-greenland-footer-text'>
       <div className='w-full'>
         <Button
           variant='ghost'
-          className='w-full rounded-none bg-amazon-footer-top py-amazon-lg text-amazon-sm text-white hover:opacity-90'
+          className='w-full rounded-none bg-greenland-footer-top py-greenland-lg text-greenland-sm text-white hover:opacity-90'
           onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
         >
           <ChevronUp className='mr-2 h-4 w-4' /> Back to top
         </Button>
 
-        <div className='mx-auto grid max-w-7xl grid-cols-1 gap-amazon-4xl px-amazon-xl py-amazon-4xl sm:grid-cols-2 lg:grid-cols-4'>
+        <div className='mx-auto grid max-w-7xl grid-cols-1 gap-greenland-4xl px-greenland-xl py-greenland-4xl sm:grid-cols-2 lg:grid-cols-4'>
           {sections.map((section) => (
             <div key={section.title}>
-              <h3 className='mb-amazon text-amazon-sm font-semibold tracking-wide text-white'>
+              <h3 className='mb-greenland text-greenland-sm font-semibold tracking-wide text-white'>
                 {section.title}
               </h3>
-              <ul className='space-y-amazon-sm'>
+              <ul className='space-y-greenland-sm'>
                 {section.links.map((link) => (
                   <li key={link.href}>
                     <Link
                       href={link.href}
-                      className='text-amazon-sm text-amazon-footer-link transition-colors hover:text-amazon-footer-link-hover'
+                      className='text-greenland-sm text-greenland-footer-link transition-colors hover:text-greenland-footer-link-hover'
                     >
                       {link.label}
                     </Link>
@@ -92,8 +93,8 @@ export default function Footer() {
           ))}
         </div>
 
-        <div className='border-t border-amazon-footer-divider bg-amazon-footer-main'>
-          <div className='mx-auto flex max-w-7xl flex-col items-center gap-amazon-lg px-amazon-xl py-amazon-3xl'>
+        <div className='border-t border-greenland-footer-divider bg-greenland-footer-main'>
+          <div className='mx-auto flex max-w-7xl flex-col items-center gap-greenland-lg px-greenland-xl py-greenland-3xl'>
             <div className='flex flex-wrap items-center justify-center gap-3'>
               <Image
                 src={BRAND_CONFIG.LOGO}
@@ -102,29 +103,29 @@ export default function Footer() {
                 height={48}
                 className='h-12 w-auto'
               />
-              <span className='text-amazon-base font-medium text-white'>{site.name}</span>
+              <span className='text-greenland-base font-medium text-white'>{site.name}</span>
             </div>
           </div>
         </div>
       </div>
 
-      <div className='border-t border-amazon-footer-divider bg-amazon-footer-bottom px-amazon-xl py-amazon-xl'>
-        <div className='mx-auto flex max-w-7xl flex-col items-center gap-amazon text-amazon-sm'>
-          <div className='flex flex-wrap justify-center gap-amazon text-amazon-footer-link'>
+      <div className='border-t border-greenland-footer-divider bg-greenland-footer-bottom px-greenland-xl py-greenland-3xl'>
+        <div className='mx-auto flex max-w-7xl flex-col items-center gap-greenland-lg text-greenland-sm'>
+          <div className='flex flex-wrap justify-center gap-greenland-xl text-greenland-footer-link'>
             {legalLinks.map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
-                className='transition-colors hover:text-amazon-footer-link-hover'
+                className='transition-colors hover:text-white hover:underline'
               >
                 {link.label}
               </Link>
             ))}
           </div>
-          <div className='text-center text-amazon-sm text-amazon-footer-text'>
-            <p>(c) {site.copyright}</p>
+          <div className='text-center text-greenland-sm text-greenland-footer-text mt-greenland-sm'>
+            <p className="text-greenland-footer-text">© {site.copyright}</p>
           </div>
-          <div className='text-center text-amazon-xs text-amazon-footer-text'>
+          <div className='text-center text-greenland-xs text-greenland-footer-text opacity-80'>
             {site.address} | {site.phone}
           </div>
         </div>

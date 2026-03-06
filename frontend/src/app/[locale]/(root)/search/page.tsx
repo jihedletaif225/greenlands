@@ -154,7 +154,7 @@ export default async function SearchPage({
     <div className="container mx-auto px-4 py-4">
       <div className='my-2 bg-card md:border-b py-1.5 px-4'>
         <div className='flex flex-col md:flex-row md:items-center md:justify-between gap-2'>
-          <div className='flex-1 amazon-text-secondary amazon-results-text'>
+          <div className='flex-1 greenland-text-secondary greenland-results-text'>
             {data.count === 0
               ? t('Search.No')
               : `${((Number(page) - 1) * 20) + 1} -${Math.min(Number(page) * 20, data.count)} ${t('Search.of')} ${data.count
@@ -182,11 +182,11 @@ export default async function SearchPage({
               rating !== 'all' ||
               price !== 'all' ? (
               <Button variant={'link'} asChild>
-                <Link href='/search' className="amazon-link">{t('Search.Clear')}</Link>
+                <Link href='/search' className="greenland-link">{t('Search.Clear')}</Link>
               </Button>
             ) : null}
           </div>
-          <div className='flex items-center justify-end amazon-sort-container'>
+          <div className='flex items-center justify-end greenland-sort-container'>
             <ProductSortSelector
               sortOrders={sortOrders}
               sort={sort}
@@ -199,11 +199,11 @@ export default async function SearchPage({
         <CollapsibleOnMobile title={t('Search.Filters')}>
           <div className='space-y-4 p-4'>
             <div>
-              <div className='font-bold amazon-text-primary p-2'>{t('Search.Department')}</div>
+              <div className='font-bold greenland-text-primary p-2'>{t('Search.Department')}</div>
               <ul className='space-y-1'>
                 <li>
                   <Link
-                    className={`amazon-filter-link ${('all' === category || '' === category) && 'active'
+                    className={`greenland-filter-link ${('all' === category || '' === category) && 'active'
                       } `}
                     href={getFilterUrl({ category: 'all', params })}
                   >
@@ -213,7 +213,7 @@ export default async function SearchPage({
                 {categories.map((c) => (
                   <li key={c.slug}>
                     <Link
-                      className={`amazon-filter-link ${c.slug === category && 'active'} `}
+                      className={`greenland-filter-link ${c.slug === category && 'active'} `}
                       href={getFilterUrl({ category: c.slug, params })}
                     >
                       {c.name}
@@ -224,11 +224,11 @@ export default async function SearchPage({
             </div>
             <PriceFilters currentPrice={price} params={params} />
             <div>
-              <div className='font-bold amazon-text-primary p-2'>{t('Search.Tag')}</div>
+              <div className='font-bold greenland-text-primary p-2'>{t('Search.Tag')}</div>
               <ul className='space-y-1'>
                 <li>
                   <Link
-                    className={`amazon-filter-link ${('all' === tag || '' === tag) && 'active'
+                    className={`greenland-filter-link ${('all' === tag || '' === tag) && 'active'
                       } `}
                     href={getFilterUrl({ tag: 'all', params })}
                   >
@@ -238,7 +238,7 @@ export default async function SearchPage({
                 {tags.map((t: string) => (
                   <li key={t}>
                     <Link
-                      className={`amazon-filter-link ${toSlug(t) === tag && 'active'} `}
+                      className={`greenland-filter-link ${toSlug(t) === tag && 'active'} `}
                       href={getFilterUrl({ tag: t, params })}
                     >
                       {t}
@@ -252,15 +252,15 @@ export default async function SearchPage({
 
         <div className='md:col-span-4 space-y-4 p-4'>
           <div className="p-4">
-            <div className='font-bold text-xl amazon-text-primary'>{t('Search.Results')}</div>
-            <div className="amazon-text-secondary">
+            <div className='font-bold text-xl greenland-text-primary'>{t('Search.Results')}</div>
+            <div className="greenland-text-secondary">
               {t('Search.Check each product page for other buying options')}
             </div>
           </div>
 
-          <div className='amazon-grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4'>
+          <div className='greenland-grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4'>
             {data.results.length === 0 && (
-              <div className="amazon-text-primary col-span-full text-center py-8">{t('Search.No product found')}</div>
+              <div className="greenland-text-primary col-span-full text-center py-8">{t('Search.No product found')}</div>
             )}
             {data.results.map((product: Product) => (
               <ProductCard key={product.id} product={product} variant="search" />

@@ -28,7 +28,7 @@ export default async function Header() {
   }
 
   return (
-    <header className='bg-amazon-primary text-white'>
+    <header className='bg-greenland-primary text-white'>
       {/* Main Navigation Bar */}
       <div className='px-4 py-2 sm:px-6'>
         <div className='max-w-full mx-auto flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-6'>
@@ -72,7 +72,7 @@ export default async function Header() {
       </div>
 
       {/* Secondary Navigation Bar */}
-      <div className='bg-amazon-secondary px-6 py-1'>
+      <div className='bg-greenland-secondary px-6 py-1'>
         <div className='max-w-full mx-auto flex items-center gap-1'>
           <Sidebar categories={categories.map(c => ({ name: c.name, slug: c.slug }))} />
           <div className='flex items-center gap-1 overflow-x-auto scrollbar-hide'>
@@ -80,7 +80,7 @@ export default async function Header() {
               <Link
                 href={menu.href}
                 key={menu.href}
-                className='whitespace-nowrap px-3 py-2 text-sm hover:text-amazon-green rounded transition-colors'
+                className='whitespace-nowrap px-3 py-2 text-sm hover:text-brand-primary rounded transition-colors'
               >
                 {t(menu.id)}
               </Link>

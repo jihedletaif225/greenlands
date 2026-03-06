@@ -13,7 +13,7 @@ export default function SignInHelpPage() {
       <div className="max-w-3xl mx-auto">
         {/* Header */}
         <div className="text-center mb-8">
-          <Link href="/sign-in" className="inline-flex items-center text-green-600 hover:text-green-500 mb-4">
+          <Link href="/sign-in" className="inline-flex items-center text-brand-primary hover:text-brand-secondary mb-4">
             <ArrowLeft className="h-4 w-4 mr-2" />
             Back to Sign In
           </Link>
@@ -28,7 +28,7 @@ export default function SignInHelpPage() {
             {/* Common Issues */}
             <div className="mb-8">
               <h2 className="text-xl font-semibold text-gray-900 mb-4 flex items-center">
-                <HelpCircle className="h-5 w-5 mr-2 text-green-600" />
+                <HelpCircle className="h-5 w-5 mr-2 text-brand-primary" />
                 Common Sign In Issues
               </h2>
               
@@ -194,7 +194,7 @@ export default function SignInHelpPage() {
             href="/sign-in"
             className="bg-white p-6 rounded-lg shadow hover:shadow-md transition-shadow text-center"
           >
-            <div className="text-green-600 mb-2">
+            <div className="text-brand-primary mb-2">
               <CheckCircle className="h-8 w-8 mx-auto" />
             </div>
             <h3 className="font-medium text-gray-900">Try Signing In Again</h3>

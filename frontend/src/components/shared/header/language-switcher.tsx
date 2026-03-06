@@ -158,8 +158,8 @@ export default function LanguageSwitcher({ onClose }: LanguageSwitcherProps) {
         <span className="text-xs font-medium">{currentLanguageData?.code.toUpperCase()}</span>
       </DropdownMenuTrigger>
 
-      <DropdownMenuContent className="w-60 shadow-amazon border border-amazon-border-light bg-amazon-background z-50">
-        <DropdownMenuLabel className="text-sm font-bold text-amazon-text-primary px-2 py-1">Language</DropdownMenuLabel>
+      <DropdownMenuContent className="w-60 shadow-greenland border border-greenland-border-light bg-greenland-background z-50">
+        <DropdownMenuLabel className="text-sm font-bold text-greenland-text-primary px-2 py-1">Language</DropdownMenuLabel>
         {languages.map((language) => (
           <DropdownMenuItem
             key={language.code}
@@ -168,7 +168,7 @@ export default function LanguageSwitcher({ onClose }: LanguageSwitcherProps) {
             <Link
               href={pathname}
               locale={language.code}
-              className="hover:bg-amazon-bg-light px-2 py-1 cursor-pointer flex justify-between items-center w-full transition-colors"
+              className="hover:bg-greenland-bg-light px-2 py-1 cursor-pointer flex justify-between items-center w-full transition-colors"
               onClick={handleLanguageClick}
             >
               <div className="flex items-center gap-2 text-sm">
@@ -182,7 +182,7 @@ export default function LanguageSwitcher({ onClose }: LanguageSwitcherProps) {
                 <span>{language.name}</span>
               </div>
               {currentLocale === language.code && (
-                <span className="text-xs text-amazon-text-muted">●</span>
+                <span className="text-xs text-greenland-text-muted">●</span>
               )}
             </Link>
           </DropdownMenuItem>
@@ -195,14 +195,14 @@ export default function LanguageSwitcher({ onClose }: LanguageSwitcherProps) {
           <DropdownMenuItem
             key={currency.code}
             onClick={() => setCurrency(currency.code)}
-            className="hover:bg-amazon-bg-light px-2 py-1 cursor-pointer flex justify-between items-center w-full transition-colors"
+            className="hover:bg-greenland-bg-light px-2 py-1 cursor-pointer flex justify-between items-center w-full transition-colors"
           >
-            <div className="flex items-center gap-2 text-sm text-amazon-text-primary">
-              <span className="text-base text-amazon-text-primary">{currency.symbol}</span>
+            <div className="flex items-center gap-2 text-sm text-greenland-text-primary">
+              <span className="text-base text-greenland-text-primary">{currency.symbol}</span>
               <span>{currency.code} - {currency.name}</span>
             </div>
             {currentCurrency === currency.code && (
-              <span className="text-xs text-amazon-text-muted">●</span>
+              <span className="text-xs text-greenland-text-muted">●</span>
             )}
           </DropdownMenuItem>
         ))}

@@ -122,8 +122,8 @@ export default async function ProductDetails({
 
                 <h1 className='font-bold text-lg lg:text-xl'>{product.title}</h1>
                 <div className="flex items-center gap-2">
-                  <Rating rating={4.5} count={12} colorClass="text-amazon-star fill-amazon-star" />
-                  <a href="#reviews" className="text-sm text-amazon-link hover:underline hover:text-brand-primary">
+                  <Rating rating={4.5} count={12} colorClass="text-greenland-star fill-greenland-star" />
+                  <a href="#reviews" className="text-sm text-greenland-link hover:underline hover:text-brand-primary">
                     12 ratings
                   </a>
                 </div>
@@ -184,11 +184,11 @@ export default async function ProductDetails({
                   {/* Only show stock status if stock is defined */}
                   {typeof product.stock === 'number' && (
                     product.stock > 0 ? (
-                      <div className='amazon-product-stock-in text-xl'>
+                      <div className='greenland-product-stock-in text-xl'>
                         {t('Product.In Stock')}
                       </div>
                     ) : (
-                      <div className='amazon-product-stock-out text-xl'>
+                      <div className='greenland-product-stock-out text-xl'>
                         {t('Product.Out of Stock')}
                       </div>
                     )
