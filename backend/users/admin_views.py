@@ -61,11 +61,16 @@ def upload_db_backup(request):
                     destination.write(chunk)
             
             try:
-                # Run loaddata on the temp file
-                call_command('loaddata', temp_path)
-                messages.success(request, "Database restored successfully! Records updated/added.")
+                # Use custom restore command that handles conflicts
+                # --skip-existing will skip records that already exist
+                call_command('restore_backup', temp_path, skip_existing=True)
+                messages.success(
+                    request, 
+                    "Database restore completed! New records were added, existing records were skipped."
+                )
             except Exception as e:
-                messages.error(request, f"Error restoring database: {str(e)}")
+                error_msg = str(e)
+                messages.error(request, f"Error restoring database: {error_msg}")
             finally:
                 # Cleanup
                 if os.path.exists(temp_path):
