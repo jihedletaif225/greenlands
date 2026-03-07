@@ -63,6 +63,10 @@ export const BRAND_CONFIG = {
   LOGO: '/icons/logo-white.svg',
   LOGO_WHITE: '/icons/logo-white.svg',
   LOGO_BLACK: '/icons/logo-black.svg',
+
+  // LOGO: '/icons/greenlands-logo_2.png',
+  // LOGO_WHITE: '/icons/greenlands-logo_2.png',
+  // LOGO_BLACK: '/icons/greenlands-logo_2.svg',
   // Colors are defined in globals.css under the :root selector.
   // These constants are kept for referencing the variables directly in JS.
   PRIMARY_COLOR: 'var(--brand-primary)',
