@@ -144,9 +144,9 @@ module.exports = {
         'sans': ['"greenland Ember"', 'Arial', 'sans-serif'],
       },
       boxShadow: {
-        'greenland': '0px 2px 5px rgba(15, 17, 17, 0.15)',        // --greenland-shadow
-        'greenland-hover': '0px 0px 14px rgba(15, 17, 17, 0.5)',  // --greenland-shadow-hover
-        'greenland-subtle': '0px 2px 8px rgba(15, 17, 17, 0.08)', // --greenland-shadow-subtle
+        'greenland': 'var(--greenland-shadow)',
+        'greenland-hover': 'var(--greenland-shadow-hover)',
+        'greenland-subtle': 'var(--greenland-shadow-subtle)',
       },
       borderRadius: {
         lg: 'var(--radius)',

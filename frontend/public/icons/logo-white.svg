@@ -1,21 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
-  <!-- Black version for light backgrounds -->
-  <defs>
-    <linearGradient id="leafGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" style="stop-color:#1f2937;stop-opacity:1" />
-      <stop offset="100%" style="stop-color:#374151;stop-opacity:1" />
-    </linearGradient>
-  </defs>
-  
-  <!-- Leaf shape -->
-  <path d="M30 50 Q35 30, 50 35 Q65 30, 70 50 Q65 70, 50 65 Q35 70, 30 50 Z" 
-        fill="url(#leafGradient)" stroke="#1f2937" stroke-width="1"/>
-  
-  <!-- Leaf vein -->
-  <path d="M40 45 Q50 40, 60 45 M45 50 Q50 48, 55 50 M42 55 Q50 52, 58 55" 
-        stroke="#4b5563" stroke-width="1.5" fill="none" stroke-linecap="round"/>
-  
-  <!-- Letter G -->
-  <text x="50" y="80" font-family="Arial, sans-serif" font-size="20" font-weight="bold" 
-        text-anchor="middle" fill="#1f2937">G</text>
+<svg width="420" height="120" viewBox="0 0 420 120" xmlns="http://www.w3.org/2000/svg">
+  <text x="40" y="65" font-family="Poppins, Montserrat, Arial, sans-serif" font-size="42" font-weight="600" fill="#f8fafc" letter-spacing="1">
+        Green
+  </text>
+
+  <text x="165" y="65" font-family="Poppins, Montserrat, Arial, sans-serif" font-size="42" font-weight="600" fill="#22c55e" letter-spacing="1">
+        Lands
+  </text>
+
+  <path d="M170 80 Q260 105 350 85" stroke="#22c55e" stroke-width="4" fill="none" stroke-linecap="round"></path>
+
+  <polygon points="350,85 342,80 342,90" fill="#22c55e"></polygon>
 </svg>

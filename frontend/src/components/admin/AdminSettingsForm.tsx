@@ -196,7 +196,7 @@ export default function AdminSettingsForm() {
                         description="This logo appears on dark backgrounds."
                         type="logo-white"
                         accept=".svg,.png,.jpg"
-                        currentPreview="/icons/logo-white.svg"
+                        currentPreview="/icons/logo-white.png"
                     />
                 </div>
 

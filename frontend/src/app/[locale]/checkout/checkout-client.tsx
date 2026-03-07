@@ -21,11 +21,11 @@ import OrderSummary from './order-summary';
 import CheckoutForm from './checkout-form';
 import dynamic from 'next/dynamic';
 
-// Lazy load heavy components
-// const PaymentForm = dynamic(() => import('./payment-form'), {
-//   loading: () => <div>Loading payment form...</div>,
-//   ssr: false
-// });
+// validation
+import { useForm, FormProvider } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { CheckoutFormSchema } from '@/lib/validator';
+import * as z from 'zod';
 
 // --- Constants ---
 const PLACEHOLDER_IMAGE_PATH = '/images/placeholder.png';
@@ -59,18 +59,26 @@ export default function CheckoutClient() {
     }, [items]);
 
     // --- State ---
-    const [fullName, setFullName] = useState('');
-    const [street, setStreet] = useState('');
-    const [city, setCity] = useState('');
-    const [province, setProvince] = useState('');
-    const [country, setCountry] = useState('');
-    const [postalCode, setPostalCode] = useState('');
-    const [phoneNumber, setPhoneNumber] = useState<string | undefined>('');
-    const [useShippingForBilling, setUseShippingForBilling] = useState(true);
-    const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('COD');
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [isClient, setIsClient] = useState(false);
+
+    const form = useForm<z.infer<typeof CheckoutFormSchema>>({
+        resolver: zodResolver(CheckoutFormSchema),
+        defaultValues: {
+            fullName: '',
+            street: '',
+            city: '',
+            province: '',
+            country: 'Tunisia',
+            postalCode: '',
+            phoneNumber: '',
+            useShippingForBilling: true,
+            paymentMethod: 'COD',
+        }
+    });
+
+    const paymentMethod = form.watch('paymentMethod') as PaymentMethod;
 
     // --- Effects ---
     useEffect(() => {
@@ -98,47 +106,10 @@ export default function CheckoutClient() {
         isClient, isLoadingAuth, isAuthenticated, items, router, isLoading
     ]);
 
-    // --- Helper function to build address string ---
-    const buildAddressString = useMemo(() => {
-        const parts = [street, city, province, postalCode, country].filter(Boolean);
-        return parts.join(', ');
-    }, [street, city, province, postalCode, country]);
-
     // --- Callbacks ---
-    const handlePlaceOrder = useCallback(async (event: React.FormEvent<HTMLFormElement>) => {
-        event.preventDefault();
+    const onSubmit = useCallback(async (data: z.infer<typeof CheckoutFormSchema>) => {
         setError(null);
 
-        // --- Frontend Validation ---
-        if (!fullName.trim()) {
-            setError('Full name is required.');
-            return;
-        }
-        if (!street.trim()) {
-            setError('Street address is required.');
-            return;
-        }
-        if (!city.trim()) {
-            setError('City is required.');
-            return;
-        }
-        if (!province.trim()) {
-            setError('Province/State is required.');
-            return;
-        }
-        if (!country.trim()) {
-            setError('Country is required.');
-            return;
-        }
-        if (!postalCode.trim()) {
-            setError('Postal code is required.');
-            return;
-        }
-        if (!phoneNumber || phoneNumber.length !== 12) {
-            setError('A valid 8-digit phone number is required.');
-            return;
-        }
-        
         if (items.length === 0) {
             setError('Your cart is empty.');
             router.push('/cart');
@@ -158,8 +129,9 @@ export default function CheckoutClient() {
         setIsLoading(true);
 
         // --- Prepare API Payload ---
-        const shippingAddress = buildAddressString;
-        const billingAddress = useShippingForBilling ? shippingAddress : shippingAddress;
+        const parts = [data.street, data.city, data.province, data.postalCode, data.country].filter(Boolean);
+        const shippingAddress = parts.join(', ');
+        const billingAddress = data.useShippingForBilling ? shippingAddress : shippingAddress;
 
         const orderPayload: OrderCreatePayload = {
             items: items.map(item => ({
@@ -168,8 +140,8 @@ export default function CheckoutClient() {
             })),
             shippingAddress: shippingAddress,
             billingAddress: billingAddress,
-            paymentMethod: paymentMethod,
-            phoneNumber: phoneNumber, 
+            paymentMethod: data.paymentMethod as PaymentMethod,
+            phoneNumber: data.phoneNumber,
         };
 
         console.log("Sending order payload:", JSON.stringify(orderPayload, null, 2));
@@ -182,10 +154,10 @@ export default function CheckoutClient() {
             if (response.status === 201 && response.data?.orderId) {
                 const orderId = response.data.orderId;
 
-                if (paymentMethod === 'STRIPE' && response.data.stripeCheckoutUrl) {
+                if (data.paymentMethod === 'STRIPE' && response.data.stripeCheckoutUrl) {
                     clearCart();
                     window.location.href = response.data.stripeCheckoutUrl;
-                } else if (paymentMethod === 'COD') {
+                } else if (data.paymentMethod === 'COD') {
                     console.log(`COD Order ${orderId} created successfully.`);
                     clearCart();
                     router.push(`/checkout/${orderId}`);
@@ -201,31 +173,8 @@ export default function CheckoutClient() {
             }
         } catch (err: any) {
             console.error("Order creation failed:", err);
-            console.error("Raw error response data:", JSON.stringify(err.response?.data, null, 2));
+            let errorMessage = err.message || "An unexpected error occurred.";
 
-            let errorMessage = 'An unexpected error occurred while placing your order.';
-            if (err.response?.data) {
-                const responseData = err.response.data;
-                if (responseData.detail) {
-                     errorMessage = responseData.detail;
-                }
-                else if (responseData.phone_number && Array.isArray(responseData.phone_number) && responseData.phone_number.length > 0) {
-                    errorMessage = `Phone Number: ${responseData.phone_number[0]}`;
-               }
-                 else if (typeof responseData === 'string') {
-                    errorMessage = responseData;
-                } else if (typeof responseData === 'object') {
-                    const firstErrorKey = Object.keys(responseData)[0];
-                    if (firstErrorKey && Array.isArray(responseData[firstErrorKey]) && responseData[firstErrorKey].length > 0) {
-                        const formattedKey = firstErrorKey.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
-                        errorMessage = `${formattedKey}: ${responseData[firstErrorKey][0]}`;
-                    } else {
-                         errorMessage = `An error occurred: ${JSON.stringify(responseData ?? '').substring(0, 150)}`;
-                    }
-                }
-            } else if (err.message) {
-                errorMessage = err.message;
-            }
             if (err.response?.status === 401 || err.response?.status === 403) {
                 errorMessage = "Authentication failed. Please log in again.";
             }
@@ -234,8 +183,7 @@ export default function CheckoutClient() {
             setIsLoading(false);
         }
     }, [
-        items, fullName, street, city, province, country, postalCode, useShippingForBilling,
-        paymentMethod, router, clearCart, hasStockIssue, phoneNumber, buildAddressString
+        items, router, clearCart, hasStockIssue
     ]);
 
     // --- Render Logic ---
@@ -244,18 +192,18 @@ export default function CheckoutClient() {
     }
 
     if (!isAuthenticated) {
-         return <GlobalLoadingSpinner />;
+        return <GlobalLoadingSpinner />;
     }
 
     if (items.length === 0) {
-         return (
-             <div className="min-h-screen bg-background flex items-center justify-center">
-                 <div className="text-center">
-                     <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
-                     <p className="text-xl text-foreground">Your cart is empty. Redirecting...</p>
-                 </div>
-             </div>
-         );
+        return (
+            <div className="min-h-screen bg-background flex items-center justify-center">
+                <div className="text-center">
+                    <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
+                    <p className="text-xl text-foreground">Your cart is empty. Redirecting...</p>
+                </div>
+            </div>
+        );
     }
 
     return (
@@ -269,7 +217,7 @@ export default function CheckoutClient() {
                     </Alert>
                 </div>
             )}
-            
+
             {error && error.toLowerCase().includes('stock') && (
                 <div className="mb-6 max-w-4xl mx-auto">
                     <Alert>
@@ -284,45 +232,23 @@ export default function CheckoutClient() {
                 </div>
             )}
 
-            <form onSubmit={handlePlaceOrder} className="grid grid-cols-1 lg:grid-cols-3 gap-8 max-w-7xl mx-auto">
-               
-            <CheckoutForm 
-                formState={{ 
-                fullName, 
-                street, 
-                city, 
-                province, 
-                country, 
-                postalCode, 
-                phoneNumber: phoneNumber ?? '',
-                useShippingForBilling,
-                paymentMethod
-                }}
-                setFormState={{
-                setFullName,
-                setStreet,
-                setCity,
-                setProvince,
-                setCountry,
-                setPostalCode,
-                setPhoneNumber,
-                setUseShippingForBilling,
-                setPaymentMethod
-                }}
-                isLoading={isLoading}
-            />
+            <FormProvider {...form}>
+                <form onSubmit={form.handleSubmit(onSubmit)} className="grid grid-cols-1 lg:grid-cols-3 gap-8 max-w-7xl mx-auto">
 
-                {/* Order Summary Sidebar */}
-                <OrderSummary
-                    items={items}
-                    totalPrice={totalPrice}
-                    formatCurrency={formatCurrency}
-                    hasStockIssue={hasStockIssue}
-                    isLoading={isLoading}
-                    paymentMethod={paymentMethod}
-                    error={error}
-                />
-            </form>
+                    <CheckoutForm isLoading={isLoading} />
+
+                    {/* Order Summary Sidebar */}
+                    <OrderSummary
+                        items={items}
+                        totalPrice={totalPrice}
+                        formatCurrency={formatCurrency}
+                        hasStockIssue={hasStockIssue}
+                        isLoading={isLoading}
+                        paymentMethod={paymentMethod}
+                        error={error}
+                    />
+                </form>
+            </FormProvider>
         </>
     );
 }

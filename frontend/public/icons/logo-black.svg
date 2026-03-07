@@ -1,21 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
-  <!-- Black version for light backgrounds -->
-  <defs>
-    <linearGradient id="leafGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" style="stop-color:#1f2937;stop-opacity:1" />
-      <stop offset="100%" style="stop-color:#374151;stop-opacity:1" />
-    </linearGradient>
-  </defs>
+<svg width="320" height="52" viewBox="0 0 320 52" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Brand Name: GreenLands (Black/Green version) -->
+  <text x="0" y="38" font-family="Arial, sans-serif" font-weight="900" font-size="36" fill="#131921">Green</text>
+  <text x="106" y="38" font-family="Arial, sans-serif" font-weight="900" font-size="36" fill="#0b7b3c">Lands</text>
   
-  <!-- Leaf shape -->
-  <path d="M30 50 Q35 30, 50 35 Q65 30, 70 50 Q65 70, 50 65 Q35 70, 30 50 Z" 
-        fill="url(#leafGradient)" stroke="#1f2937" stroke-width="1"/>
+  <!-- Marketplace Arc (Smile) -->
+  <path d="M110 44C140 49 190 49 220 44" stroke="#0b7b3c" stroke-width="4" stroke-linecap="round"/>
   
-  <!-- Leaf vein -->
-  <path d="M40 45 Q50 40, 60 45 M45 50 Q50 48, 55 50 M42 55 Q50 52, 58 55" 
-        stroke="#4b5563" stroke-width="1.5" fill="none" stroke-linecap="round"/>
-  
-  <!-- Letter G -->
-  <text x="50" y="80" font-family="Arial, sans-serif" font-size="20" font-weight="bold" 
-        text-anchor="middle" fill="#1f2937">G</text>
+  <!-- Leaf detail at the end of the arc -->
+  <path d="M220 44C223 42 227 40 230 38C227 42 225 46 223 49C222 47 221 45 220 44Z" fill="#0b7b3c"/>
 </svg>

@@ -16,10 +16,14 @@ export default async function Search() {
   const t = await getTranslations()
 
   return (
-    <form action='/search' method='GET' className='flex items-center w-full max-w-3xl'>
+    <form
+      action='/search'
+      method='GET'
+      className='flex h-10 w-full items-stretch rounded-md border border-transparent shadow-sm focus-within:border-brand-primary/70 focus-within:ring-2 focus-within:ring-brand-primary/30'
+    >
       {/* Category Selector */}
       <Select name='category'>
-        <SelectTrigger className='w-auto min-w-[100px] h-10 bg-greenland-background hover:bg-greenland-bg-light border-greenland-border-light hover:border-greenland-border-hover text-greenland-text-primary rounded-l-md rounded-r-none border-r-0 focus:ring-2 focus:ring-brand-primary focus:border-brand-primary rtl:rounded-r-md rtl:rounded-l-none rtl:border-l-0 rtl:border-r'>
+        <SelectTrigger className='h-full w-auto min-w-[100px] rounded-l-md rounded-r-none border-r-0 border-greenland-border-light bg-greenland-background text-greenland-text-primary hover:bg-greenland-bg-light hover:border-greenland-border-hover focus:ring-0 focus:border-greenland-border-light rtl:rounded-r-md rtl:rounded-l-none rtl:border-l-0 rtl:border-r'>
           <SelectValue placeholder={t('Header.All')} />
         </SelectTrigger>
         <SelectContent position='popper'>
@@ -34,7 +38,7 @@ export default async function Search() {
 
       {/* Search Input */}
       <Input
-        className='flex-1 h-10 bg-greenland-background border-greenland-border-light text-greenland-text-primary rounded-none border-l-0 border-r-0 focus:ring-2 focus:ring-brand-primary focus:border-brand-primary focus:z-10'
+        className='h-full flex-1 rounded-none border-x-0 border-greenland-border-light bg-greenland-background text-greenland-text-primary focus-visible:ring-0'
         placeholder={BRAND.SEARCH_PLACEHOLDER}
         name='q'
         type='search'
@@ -44,9 +48,9 @@ export default async function Search() {
       {/* Search Button */}
       <button
         type='submit'
-        className='h-10 px-4 bg-brand-primary hover:bg-brand-secondary text-brand-primary-foreground rounded-r-md border border-brand-primary focus:ring-2 focus:ring-brand-primary focus:outline-none transition-colors rtl:rounded-l-md rtl:rounded-r-none'
+        className='h-full rounded-r-md border border-brand-primary bg-brand-primary px-4 text-brand-primary-foreground transition-colors hover:bg-brand-secondary focus:outline-none focus-visible:ring-0 rtl:rounded-l-md rtl:rounded-r-none'
       >
-        <SearchIcon className='w-5 h-5 text-brand-primary-foreground' />
+        <SearchIcon className='h-5 w-5 text-brand-primary-foreground' />
       </button>
     </form>
   )

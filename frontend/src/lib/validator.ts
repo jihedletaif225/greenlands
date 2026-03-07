@@ -90,6 +90,18 @@ export const ShippingAddressSchema = z.object({
   country: z.string().min(1, 'Country is required'),
 })
 
+export const CheckoutFormSchema = z.object({
+  fullName: z.string().min(1, 'Full name is required'),
+  street: z.string().min(1, 'Street address is required'),
+  city: z.string().min(1, 'City is required'),
+  province: z.string().min(1, 'Province is required'),
+  country: z.string().min(1, 'Country is required'),
+  postalCode: z.string().min(1, 'Postal code is required'),
+  phoneNumber: z.string().length(12, 'A valid 8-digit phone number is required'),
+  useShippingForBilling: z.boolean(),
+  paymentMethod: z.string().min(1, 'Payment method is required'),
+})
+
 // Order
 export const OrderInputSchema = z.object({
   user: z.union([

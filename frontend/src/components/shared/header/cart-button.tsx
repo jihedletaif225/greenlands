@@ -21,7 +21,7 @@ export default function CartButton({ onClose }: CartButtonProps) {
   }
 
   return (
-    <Link href='/cart' className='header-button flex items-center gap-1' onClick={handleClick}>
+    <Link href='/cart' className='header-button flex h-10 items-center gap-1 px-2' onClick={handleClick}>
       <div className='relative'>
         <ShoppingCartIcon className='h-6 w-6' />
         {isMounted && cartItemsCount > 0 && (
@@ -30,8 +30,8 @@ export default function CartButton({ onClose }: CartButtonProps) {
           </span>
         )}
       </div>
-      <div className='flex flex-col text-xs'>
-        <span className='text-xs leading-tight'>{t('Header.Cart')}</span>
+      <div className='flex flex-col text-sm'>
+        <span className='text-sm leading-none'>{t('Header.Cart')}</span>
       </div>
     </Link>
   )

@@ -1,31 +1,35 @@
-@tailwind base;
+﻿@tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
   :root {
-    /* Shadcn/Standard Base Colors */
-    --background: 0 0% 100%;
-    --foreground: 240 10% 3.9%;
+    /* Shadcn/Standard Base Colors (Apple/Stripe Inspired Neutrals) */
+    --background: 0 0% 99.5%;
+    /* Off-white for less eye strain */
+    --foreground: 222.2 84% 4.9%;
+    /* Slate 900 */
     --card: 0 0% 100%;
-    --card-foreground: 240 10% 3.9%;
+    --card-foreground: 222.2 84% 4.9%;
     --popover: 0 0% 100%;
-    --popover-foreground: 240 10% 3.9%;
-    --primary: 146 84% 26%;
-    /* Synchronized with #0b7b3c */
+    --popover-foreground: 222.2 84% 4.9%;
+    --primary: 158 100% 29%;
+    /* Modern, vibrant Emerald / Stripe Green */
     --primary-foreground: 0 0% 100%;
-    --secondary: 240 4.8% 95.9%;
-    --secondary-foreground: 240 5.9% 10%;
-    --muted: 240 4.8% 95.9%;
-    --muted-foreground: 240 3.8% 46.1%;
-    --accent: 240 4.8% 95.9%;
-    --accent-foreground: 240 5.9% 10%;
+    --secondary: 210 40% 96.1%;
+    /* Crisp light gray/blue */
+    --secondary-foreground: 222.2 47.4% 11.2%;
+    --muted: 210 40% 96.1%;
+    --muted-foreground: 215.4 16.3% 46.9%;
+    --accent: 210 40% 96.1%;
+    --accent-foreground: 222.2 47.4% 11.2%;
     --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 240 5.9% 90%;
-    --input: 240 5.9% 90%;
-    --ring: 146 84% 26%;
-    --radius: 0.5rem;
+    --destructive-foreground: 210 40% 98%;
+    --border: 214.3 31.8% 91.4%;
+    --input: 214.3 31.8% 91.4%;
+    --ring: 158 100% 29%;
+    --radius: 0.75rem;
+    /* Smoother, Apple-like rounded corners */
     --chart-1: 12 76% 61%;
     --chart-2: 173 58% 39%;
     --chart-3: 197 37% 24%;
@@ -55,8 +59,8 @@
     --greenland-font-weight-normal: 400;
     --greenland-font-weight-bold: 700;
 
-    --greenland-primary: #0f1111;
-    --greenland-secondary: #232f3e;
+    --greenland-primary: #131921;
+    --greenland-secondary: #222e3d;
     --greenland-green: var(--brand-primary);
     --greenland-red: #cc0c39;
     --greenland-orange: #ff6200;
@@ -70,19 +74,20 @@
     --greenland-link-primary: #007185;
     --greenland-link-hover: #c7511f;
     --greenland-background: #ffffff;
-    --greenland-bg-light: #f0f2f2;
-    --greenland-bg-hover: #e3e6e6;
-    --greenland-blue-subtle: #e3f2fd;
-    --greenland-border-light: #d5d9d9;
-    --greenland-border-hover: #c8cccc;
-    --greenland-border-faint: #f5f5f5;
-    --greenland-footer-top: #37475a;
+    --greenland-bg-light: #f8fafc;
+    /* Crisp light bg */
+    --greenland-bg-hover: #f1f5f9;
+    --greenland-blue-subtle: #eff6ff;
+    --greenland-border-light: #e2e8f0;
+    --greenland-border-hover: #cbd5e1;
+    --greenland-border-faint: #f1f5f9;
+    --greenland-footer-top: #232f3e;
     --greenland-footer-main: #232f3e;
     --greenland-footer-bottom: #131a22;
-    --greenland-footer-text: #dddddd;
-    --greenland-footer-link: #dddddd;
-    --greenland-footer-link-hover: #ffffff;
-    --greenland-footer-divider: #3a4553;
+    --greenland-footer-text: #cbd5e1;
+    --greenland-footer-link: #f8fafc;
+    --greenland-footer-link-hover: var(--brand-primary);
+    --greenland-footer-divider: #334155;
 
     --greenland-shadow: 0px 2px 5px rgba(15, 17, 17, 0.15);
     --greenland-shadow-subtle: 0px 1px 3px rgba(15, 17, 17, 0.12);
@@ -102,32 +107,35 @@
   }
 
   .dark {
-    --background: 20 14.3% 4.1%;
-    --foreground: 0 0% 95%;
-    --card: 24 9.8% 10%;
-    --card-foreground: 0 0% 95%;
-    --popover: 0 0% 9%;
-    --popover-foreground: 0 0% 95%;
-    --primary: 146 80% 35%;
-    /* Slightly more vibrant for dark mode visibility */
-    --primary-foreground: 146 84% 10%;
-    --secondary: 240 3.7% 15.9%;
-    --secondary-foreground: 0 0% 98%;
-    --muted: 0 0% 15%;
-    --muted-foreground: 240 5% 64.9%;
-    --accent: 12 6.5% 15.1%;
-    --accent-foreground: 0 0% 98%;
+    --background: 222.2 84% 4.9%;
+    --foreground: 210 40% 98%;
+    --card: 222.2 84% 4.9%;
+    --card-foreground: 210 40% 98%;
+    --popover: 222.2 84% 4.9%;
+    --popover-foreground: 210 40% 98%;
+    --primary: 158 100% 35%;
+    /* Lighter emerald for dark mode */
+    --primary-foreground: 222.2 47.4% 11.2%;
+    --secondary: 217.2 32.6% 17.5%;
+    --secondary-foreground: 210 40% 98%;
+    --muted: 217.2 32.6% 17.5%;
+    --muted-foreground: 215 20.2% 65.1%;
+    --accent: 217.2 32.6% 17.5%;
+    --accent-foreground: 210 40% 98%;
     --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 0 85.7% 97.3%;
-    --border: 240 3.7% 15.9%;
-    --input: 240 3.7% 15.9%;
-    --ring: 146 80% 35%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 217.2 32.6% 17.5%;
+    --input: 217.2 32.6% 17.5%;
+    --ring: 158 100% 35%;
     --chart-1: 220 70% 50%;
     --chart-2: 160 60% 45%;
     --chart-3: 30 80% 55%;
     --chart-4: 280 65% 60%;
     --chart-5: 340 75% 55%;
 
+    --greenland-shadow: 0px 4px 20px rgba(0, 0, 0, 0.5);
+    --greenland-shadow-subtle: 0px 2px 8px rgba(0, 0, 0, 0.3);
+    --greenland-shadow-hover: 0px 12px 30px rgba(0, 0, 0, 0.6);
   }
 }
 
@@ -428,12 +436,8 @@
   }
 }
 
-/* ========================================
-   greenland CSS SYSTEM - EXACT IMPLEMENTATION
-   ======================================== */
+/* === Product Card Layout System === */
 
-
-/* greenland Base Styles */
 .greenland-container {
   box-sizing: border-box;
   display: flex;
@@ -448,7 +452,7 @@
   max-width: 1800px;
   width: calc(100vw - 128px);
   font-family: var(--greenland-font-family);
-  color: #0f1111;
+  color: var(--greenland-text-primary);
   font-size: 14px;
   line-height: 20px;
   font-weight: 400;
@@ -462,14 +466,12 @@
   }
 }
 
-/* greenland Grid Styles */
 .greenland-grid {
   display: grid;
   gap: 0.5rem;
   width: 100%;
 }
 
-/* Desktop-specific product grid layout - matches SearchPage implementation */
 @media (min-width: 1024px) {
   .greenland-grid.grid-cols-1.sm\:grid-cols-2.md\:grid-cols-3.lg\:grid-cols-4 {
     display: flex !important;
@@ -479,48 +481,12 @@
     row-gap: 12px !important;
   }
 
-  /* Ensure cards maintain fixed size and don't stretch */
   .greenland-grid.grid-cols-1.sm\:grid-cols-2.md\:grid-cols-3.lg\:grid-cols-4>* {
     flex: 0 0 240px !important;
     max-width: 240px !important;
   }
 }
 
-/* greenland Text Styles */
-.greenland-text-primary {
-  color: #0f1111;
-}
-
-.greenland-text-secondary {
-  color: #565959;
-}
-
-.greenland-text-muted {
-  color: #888c8c;
-}
-
-.greenland-link {
-  color: #007185;
-}
-
-.greenland-link:hover {
-  color: #c7511f;
-}
-
-/* greenland Gap Classes */
-
-/* Line clamp utility */
-
-/* Line clamp utility */
-.line-clamp-4 {
-  display: -webkit-box;
-  -webkit-line-clamp: 4;
-  line-clamp: 4;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-/* greenland Product Card Styles - Exact greenland Design System */
 .greenland-product-card {
   font-family: var(--greenland-font-family);
   font-size: var(--greenland-font-size-base);
@@ -537,7 +503,6 @@
   height: 100%;
 }
 
-/* Search result cards - greenland exact styling with borders */
 .greenland-product-card.search-variant {
   border: 1px solid var(--greenland-border-light);
   min-width: var(--greenland-card-search-width-min);
@@ -550,7 +515,6 @@
   transform: translateY(-1px);
 }
 
-/* Carousel cards - no border, subtle hover, smaller size */
 .greenland-product-card.carousel-variant {
   border: none;
   min-width: var(--greenland-card-carousel-width-min);
@@ -563,7 +527,6 @@
   box-shadow: var(--greenland-shadow-subtle);
 }
 
-/* Grid cards - default styling */
 .greenland-product-card.grid-variant {
   border: none;
   width: 100%;
@@ -575,7 +538,6 @@
   z-index: 10;
 }
 
-/* Desktop-specific grid card styling - explicit rules */
 @media (min-width: 1024px) {
 
   .greenland-product-card.grid-variant,
@@ -583,7 +545,7 @@
     width: 240px !important;
     min-height: 360px !important;
     height: auto !important;
-    border: 1px solid #d5d9d9 !important;
+    border: 1px solid var(--greenland-border-light) !important;
     border-radius: 4px !important;
     box-sizing: border-box !important;
     overflow: visible !important;
@@ -591,7 +553,6 @@
     flex-direction: column !important;
   }
 
-  /* Ensure content area takes available space */
   .greenland-product-card.grid-variant .px-3,
   .greenland-product-card.search-variant .px-3 {
     flex: 1 !important;
@@ -600,7 +561,6 @@
   }
 }
 
-/* Affiliate cards - no border, clean management style */
 .greenland-product-card.affiliate-variant {
   border: none;
   width: 100%;
@@ -613,11 +573,11 @@
 
 .greenland-product-card.affiliate-variant:hover {
   transform: translateY(-2px) scale(1.01);
-  box-shadow: 0 4px 12px rgba(15, 17, 17, 0.12);
+  box-shadow: var(--greenland-shadow);
   z-index: 10;
 }
 
-/* greenland Product Card Image Containers */
+/* Product Card Image Containers */
 .greenland-product-image-search {
   position: relative;
   width: 100%;
@@ -662,27 +622,7 @@
   overflow: hidden;
 }
 
-/* greenland Product Card Text Styles */
-.greenland-product-title {
-  color: var(--greenland-text-primary);
-  font-size: var(--greenland-font-size-base);
-  line-height: var(--greenland-line-height-base);
-  font-weight: var(--greenland-font-weight-normal);
-  text-decoration: none;
-  display: -webkit-box;
-  -webkit-line-clamp: 4;
-  line-clamp: 4;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  word-break: break-word;
-  margin-bottom: var(--greenland-space-md);
-}
-
-.greenland-product-title:hover {
-  color: var(--greenland-link-hover);
-  text-decoration: none;
-}
-
+/* Product Card Rating */
 .greenland-product-rating {
   display: flex;
   align-items: center;
@@ -707,6 +647,7 @@
   text-decoration: underline;
 }
 
+/* Stock Status Colors */
 .greenland-product-stock-in {
   font-size: var(--greenland-font-size-base);
   color: var(--greenland-green);

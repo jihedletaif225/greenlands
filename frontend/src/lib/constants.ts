@@ -60,14 +60,14 @@ export const BRAND_CONFIG = {
   SHORT_NAME: 'GL',
   DESCRIPTION: 'Your trusted source for green products',
   SEARCH_PLACEHOLDER: 'Search GreenLands',
-  LOGO: '/icons/logo.svg',
+  LOGO: '/icons/logo-white.svg',
   LOGO_WHITE: '/icons/logo-white.svg',
   LOGO_BLACK: '/icons/logo-black.svg',
   // Colors are defined in globals.css under the :root selector.
   // These constants are kept for referencing the variables directly in JS.
   PRIMARY_COLOR: 'var(--brand-primary)',
   SECONDARY_COLOR: 'var(--brand-secondary)',
-  ACCENT_COLOR: 'var(--brand-accent)', 
+  ACCENT_COLOR: 'var(--brand-accent)',
   ACCENT_HOVER: 'var(--brand-accent-hover)',
 } as const;
 

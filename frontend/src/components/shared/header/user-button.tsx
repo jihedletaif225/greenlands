@@ -32,11 +32,11 @@ export default function UserButton({ onClose }: UserButtonProps) {
 
   if (!isMounted) {
     return (
-      <div className='header-button flex items-center gap-1'>
+      <div className='header-button flex h-10 items-center gap-1 px-2'>
         <UserIcon className='h-6 w-6' />
-        <div className='flex flex-col text-xs'>
-          <span className='text-xs leading-tight'>{t('Header.Hello')}</span>
-          <span className='font-bold text-sm'>{t('Header.Account')}</span>
+        <div className='flex flex-col text-xs leading-none'>
+          <span className='text-xs leading-none'>{t('Header.Hello')}</span>
+          <span className='font-bold text-sm leading-none'>{t('Header.Account')}</span>
         </div>
         <ChevronDownIcon className='h-4 w-4' />
       </div>
@@ -49,13 +49,13 @@ export default function UserButton({ onClose }: UserButtonProps) {
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
-      <div className='header-button flex items-center gap-1'>
+      <div className='header-button flex h-10 items-center gap-1 px-2'>
         <UserIcon className='h-6 w-6' />
-        <div className='flex flex-col text-xs'>
-          <span className='text-xs leading-tight'>
+        <div className='flex max-w-[110px] flex-col text-xs leading-none'>
+          <span className='truncate text-xs leading-none'>
             {t('Header.Hello')}, {user ? user.username : t('Header.sign in')}
           </span>
-          <span className='font-bold text-sm'>{t('Header.Account')}</span>
+          <span className='font-bold text-sm leading-none'>{t('Header.Account')}</span>
         </div>
         <ChevronDownIcon className='h-4 w-4' />
       </div>

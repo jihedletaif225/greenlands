@@ -20,9 +20,9 @@ const Menu = ({ forAdmin = false }: { forAdmin?: boolean }) => {
   const closeSheet = () => setIsOpen(false)
 
   return (
-    <div className='flex items-center gap-2'>
+    <div className='flex items-center'>
       {/* Desktop Menu */}
-      <nav className='hidden md:flex items-center gap-4'>
+      <nav className='hidden md:flex items-center gap-1 lg:gap-2'>
         <LanguageSwitcher />
         <UserButton />
         {!forAdmin && <CartButton />}

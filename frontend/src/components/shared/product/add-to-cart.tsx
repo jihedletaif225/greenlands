@@ -102,7 +102,7 @@ export default function AddToCart({
   return minimal ? (
 
     <Button
-      className={`rounded-full w-auto ${isAdded ? 'bg-green-600 hover:bg-green-700' : ''}`}
+      className={`rounded-full w-auto ${isAdded ? 'bg-primary hover:bg-primary/90' : ''}`}
       onClick={() => handleAddToCart(1)}
       disabled={stock === 0 || isAdding}
     >
@@ -128,7 +128,7 @@ export default function AddToCart({
       </Select>
 
       <Button
-        className={`rounded-full w-full ${isAdded ? 'bg-green-600 hover:bg-green-700' : ''}`}
+        className={`rounded-full w-full ${isAdded ? 'bg-primary hover:bg-primary/90' : ''}`}
         type='button'
         disabled={stock === 0 || isAdding}
         onClick={() => handleAddToCart(quantity)}

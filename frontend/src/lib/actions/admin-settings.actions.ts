@@ -30,7 +30,7 @@ export async function uploadStaticFile(formData: FormData): Promise<UploadResult
                 directory = 'public/icons'
                 break
             case 'logo-white':
-                filename = 'logo-white.svg'
+                filename = 'logo-white.png'
                 directory = 'public/icons'
                 break
             case 'banner1':

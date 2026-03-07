@@ -147,15 +147,15 @@ export default function LanguageSwitcher({ onClose }: LanguageSwitcherProps) {
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className="header-button flex items-center gap-1 h-[40px] px-2">
+      <DropdownMenuTrigger className="header-button flex h-10 items-center gap-1 px-2">
         <Image
           src={`https://flagcdn.com/w40/${currentLanguageData?.flag || 'us'}.png`}
           alt={currentLanguageData?.name || 'flag'}
           width={20}
           height={12}
-          className="mr-1 object-cover"
+          className="mr-0.5 object-cover"
         />
-        <span className="text-xs font-medium">{currentLanguageData?.code.toUpperCase()}</span>
+        <span className="text-sm font-medium leading-none">{currentLanguageData?.code.toUpperCase()}</span>
       </DropdownMenuTrigger>
 
       <DropdownMenuContent className="w-60 shadow-greenland border border-greenland-border-light bg-greenland-background z-50">

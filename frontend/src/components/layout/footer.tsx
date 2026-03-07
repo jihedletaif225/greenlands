@@ -116,7 +116,7 @@ export default function Footer() {
               <Link
                 key={link.href}
                 href={link.href}
-                className='transition-colors hover:text-white hover:underline'
+                className='transition-colors hover:text-brand-primary hover:underline'
               >
                 {link.label}
               </Link>

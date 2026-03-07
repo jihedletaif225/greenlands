@@ -17,6 +17,11 @@ import { PaymentMethod } from '@/types'
 import type { OrderCreatePayload } from '@/types/'
 import { useTranslations } from 'next-intl'
 
+import { useForm, FormProvider } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { CheckoutFormSchema } from '@/lib/validator'
+import * as z from 'zod'
+
 import CheckoutForm from './checkout-form'
 import OrderSummary from './order-summary'
 
@@ -55,15 +60,22 @@ export default function CheckoutPage() {
     [items]
   )
 
-  const [fullName, setFullName] = useState('')
-  const [street, setStreet] = useState('')
-  const [city, setCity] = useState('')
-  const [province, setProvince] = useState('')
-  const [postalCode, setPostalCode] = useState('')
-  const [phoneNumber, setPhoneNumber] = useState('')
-  const [country, setCountry] = useState<string>(CHECKOUT.DEFAULT_COUNTRY)
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('COD')
-  const [useShippingForBilling, setUseShippingForBilling] = useState(true)
+  const form = useForm<z.infer<typeof CheckoutFormSchema>>({
+    resolver: zodResolver(CheckoutFormSchema),
+    defaultValues: {
+      fullName: '',
+      street: '',
+      city: '',
+      province: '',
+      country: CHECKOUT.DEFAULT_COUNTRY,
+      postalCode: '',
+      phoneNumber: '',
+      useShippingForBilling: true,
+      paymentMethod: 'COD',
+    },
+  })
+
+  const paymentMethod = form.watch('paymentMethod') as PaymentMethod
 
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState<string | null>(null)
@@ -74,10 +86,8 @@ export default function CheckoutPage() {
     }
   }, [isAuthenticated, isLoadingAuth, router])
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-
-    if (!paymentMethod) {
+  const handleSubmit = form.handleSubmit(async (data) => {
+    if (!data.paymentMethod) {
       setSubmitError(t('errors.selectPaymentMethod'))
       return
     }
@@ -87,29 +97,29 @@ export default function CheckoutPage() {
 
     try {
       const payload: OrderCreatePayload = {
-        paymentMethod,
+        paymentMethod: data.paymentMethod as PaymentMethod,
         items: items.map((item) => ({
           productId: item.product.id,
           quantity: item.quantity,
         })),
-        shippingAddress: `${fullName}\n${street}\n${city}, ${province} ${postalCode}\n${country}`,
-        phoneNumber,
+        shippingAddress: `${data.fullName}\n${data.street}\n${data.city}, ${data.province} ${data.postalCode}\n${data.country}`,
+        phoneNumber: data.phoneNumber,
       }
 
-      const data = await createOrder(payload)
+      const resData = await createOrder(payload)
 
-      if (paymentMethod === 'STRIPE' && data.stripeCheckoutUrl) {
-        window.location.href = data.stripeCheckoutUrl
+      if (data.paymentMethod === 'STRIPE' && resData.stripeCheckoutUrl) {
+        window.location.href = resData.stripeCheckoutUrl
       } else {
         clearCart()
-        router.push(`/checkout/${data.orderId}`)
+        router.push(`/checkout/${resData.orderId}`)
       }
     } catch (error) {
       setSubmitError(getErrorMessage(error, t('errors.genericSubmit')))
     } finally {
       setIsSubmitting(false)
     }
-  }
+  })
 
   if (isLoadingAuth) return <GlobalLoadingSpinner />
   if (!isAuthenticated) return null
@@ -152,43 +162,21 @@ export default function CheckoutPage() {
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className='grid gap-greenland-4xl lg:grid-cols-3'>
-        <CheckoutForm
-          formState={{
-            fullName,
-            street,
-            city,
-            province,
-            country,
-            postalCode,
-            phoneNumber,
-            useShippingForBilling,
-            paymentMethod,
-          }}
-          setFormState={{
-            setFullName,
-            setStreet,
-            setCity,
-            setProvince,
-            setCountry,
-            setPostalCode,
-            setPhoneNumber: (value: string | undefined) => setPhoneNumber(value || ''),
-            setUseShippingForBilling,
-            setPaymentMethod,
-          }}
-          isLoading={isSubmitting}
-        />
+      <FormProvider {...form}>
+        <form onSubmit={handleSubmit} className='grid gap-greenland-4xl lg:grid-cols-3'>
+          <CheckoutForm isLoading={isSubmitting} />
 
-        <OrderSummary
-          items={items}
-          totalPrice={totalPrice}
-          formatCurrency={(amount) => formatCurrency(Number(amount), currentCurrency)}
-          hasStockIssue={hasStockIssue}
-          isLoading={isSubmitting}
-          paymentMethod={paymentMethod}
-          error={submitError}
-        />
-      </form>
+          <OrderSummary
+            items={items}
+            totalPrice={totalPrice}
+            formatCurrency={(amount) => formatCurrency(Number(amount), currentCurrency)}
+            hasStockIssue={hasStockIssue}
+            isLoading={isSubmitting}
+            paymentMethod={paymentMethod}
+            error={submitError}
+          />
+        </form>
+      </FormProvider>
     </main>
   )
 }

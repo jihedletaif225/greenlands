@@ -1,0 +1,11 @@
+<svg width="320" height="52" viewBox="0 0 320 52" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Brand Name: GreenLands -->
+  <text x="0" y="38" font-family="Arial, sans-serif" font-weight="900" font-size="36" fill="#ffffff">Green</text>
+  <text x="106" y="38" font-family="Arial, sans-serif" font-weight="900" font-size="36" fill="#0b7b3c">Lands</text>
+  
+  <!-- Marketplace Arc (Smile) -->
+  <path d="M110 44C140 49 190 49 220 44" stroke="#0b7b3c" stroke-width="4" stroke-linecap="round"/>
+  
+  <!-- Leaf detail at the end of the arc -->
+  <path d="M220 44C223 42 227 40 230 38C227 42 225 46 223 49C222 47 221 45 220 44Z" fill="#0b7b3c"/>
+</svg>

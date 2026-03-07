@@ -1,7 +1,6 @@
 'use client'
 
 import * as React from 'react'
-import Image from 'next/image'
 import Autoplay from 'embla-carousel-autoplay'
 import {
   Carousel,
@@ -11,7 +10,6 @@ import {
   CarouselPrevious,
 } from '@/components/ui/carousel'
 import Link from 'next/link'
-import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { useTranslations } from 'next-intl'
 
@@ -47,13 +45,10 @@ export function HomeCarousel({ items }: { items: ICarousel[] }) {
                   className="absolute inset-0 w-full h-full object-cover"
                   loading="lazy"
                 />
+                <div className='absolute inset-0 bg-gradient-to-r from-black/70 via-black/45 to-black/20' />
 
                 <div className='absolute w-1/3 left-16 md:left-32 top-1/2 transform -translate-y-1/2'>
-                  <h2
-                    className={cn(
-                      'text-xl md:text-6xl font-bold mb-4 text-primary  '
-                    )}
-                  >
+                  <h2 className='text-xl md:text-6xl font-bold mb-4 text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.55)]'>
                     {t(item.titleKey)}
                   </h2>
                   <Button className='hidden md:block'>{t(item.buttonKey)}</Button>

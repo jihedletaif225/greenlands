@@ -19,61 +19,24 @@ import { TunisianPhoneInput } from '../tunisian-phone-input'
 import { CHECKOUT } from '@/lib/constants'
 import { useTranslations } from 'next-intl'
 
+// validation
+import { useFormContext, Controller } from 'react-hook-form'
+import { CheckoutFormSchema } from '@/lib/validator'
+import * as z from 'zod'
+
 interface CheckoutFormProps {
-  formState: {
-    fullName: string
-    street: string
-    city: string
-    province: string
-    country: string
-    postalCode: string
-    phoneNumber: string
-    useShippingForBilling: boolean
-    paymentMethod: PaymentMethod
-  }
-  setFormState: {
-    setFullName: React.Dispatch<React.SetStateAction<string>>
-    setStreet: React.Dispatch<React.SetStateAction<string>>
-    setCity: React.Dispatch<React.SetStateAction<string>>
-    setProvince: React.Dispatch<React.SetStateAction<string>>
-    setCountry: React.Dispatch<React.SetStateAction<string>>
-    setPostalCode: React.Dispatch<React.SetStateAction<string>>
-    setPhoneNumber: (value: string | undefined) => void
-    setUseShippingForBilling: React.Dispatch<React.SetStateAction<boolean>>
-    setPaymentMethod: React.Dispatch<React.SetStateAction<PaymentMethod>>
-  }
   isLoading: boolean
 }
 
 export default function CheckoutForm({
-  formState,
-  setFormState,
   isLoading,
 }: CheckoutFormProps) {
   const t = useTranslations('Checkout')
-  const {
-    fullName,
-    street,
-    city,
-    province,
-    country,
-    postalCode,
-    phoneNumber,
-    useShippingForBilling,
-    paymentMethod,
-  } = formState
+  const { register, control, watch, formState: { errors } } = useFormContext<z.infer<typeof CheckoutFormSchema>>()
 
-  const {
-    setFullName,
-    setStreet,
-    setCity,
-    setProvince,
-    setCountry,
-    setPostalCode,
-    setPhoneNumber,
-    setUseShippingForBilling,
-    setPaymentMethod,
-  } = setFormState
+  const country = watch('country')
+  const useShippingForBilling = watch('useShippingForBilling')
+  const paymentMethod = watch('paymentMethod')
 
   return (
     <div className='space-y-greenland-xl lg:col-span-2'>
@@ -97,12 +60,11 @@ export default function CheckoutForm({
               id='fullName'
               type='text'
               placeholder={t('shipping.fullName.placeholder')}
-              value={fullName}
-              onChange={(e) => setFullName(e.target.value)}
-              required
+              {...register('fullName')}
               disabled={isLoading}
               className='border-border bg-background text-foreground'
             />
+            {errors.fullName && <p className="text-destructive text-sm mt-1">{errors.fullName.message}</p>}
           </div>
 
           <div className='space-y-greenland-sm'>
@@ -113,12 +75,11 @@ export default function CheckoutForm({
               id='street'
               type='text'
               placeholder={t('shipping.street.placeholder')}
-              value={street}
-              onChange={(e) => setStreet(e.target.value)}
-              required
+              {...register('street')}
               disabled={isLoading}
               className='mt-greenland-sm border-border bg-background text-foreground'
             />
+            {errors.street && <p className="text-destructive text-sm mt-1">{errors.street.message}</p>}
           </div>
 
           <div className='grid grid-cols-1 gap-greenland-lg md:grid-cols-3'>
@@ -130,30 +91,36 @@ export default function CheckoutForm({
                 id='city'
                 type='text'
                 placeholder={t('shipping.city.placeholder')}
-                value={city}
-                onChange={(e) => setCity(e.target.value)}
-                required
+                {...register('city')}
                 disabled={isLoading}
                 className='mt-greenland-sm border-border bg-background text-foreground'
               />
+              {errors.city && <p className="text-destructive text-sm mt-1">{errors.city.message}</p>}
             </div>
             <div className='space-y-greenland-sm'>
               <Label htmlFor='province' className='text-greenland-sm font-medium text-foreground'>
                 {t('shipping.province.label')} <span className='text-destructive'>*</span>
               </Label>
-              <Select value={province} onValueChange={setProvince} disabled={isLoading}>
-                <SelectTrigger className='mt-greenland-sm border-border bg-background text-foreground'>
-                  <SelectValue placeholder={t('shipping.province.placeholder')} />
-                </SelectTrigger>
-                <SelectContent>
-                  {(CHECKOUT.GOVERNORATES_BY_COUNTRY[country as keyof typeof CHECKOUT.GOVERNORATES_BY_COUNTRY] ||
-                    CHECKOUT.GOVERNORATES_BY_COUNTRY[CHECKOUT.DEFAULT_COUNTRY]).map((gov) => (
-                      <SelectItem key={gov} value={gov}>
-                        {gov}
-                      </SelectItem>
-                    ))}
-                </SelectContent>
-              </Select>
+              <Controller
+                control={control}
+                name="province"
+                render={({ field }) => (
+                  <Select value={field.value} onValueChange={field.onChange} disabled={isLoading}>
+                    <SelectTrigger className='mt-greenland-sm border-border bg-background text-foreground'>
+                      <SelectValue placeholder={t('shipping.province.placeholder')} />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {(CHECKOUT.GOVERNORATES_BY_COUNTRY[country as keyof typeof CHECKOUT.GOVERNORATES_BY_COUNTRY] ||
+                        CHECKOUT.GOVERNORATES_BY_COUNTRY[CHECKOUT.DEFAULT_COUNTRY]).map((gov) => (
+                          <SelectItem key={gov} value={gov}>
+                            {gov}
+                          </SelectItem>
+                        ))}
+                    </SelectContent>
+                  </Select>
+                )}
+              />
+              {errors.province && <p className="text-destructive text-sm mt-1">{errors.province.message}</p>}
             </div>
             <div className='space-y-greenland-sm'>
               <Label htmlFor='country' className='text-greenland-sm font-medium text-foreground'>
@@ -163,12 +130,11 @@ export default function CheckoutForm({
                 id='country'
                 type='text'
                 placeholder={t('shipping.country.placeholder')}
-                value={country}
-                onChange={(e) => setCountry(e.target.value)}
-                required
+                {...register('country')}
                 disabled={isLoading}
                 className='mt-greenland-sm border-border bg-background text-foreground'
               />
+              {errors.country && <p className="text-destructive text-sm mt-1">{errors.country.message}</p>}
             </div>
           </div>
 
@@ -181,24 +147,30 @@ export default function CheckoutForm({
                 id='postalCode'
                 type='text'
                 placeholder={t('shipping.postalCode.placeholder')}
-                value={postalCode}
-                onChange={(e) => setPostalCode(e.target.value)}
-                required
+                {...register('postalCode')}
                 disabled={isLoading}
                 className='mt-greenland-sm border-border bg-background text-foreground'
               />
+              {errors.postalCode && <p className="text-destructive text-sm mt-1">{errors.postalCode.message}</p>}
             </div>
             <div className='space-y-greenland-sm'>
               <Label htmlFor='phoneNumberInput' className='text-greenland-sm font-medium text-foreground'>
                 {t('shipping.phone.label')} <span className='text-destructive'>*</span>
               </Label>
-              <TunisianPhoneInput
-                id='phoneNumberInput'
-                placeholder={t('shipping.phone.placeholder')}
-                value={phoneNumber}
-                onValueChange={setPhoneNumber}
-                disabled={isLoading}
+              <Controller
+                control={control}
+                name="phoneNumber"
+                render={({ field }) => (
+                  <TunisianPhoneInput
+                    id='phoneNumberInput'
+                    placeholder={t('shipping.phone.placeholder')}
+                    value={field.value}
+                    onValueChange={field.onChange}
+                    disabled={isLoading}
+                  />
+                )}
               />
+              {errors.phoneNumber && <p className="text-destructive text-sm mt-1">{errors.phoneNumber.message}</p>}
               <p className='mt-greenland-sm text-greenland-xs text-muted-foreground'>
                 {t('shipping.phone.hint')}
               </p>
@@ -219,12 +191,18 @@ export default function CheckoutForm({
           </div>
         </CardHeader>
         <CardContent className='mt-greenland space-y-greenland-lg p-greenland-xl'>
-          <div className='flex items-start gap-greenland-sm rounded-md border border-border bg-background p-greenland-lg transition-colors hover:bg-muted/40'>
-            <Checkbox
-              id='useShippingForBilling'
-              checked={useShippingForBilling}
-              onCheckedChange={(checked) => setUseShippingForBilling(Boolean(checked))}
-              disabled={isLoading}
+          <div className='flex items-start gap-greenland-sm rounded-xl border border-border bg-background p-greenland-lg transition-all duration-200 hover:border-primary/50 hover:shadow-sm cursor-pointer'>
+            <Controller
+              control={control}
+              name="useShippingForBilling"
+              render={({ field }) => (
+                <Checkbox
+                  id='useShippingForBilling'
+                  checked={field.value}
+                  onCheckedChange={field.onChange}
+                  disabled={isLoading}
+                />
+              )}
             />
             <div className='space-y-greenland-xs'>
               <Label htmlFor='useShippingForBilling' className='text-greenland-sm text-foreground'>
@@ -258,64 +236,42 @@ export default function CheckoutForm({
           </div>
         </CardHeader>
         <CardContent className='mt-greenland p-greenland-xl'>
-          <RadioGroup
-            value={paymentMethod}
-            onValueChange={(value) => setPaymentMethod(value as PaymentMethod)}
-            className='space-y-greenland'
-          >
-            {/* Stripe option commented out but preserved */}
-            {/* <div 
-              className={`relative p-4 border-2 rounded-lg cursor-pointer transition-all duration-200 ${
-                paymentMethod === 'STRIPE' 
-                  ? 'border-primary bg-primary/5 ring-2 ring-primary/20' 
-                  : 'border-border hover:border-muted-foreground hover:bg-muted'
-              }`}
-              onClick={() => !isLoading && setPaymentMethod('STRIPE')}
-            >
-              <div className="flex items-center">
-                <RadioGroupItem
-                  value="STRIPE"
-                  id="stripe"
-                  className="h-4 w-4 text-primary focus:ring-primary border-border"
-                  disabled={isLoading}
-                />
-                <Label htmlFor="stripe" className="ml-3 flex items-center cursor-pointer">
-                  <FiCreditCard className="h-5 w-5 mr-2 text-muted-foreground" />
-                  <span className="font-medium text-foreground">Pay securely with Credit Card (via Stripe)</span>
+          <Controller
+            control={control}
+            name="paymentMethod"
+            render={({ field }) => (
+              <RadioGroup
+                value={field.value}
+                onValueChange={field.onChange}
+                className='space-y-greenland'
+              >
+                {/* COD Payment Option */}
+                <Label
+                  htmlFor='cod'
+                  className={`relative flex cursor-pointer items-center rounded-lg border-2 p-greenland-lg transition-all duration-200 ${paymentMethod === 'COD'
+                    ? 'border-primary bg-primary/5 ring-2 ring-primary/20'
+                    : 'border-border hover:border-muted-foreground hover:bg-muted'
+                    }`}
+                >
+                  <RadioGroupItem
+                    value='COD'
+                    id='cod'
+                    className='h-4 w-4 border-border text-primary focus:ring-primary'
+                    disabled={isLoading}
+                  />
+                  <div className='ml-greenland flex items-center'>
+                    <FiShoppingCart className='mr-2 h-5 w-5 text-muted-foreground' />
+                    <span className='font-medium text-foreground'>Cash on Delivery</span>
+                  </div>
+                  {paymentMethod === 'COD' && (
+                    <div className='absolute right-2 top-2'>
+                      <FiCheck className='h-5 w-5 text-primary' />
+                    </div>
+                  )}
                 </Label>
-              </div>
-              {paymentMethod === 'STRIPE' && (
-                <div className="absolute top-2 right-2">
-                  <FiCheck className="h-5 w-5 text-primary" />
-                </div>
-              )}
-            </div> */}
-
-            {/* COD Payment Option */}
-            <Label
-              htmlFor='cod'
-              className={`relative flex cursor-pointer items-center rounded-lg border-2 p-greenland-lg transition-all duration-200 ${paymentMethod === 'COD'
-                  ? 'border-primary bg-primary/5 ring-2 ring-primary/20'
-                  : 'border-border hover:border-muted-foreground hover:bg-muted'
-                }`}
-            >
-              <RadioGroupItem
-                value='COD'
-                id='cod'
-                className='h-4 w-4 border-border text-primary focus:ring-primary'
-                disabled={isLoading}
-              />
-              <div className='ml-greenland flex items-center'>
-                <FiShoppingCart className='mr-2 h-5 w-5 text-muted-foreground' />
-                <span className='font-medium text-foreground'>Cash on Delivery</span>
-              </div>
-              {paymentMethod === 'COD' && (
-                <div className='absolute right-2 top-2'>
-                  <FiCheck className='h-5 w-5 text-primary' />
-                </div>
-              )}
-            </Label>
-          </RadioGroup>
+              </RadioGroup>
+            )}
+          />
         </CardContent>
       </Card>
     </div>
