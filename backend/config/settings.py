@@ -35,11 +35,11 @@ env = environ.Env(
 env_file_path = PROJECT_ROOT / '.env'
 if env_file_path.exists():
     environ.Env.read_env(str(env_file_path))
-    print(f"✓ Loaded environment from: {env_file_path}")
+    print(f"[OK] Loaded environment from: {env_file_path}")
 else:
     # In Docker, environment variables are injected via docker-compose env_file
     # This is the expected behavior in production
-    print(f"✓ Using environment variables from docker-compose")
+    print(f"[OK] Using environment variables from docker-compose")
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.1/howto/deployment/checklist/
@@ -189,7 +189,7 @@ DATABASES = {
 
 # Debug output in development
 if DEBUG:
-    print(f"✓ Database Configuration: {DATABASES['default'].get('ENGINE')} on {DATABASES['default'].get('HOST')}")
+    print(f"[OK] Database Configuration: {DATABASES['default'].get('ENGINE')} on {DATABASES['default'].get('HOST')}")
 # Password validation
 # https://docs.djangoproject.com/en/5.1/ref/settings/#auth-password-validators
 AUTH_PASSWORD_VALIDATORS = [

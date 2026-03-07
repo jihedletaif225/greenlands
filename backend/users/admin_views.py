@@ -68,6 +68,12 @@ def upload_db_backup(request):
                     request, 
                     "Database restore completed! New records were added, existing records were skipped."
                 )
+            except UnicodeDecodeError as e:
+                messages.error(
+                    request, 
+                    f"Error: The backup file has an invalid encoding. "
+                    f"Please ensure the file is saved as UTF-8. Details: {str(e)}"
+                )
             except Exception as e:
                 error_msg = str(e)
                 messages.error(request, f"Error restoring database: {error_msg}")
