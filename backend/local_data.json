@@ -3905,6 +3905,61 @@
   }
 },
 {
+  "model": "token_blacklist.outstandingtoken",
+  "pk": 340,
+  "fields": {
+    "user": 2,
+    "jti": "109f41fb01d3441da3874caaea95b1f6",
+    "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoicmVmcmVzaCIsImV4cCI6MTc3NTQyOTYwMCwiaWF0IjoxNzcyODM3NjAwLCJqdGkiOiIxMDlmNDFmYjAxZDM0NDFkYTM4NzRjYWFlYTk1YjFmNiIsInVzZXJfaWQiOjJ9.yWflj4I_ri6_ESaPSUbUkewjgBRXACFnm7wdPcXoHJE",
+    "created_at": "2026-03-06T22:53:20.469Z",
+    "expires_at": "2026-04-05T22:53:20Z"
+  }
+},
+{
+  "model": "token_blacklist.outstandingtoken",
+  "pk": 341,
+  "fields": {
+    "user": 2,
+    "jti": "b6cbe3cd375a494487249d507ad4b143",
+    "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoicmVmcmVzaCIsImV4cCI6MTc3NTQzMjA4MCwiaWF0IjoxNzcyODQwMDgwLCJqdGkiOiJiNmNiZTNjZDM3NWE0OTQ0ODcyNDlkNTA3YWQ0YjE0MyIsInVzZXJfaWQiOjJ9.x5hhc-eZ51JhnNcIByLni_YK6CbnEvm0yuh5gcNU8_M",
+    "created_at": "2026-03-06T23:34:40.269Z",
+    "expires_at": "2026-04-05T23:34:40Z"
+  }
+},
+{
+  "model": "token_blacklist.outstandingtoken",
+  "pk": 342,
+  "fields": {
+    "user": 2,
+    "jti": "d22eef7f7a55414693b2dabd678d02ac",
+    "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoicmVmcmVzaCIsImV4cCI6MTc3NTQ2MzcwNCwiaWF0IjoxNzcyODcxNzA0LCJqdGkiOiJkMjJlZWY3ZjdhNTU0MTQ2OTNiMmRhYmQ2NzhkMDJhYyIsInVzZXJfaWQiOjJ9.GlSREAkYXMk5YygmTymr9LhhS4jICmfQMINib9Tc9cU",
+    "created_at": "2026-03-07T08:21:44.395Z",
+    "expires_at": "2026-04-06T08:21:44Z"
+  }
+},
+{
+  "model": "token_blacklist.outstandingtoken",
+  "pk": 343,
+  "fields": {
+    "user": 2,
+    "jti": "fcd2c4924f944dd09951089d877cedc4",
+    "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoicmVmcmVzaCIsImV4cCI6MTc3NTQ2NTc3NCwiaWF0IjoxNzcyODczNzc0LCJqdGkiOiJmY2QyYzQ5MjRmOTQ0ZGQwOTk1MTA4OWQ4NzdjZWRjNCIsInVzZXJfaWQiOjJ9.MdA21kV5MqzjTHsHX8oR9kCj32hAWzWYWSaV1IfupgQ",
+    "created_at": "2026-03-07T08:56:14.213Z",
+    "expires_at": "2026-04-06T08:56:14Z"
+  }
+},
+{
+  "model": "token_blacklist.outstandingtoken",
+  "pk": 344,
+  "fields": {
+    "user": 2,
+    "jti": "9c5ff826c5894eb3a4f7cc8f1ba3a634",
+    "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoicmVmcmVzaCIsImV4cCI6MTc3NTQ2NzM0NCwiaWF0IjoxNzcyODc1MzQ0LCJqdGkiOiI5YzVmZjgyNmM1ODk0ZWIzYTRmN2NjOGYxYmEzYTYzNCIsInVzZXJfaWQiOjJ9.QtAqIhUQklnw7bDF5KsqQ2P_-XuoI_uQ85G3kXb4T_0",
+    "created_at": "2026-03-07T09:22:24.142Z",
+    "expires_at": "2026-04-06T09:22:24Z"
+  }
+},
+{
   "model": "token_blacklist.blacklistedtoken",
   "pk": 1,
   "fields": {
@@ -6753,6 +6808,32 @@
   }
 },
 {
+  "model": "admin.logentry",
+  "pk": 217,
+  "fields": {
+    "action_time": "2026-03-07T08:52:57.827Z",
+    "user": 1,
+    "content_type": 13,
+    "object_id": "3",
+    "object_repr": "Jeans",
+    "action_flag": 2,
+    "change_message": "[{\"changed\": {\"fields\": [\"Image\"]}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 218,
+  "fields": {
+    "action_time": "2026-03-07T08:53:49.062Z",
+    "user": 1,
+    "content_type": 13,
+    "object_id": "3",
+    "object_repr": "Jeans",
+    "action_flag": 2,
+    "change_message": "[{\"changed\": {\"fields\": [\"Image\"]}}]"
+  }
+},
+{
   "model": "sessions.session",
   "pk": "0y7ejei30lk0gdc2h1jgocw02mm77frn",
   "fields": {
@@ -6822,6 +6903,14 @@
   "fields": {
     "session_data": ".eJyNkM1qwzAQhN9F18ZGf45l3RJIL6UppOmpFLGWV7GpEwdLKoSQd68MaUmhh1zE7sxo2W_PxEAMrYkeR9M1RBNGZrdaDfYTD5MxtT6_9j5f7aHrX8a3pB5gj89Dg_3yGv4zoQXfpu9KYcEkU1Y5SI_iTtQlrcABrxljaIUqnC2rGpVUDGXh1FziXJZcSutwGnqE0xCD2WNoh8YbTvT7mfwuHU5HTOVysX4y281i_fq42iS56fyxh5OZlkx2P0TXJRmsHeIhmAZD4vA3TueT6CD2gegwRpwRHyDEKQI2dF-YMnZECNgYSBnCKS8yWma02nKhhdRS5gUtBKseKNWUksvsZ00JVCDFrFF1mckaIUtnYZkUtLSUu3QBvJtkN-yGf0Guxi2Hg97fD8LollEtmOY0F5VQSvyAfFy-ATm3rqM:1uZoYi:DH6A4sboOdinzxah_n0ZprOL9Bdq9f6VWI8hw7jZcpU",
     "expire_date": "2025-07-24T10:31:20.398Z"
+  }
+},
+{
+  "model": "sessions.session",
+  "pk": "jtthscq9ui3brvqkouq88cjo8hbj8xtj",
+  "fields": {
+    "session_data": ".eJxVjD0LwjAQhv9LZim9JL00joKjODmHS-5Kiv2Axk7if7eFDjo-z_vxVoHWVw5rkSX0rM4K1OnXRUpPmfZgx1IdXKrrSP1wXx6bnWiU28wyXI7y30Omkrc5WnDotY7OWDAawTIz1bphrh0nbQhdJEtE0rTeSwdRDCB1LK1DndTnCyO6OJ4:1vyzFO:4ZzWFOfO6Ksk1y98INXUgpaH2_TBGY0mrvOXGqIY068",
+    "expire_date": "2026-03-21T21:31:42.137Z"
   }
 },
 {
@@ -7185,7 +7274,7 @@
     "name": "Jeans",
     "slug": "elien",
     "parent": null,
-    "image": "image/upload/v1751457133/category_images/jvt3xg7silmewkfolg2z.jpg"
+    "image": "image/upload/v1772873629/category_images/fkakxfjgqcblkxe4htgz.webp"
   }
 },
 {
@@ -7392,7 +7481,7 @@
     "sku": null,
     "price": "999.00",
     "sale_price": null,
-    "stock": 97,
+    "stock": 93,
     "is_active": true,
     "affiliate_enabled": false,
     "affiliate_commission_rate": null,
@@ -7473,7 +7562,7 @@
     "sku": "shirt",
     "price": "29.00",
     "sale_price": null,
-    "stock": 88,
+    "stock": 86,
     "is_active": true,
     "affiliate_enabled": false,
     "affiliate_commission_rate": null,
@@ -7717,7 +7806,7 @@
     "phone_number": "+21693506977",
     "created_at": "2025-06-27T17:20:01.630Z",
     "updated_at": "2025-06-27T18:28:04.957Z",
-    "completed_at": null
+    "completed_at": "2026-03-07T21:31:54.674Z"
   }
 },
 {
@@ -9287,6 +9376,24 @@
   }
 },
 {
+  "model": "orders.order",
+  "pk": 102,
+  "fields": {
+    "payment_method": "COD",
+    "user": 2,
+    "referred_by": null,
+    "stripe_payment_intent_id": null,
+    "total_amount": "4054.00",
+    "status": "PENDING",
+    "shipping_address": "jihed letaif\n476 avenu mahmoud lazreg\nMonastir, Monastir 5022\nTunisia",
+    "billing_address": "jihed letaif\n476 avenu mahmoud lazreg\nMonastir, Monastir 5022\nTunisia",
+    "phone_number": "+21693506977",
+    "created_at": "2026-03-07T08:22:24.475Z",
+    "updated_at": "2026-03-07T08:22:24.475Z",
+    "completed_at": null
+  }
+},
+{
   "model": "orders.orderitem",
   "pk": 1,
   "fields": {
@@ -10637,6 +10744,28 @@
     "quantity": 1,
     "price": "29.00",
     "product_title": "shirt"
+  }
+},
+{
+  "model": "orders.orderitem",
+  "pk": 132,
+  "fields": {
+    "order": 102,
+    "product": 7,
+    "quantity": 2,
+    "price": "29.00",
+    "product_title": "shirt"
+  }
+},
+{
+  "model": "orders.orderitem",
+  "pk": 133,
+  "fields": {
+    "order": 102,
+    "product": 4,
+    "quantity": 4,
+    "price": "999.00",
+    "product_title": "jeans"
   }
 },
 {

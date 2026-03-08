@@ -62,11 +62,11 @@ def upload_db_backup(request):
             
             try:
                 # Use custom restore command that handles conflicts
-                # --skip-existing will skip records that already exist
-                call_command('restore_backup', temp_path, skip_existing=True)
+                # --update will update existing records with new data
+                call_command('restore_backup', temp_path, update=True)
                 messages.success(
                     request, 
-                    "Database restore completed! New records were added, existing records were skipped."
+                    "Database restore completed! Records were created or updated with new data."
                 )
             except UnicodeDecodeError as e:
                 messages.error(
