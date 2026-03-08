@@ -11,7 +11,6 @@ python manage.py migrate --noinput
 # Load initial data (optional)
 if [ -f "local_data.json" ]; then
     echo "Loading initial data..."
-    # python manage.py loaddata local_data.json || echo "⚠️ Fixture load failed (probably already exists). Skipping..."
     python manage.py restore_backup local_data.json --update || echo "⚠️ Fixture load failed. Skipping..."
 fi
 

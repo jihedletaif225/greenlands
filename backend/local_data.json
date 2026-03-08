@@ -33,6 +33,24 @@
 },
 {
   "model": "taggit.taggeditem",
+  "pk": 1,
+  "fields": {
+    "tag": 2,
+    "content_type": 15,
+    "object_id": 2
+  }
+},
+{
+  "model": "taggit.taggeditem",
+  "pk": 2,
+  "fields": {
+    "tag": 2,
+    "content_type": 15,
+    "object_id": 1
+  }
+},
+{
+  "model": "taggit.taggeditem",
   "pk": 3,
   "fields": {
     "tag": 2,
@@ -65,6 +83,15 @@
     "tag": 3,
     "content_type": 14,
     "object_id": 4
+  }
+},
+{
+  "model": "taggit.taggeditem",
+  "pk": 7,
+  "fields": {
+    "tag": 4,
+    "content_type": 15,
+    "object_id": 5
   }
 },
 {
@@ -3433,17 +3460,6 @@
 },
 {
   "model": "token_blacklist.outstandingtoken",
-  "pk": 297,
-  "fields": {
-    "user": 25,
-    "jti": "9d6e0a8505414b5f8f732758d201a7f2",
-    "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoicmVmcmVzaCIsImV4cCI6MTc2OTg5Nzc0NywiaWF0IjoxNzY3MzA1NzQ3LCJqdGkiOiI5ZDZlMGE4NTA1NDE0YjVmOGY3MzI3NThkMjAxYTdmMiIsInVzZXJfaWQiOjI1fQ.AR-rBp60_caZNqKXyt7yF5WoZkIomnKG7j3iKXnQuYE",
-    "created_at": "2026-01-01T22:15:47.820Z",
-    "expires_at": "2026-01-31T22:15:47Z"
-  }
-},
-{
-  "model": "token_blacklist.outstandingtoken",
   "pk": 298,
   "fields": {
     "user": 1,
@@ -6380,32 +6396,6 @@
 },
 {
   "model": "admin.logentry",
-  "pk": 184,
-  "fields": {
-    "action_time": "2025-12-21T21:18:40.897Z",
-    "user": 1,
-    "content_type": 32,
-    "object_id": "1",
-    "object_repr": "Referral by customer1 - Order: 83 - Status: Completed",
-    "action_flag": 2,
-    "change_message": "[{\"changed\": {\"fields\": [\"Status\"]}}]"
-  }
-},
-{
-  "model": "admin.logentry",
-  "pk": 185,
-  "fields": {
-    "action_time": "2025-12-21T21:24:39.984Z",
-    "user": 1,
-    "content_type": 32,
-    "object_id": "1",
-    "object_repr": "Referral by customer1 - Order: 83 - Status: Paid",
-    "action_flag": 2,
-    "change_message": "[{\"changed\": {\"fields\": [\"Status\"]}}]"
-  }
-},
-{
-  "model": "admin.logentry",
   "pk": 186,
   "fields": {
     "action_time": "2025-12-21T21:57:43.591Z",
@@ -6915,6 +6905,30 @@
 },
 {
   "model": "sessions.session",
+  "pk": "kdti7w84m5fo8rb2l4sa48nln3ycm2eb",
+  "fields": {
+    "session_data": ".eJxVjD0LwjAQhv9LZim5XJKmjoKjODmHM3chxbZCYyfxv9tCBx2f5_14q0jLq8Slyhx7VkcF6vDr7pQeMm3BhrXZuTbnkfrhOt9WO9EolyfLcNrLfw-Falnn6LK4HDSCt469AeFMbZeYOkSPnfEOSHPQJCFoZ6lFMqAtA9rk2ajPFyoNN60:1vr328:YHUq5rx-E7i4LxNYKLq6TrTn68_kWY2wzdnEWNQowMw",
+    "expire_date": "2026-02-27T23:57:12.741Z"
+  }
+},
+{
+  "model": "sessions.session",
+  "pk": "kj1rb54ml5j3kdwkdv0icjzqunxuvyfx",
+  "fields": {
+    "session_data": ".eJxVjD0LwjAQhv9LZim5XJKmjoKjODmHM3chxbZCYyfxv9tCBx2f5_14q0jLq8Slyhx7VkcF6vDr7pQeMm3BhrXZuTbnkfrhOt9WO9EolyfLcNrLfw-Falnn6LK4HDSCt469AeFMbZeYOkSPnfEOSHPQJCFoZ6lFMqAtA9rk2ajPFyoNN60:1vrBhC:ygZQW7mrWba-C2_fxj67ONE2hQ4b59mCETQBtuuaKZE",
+    "expire_date": "2026-02-28T09:12:10.481Z"
+  }
+},
+{
+  "model": "sessions.session",
+  "pk": "l3jw13s27j3b8gpn8c8of6nqlb5yt6l1",
+  "fields": {
+    "session_data": ".eJxVjD0LwjAQhv9LZim5XJKmjoKjODmHM3chxbZCYyfxv9tCBx2f5_14q0jLq8Slyhx7VkcF6vDr7pQeMm3BhrXZuTbnkfrhOt9WO9EolyfLcNrLfw-Falnn6LK4HDSCt469AeFMbZeYOkSPnfEOSHPQJCFoZ6lFMqAtA9rk2ajPFyoNN60:1vyyb5:HbkqLkxu8sOSVek9Gm0MvljZYf4Zz73HBhPdn3lMWAg",
+    "expire_date": "2026-03-21T20:50:03.897Z"
+  }
+},
+{
+  "model": "sessions.session",
   "pk": "lhkdnank840kypk69yzmit58lbqqduds",
   "fields": {
     "session_data": ".eJxVjD0LwjAQhv9LZileemmujoKjODmHS3IhxbZCYyfxv5tCB11eeN6vt3K8vrJbiyxuiOqkQB1-Pc_hIfMWbFianUtzmXgYb8u9ujNPcn1GGc97-e8hc8l1TiQGEChQ4iqkU-vtsefE2gOAhJZMCrb3QkggaBJ1KB1ajRiSRPX5AjxmOJw:1ugNzw:YXpRtK69pqS23F0npOPM1Xa-A22FXjjvDfyVPg_s62Q",
@@ -7043,7 +7057,7 @@
 },
 {
   "model": "users.user",
-  "pk": 6,
+  "pk": 5,
   "fields": {
     "password": "pbkdf2_sha256$1000000$VYeyUOJyPOSS3Wk0ayi2am$6ots/HYXJy2CHrwG1ZB5jAbdW86h62gCFCjP4XqrPsM=",
     "last_login": null,
@@ -7065,7 +7079,7 @@
 },
 {
   "model": "users.user",
-  "pk": 7,
+  "pk": 6,
   "fields": {
     "password": "pbkdf2_sha256$1000000$WBV1SnTWD13vrg7u43GRrG$jWUwYPq/p2NhiN+QZC0LHV3EpRKDfZHFYPYQ+8NzzoM=",
     "last_login": null,
@@ -7087,7 +7101,7 @@
 },
 {
   "model": "users.user",
-  "pk": 8,
+  "pk": 7,
   "fields": {
     "password": "pbkdf2_sha256$1000000$14RLMnS4MOduFNN9s7wIEY$16tu4Vf0KRGjxygefiD28txuQ5HaEcoUm4OHIBhBeys=",
     "last_login": null,
@@ -7109,7 +7123,7 @@
 },
 {
   "model": "users.user",
-  "pk": 9,
+  "pk": 8,
   "fields": {
     "password": "pbkdf2_sha256$1000000$tXXW5hbNOd0sxUViJZ76U3$m+rT0MFPmLI8ASSxJ+sh3hGQidULhYgf1xVbZ1XRW7I=",
     "last_login": null,
@@ -7131,7 +7145,7 @@
 },
 {
   "model": "users.user",
-  "pk": 13,
+  "pk": 9,
   "fields": {
     "password": "pbkdf2_sha256$1000000$Ns9lNnh0O9SuPNURQCxkgV$77PWqDjmUrIUCIMqsVAm7StFKQNmDnIlYgZJG5s3KC0=",
     "last_login": null,
@@ -7153,7 +7167,7 @@
 },
 {
   "model": "users.user",
-  "pk": 23,
+  "pk": 10,
   "fields": {
     "password": "pbkdf2_sha256$1000000$rGfCLNuUJOKlxWM72CV3LB$H40BXRRLNPypE2h+Gf1L0TNhYojyorrvs1PRu+gsaMo=",
     "last_login": null,
@@ -7175,7 +7189,7 @@
 },
 {
   "model": "users.user",
-  "pk": 25,
+  "pk": 11,
   "fields": {
     "password": "pbkdf2_sha256$1000000$fCrsOvO0nHuyAfKB4r7gcG$wEXNU3y0CRmQv4qpTT7eD4w4wFghAMmk4QyI7yQ2r6c=",
     "last_login": null,
@@ -7226,7 +7240,7 @@
   "model": "users.profile",
   "pk": 5,
   "fields": {
-    "user": 6,
+    "user": 5,
     "bio": null,
     "image": ""
   }
@@ -7235,7 +7249,7 @@
   "model": "users.profile",
   "pk": 6,
   "fields": {
-    "user": 7,
+    "user": 6,
     "bio": null,
     "image": ""
   }
@@ -7253,7 +7267,7 @@
   "model": "users.profile",
   "pk": 19,
   "fields": {
-    "user": 23,
+    "user": 10,
     "bio": null,
     "image": ""
   }
@@ -7262,9 +7276,29 @@
   "model": "users.profile",
   "pk": 21,
   "fields": {
-    "user": 25,
+    "user": 11,
     "bio": null,
     "image": ""
+  }
+},
+{
+  "model": "products.category",
+  "pk": 1,
+  "fields": {
+    "name": "sayan",
+    "slug": "sayan",
+    "parent": null,
+    "image": "image/upload/v1751457149/category_images/pygvj1mys08pegteqpqx.jpg"
+  }
+},
+{
+  "model": "products.category",
+  "pk": 2,
+  "fields": {
+    "name": "Monsters",
+    "slug": "monsters",
+    "parent": null,
+    "image": "image/upload/v1751457140/category_images/hpwofchhyvvluynnziqk.jpg"
   }
 },
 {
@@ -7275,6 +7309,16 @@
     "slug": "elien",
     "parent": null,
     "image": "image/upload/v1772873629/category_images/fkakxfjgqcblkxe4htgz.webp"
+  }
+},
+{
+  "model": "products.category",
+  "pk": 4,
+  "fields": {
+    "name": "namik",
+    "slug": "namik",
+    "parent": null,
+    "image": "image/upload/v1751459822/category_images/xgn5n8librqalc7bof0s.jpg"
   }
 },
 {
@@ -7612,6 +7656,33 @@
   }
 },
 {
+  "model": "products.product",
+  "pk": 9,
+  "fields": {
+    "vendor": 6,
+    "category": 3,
+    "brand": 1,
+    "title": "test",
+    "slug": "test2",
+    "description": "test",
+    "sku": null,
+    "price": "999.00",
+    "sale_price": "1000.00",
+    "stock": 0,
+    "is_active": true,
+    "affiliate_enabled": false,
+    "affiliate_commission_rate": null,
+    "weight": null,
+    "length": null,
+    "width": null,
+    "height": null,
+    "created_at": "2025-11-05T11:02:23.088Z",
+    "updated_at": "2025-11-17T12:28:08.849Z",
+    "colors": [],
+    "sizes": []
+  }
+},
+{
   "model": "products.productimage",
   "pk": 5,
   "fields": {
@@ -7698,6 +7769,26 @@
     "product": 8,
     "image": "image/upload/v1752363975/product_images/zrxl7i7jjvjynbsn6vip.jpg",
     "alt_text": "Image 1 for shoes",
+    "order": 0
+  }
+},
+{
+  "model": "products.productimage",
+  "pk": 16,
+  "fields": {
+    "product": 9,
+    "image": "image/upload/v1763376340/product_images/qvjivwqcncue5coz71sx.jpg",
+    "alt_text": "",
+    "order": 0
+  }
+},
+{
+  "model": "products.productimage",
+  "pk": 17,
+  "fields": {
+    "product": 9,
+    "image": "image/upload/v1763382506/product_images/z1zeawuxlnzmjttqkmyo.jpg",
+    "alt_text": "",
     "order": 0
   }
 },
