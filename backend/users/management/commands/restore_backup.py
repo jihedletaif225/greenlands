@@ -6,6 +6,14 @@ import json
 
 class Command(BaseCommand):
     help = 'Restore database from a backup JSON file with conflict handling'
+    DEFAULT_SKIPPED_MODELS = {
+        'auth.permission',
+        'contenttypes.contenttype',
+        'admin.logentry',
+        'sessions.session',
+        'token_blacklist.outstandingtoken',
+        'token_blacklist.blacklistedtoken',
+    }
 
     def add_arguments(self, parser):
         parser.add_argument('backup_file', type=str, help='Path to the backup JSON file')
@@ -19,11 +27,17 @@ class Command(BaseCommand):
             action='store_true',
             help='Skip records that already exist'
         )
+        parser.add_argument(
+            '--include-system-data',
+            action='store_true',
+            help='Include framework/system models (permissions, sessions, admin logs, token blacklist).'
+        )
 
     def handle(self, *args, **options):
         backup_file = options['backup_file']
         update_existing = options.get('update', False)
         skip_existing = options.get('skip_existing', False)
+        include_system_data = options.get('include_system_data', False)
 
         try:
             with open(backup_file, 'r', encoding='utf-8') as f:
@@ -51,6 +65,10 @@ class Command(BaseCommand):
                         obj = deserialized_obj.object
                         model_label = f"{obj._meta.app_label}.{obj._meta.model_name}"
                         pk = obj.pk
+
+                        if not include_system_data and model_label in self.DEFAULT_SKIPPED_MODELS:
+                            skipped_count += 1
+                            continue
 
                         # Check if object exists
                         existing = obj.__class__.objects.filter(pk=pk).first()
