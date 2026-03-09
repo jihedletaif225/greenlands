@@ -8,10 +8,13 @@ set -e
 # Migrate DB
 python manage.py migrate --noinput
 
-# Load initial data (optional)
-if [ -f "local_data.json" ]; then
-    echo "Loading initial data..."
-    python manage.py restore_backup local_data.json --update || echo "⚠️ Fixture load failed. Skipping..."
+# Load initial data ONLY if LOAD_INITIAL_DATA env var is set to true
+# This prevents overwriting production data on every deploy
+if [ "${LOAD_INITIAL_DATA:-false}" = "true" ] && [ -f "local_data.json" ]; then
+    echo "Loading initial data from local_data.json..."
+    python manage.py restore_backup local_data.json --update || echo "⚠️ Data load failed. Skipping..."
+else
+    echo "Skipping data load (set LOAD_INITIAL_DATA=true to enable)"
 fi
 
 # Collect static files (clear first to ensure fresh collection into volume)

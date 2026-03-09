@@ -203,6 +203,141 @@
   }
 },
 {
+  "model": "taggit.taggeditem",
+  "pk": 21,
+  "fields": {
+    "tag": 1,
+    "content_type": 15,
+    "object_id": 8
+  }
+},
+{
+  "model": "taggit.taggeditem",
+  "pk": 22,
+  "fields": {
+    "tag": 3,
+    "content_type": 15,
+    "object_id": 8
+  }
+},
+{
+  "model": "taggit.taggeditem",
+  "pk": 23,
+  "fields": {
+    "tag": 4,
+    "content_type": 15,
+    "object_id": 8
+  }
+},
+{
+  "model": "taggit.taggeditem",
+  "pk": 24,
+  "fields": {
+    "tag": 1,
+    "content_type": 15,
+    "object_id": 2
+  }
+},
+{
+  "model": "taggit.taggeditem",
+  "pk": 25,
+  "fields": {
+    "tag": 4,
+    "content_type": 15,
+    "object_id": 2
+  }
+},
+{
+  "model": "taggit.taggeditem",
+  "pk": 26,
+  "fields": {
+    "tag": 1,
+    "content_type": 15,
+    "object_id": 7
+  }
+},
+{
+  "model": "taggit.taggeditem",
+  "pk": 27,
+  "fields": {
+    "tag": 2,
+    "content_type": 15,
+    "object_id": 7
+  }
+},
+{
+  "model": "taggit.taggeditem",
+  "pk": 28,
+  "fields": {
+    "tag": 3,
+    "content_type": 15,
+    "object_id": 7
+  }
+},
+{
+  "model": "taggit.taggeditem",
+  "pk": 29,
+  "fields": {
+    "tag": 4,
+    "content_type": 15,
+    "object_id": 7
+  }
+},
+{
+  "model": "taggit.taggeditem",
+  "pk": 30,
+  "fields": {
+    "tag": 1,
+    "content_type": 15,
+    "object_id": 4
+  }
+},
+{
+  "model": "taggit.taggeditem",
+  "pk": 31,
+  "fields": {
+    "tag": 2,
+    "content_type": 15,
+    "object_id": 4
+  }
+},
+{
+  "model": "taggit.taggeditem",
+  "pk": 32,
+  "fields": {
+    "tag": 3,
+    "content_type": 15,
+    "object_id": 4
+  }
+},
+{
+  "model": "taggit.taggeditem",
+  "pk": 33,
+  "fields": {
+    "tag": 4,
+    "content_type": 15,
+    "object_id": 4
+  }
+},
+{
+  "model": "taggit.taggeditem",
+  "pk": 34,
+  "fields": {
+    "tag": 1,
+    "content_type": 15,
+    "object_id": 5
+  }
+},
+{
+  "model": "taggit.taggeditem",
+  "pk": 35,
+  "fields": {
+    "tag": 3,
+    "content_type": 15,
+    "object_id": 5
+  }
+},
+{
   "model": "token_blacklist.outstandingtoken",
   "pk": 1,
   "fields": {
@@ -3976,6 +4111,28 @@
   }
 },
 {
+  "model": "token_blacklist.outstandingtoken",
+  "pk": 345,
+  "fields": {
+    "user": 2,
+    "jti": "08afd0e347c743d982a33de258ce8b0c",
+    "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoicmVmcmVzaCIsImV4cCI6MTc3NTYwMTAwMywiaWF0IjoxNzczMDA5MDAzLCJqdGkiOiIwOGFmZDBlMzQ3Yzc0M2Q5ODJhMzNkZTI1OGNlOGIwYyIsInVzZXJfaWQiOjJ9.NVfyum0LPVbuCVg1GjiSVYLQqqmd4GU46GW-_wl9xEY",
+    "created_at": "2026-03-08T22:30:03.335Z",
+    "expires_at": "2026-04-07T22:30:03Z"
+  }
+},
+{
+  "model": "token_blacklist.outstandingtoken",
+  "pk": 346,
+  "fields": {
+    "user": 1,
+    "jti": "ed88468754ee4d8488a1a1303f74dc21",
+    "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoicmVmcmVzaCIsImV4cCI6MTc3NTYwNzU1NiwiaWF0IjoxNzczMDE1NTU2LCJqdGkiOiJlZDg4NDY4NzU0ZWU0ZDg0ODhhMWExMzAzZjc0ZGMyMSIsInVzZXJfaWQiOjF9.J7axKLyTL6St3DLrDkSZDfSeaDsPQQGMPkmK1XNm0AU",
+    "created_at": "2026-03-09T00:19:16.636Z",
+    "expires_at": "2026-04-08T00:19:16Z"
+  }
+},
+{
   "model": "token_blacklist.blacklistedtoken",
   "pk": 1,
   "fields": {
@@ -6824,6 +6981,123 @@
   }
 },
 {
+  "model": "admin.logentry",
+  "pk": 219,
+  "fields": {
+    "action_time": "2026-03-08T22:29:46.223Z",
+    "user": 1,
+    "content_type": 13,
+    "object_id": "4",
+    "object_repr": "namik",
+    "action_flag": 3,
+    "change_message": ""
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 220,
+  "fields": {
+    "action_time": "2026-03-08T22:29:46.223Z",
+    "user": 1,
+    "content_type": 13,
+    "object_id": "1",
+    "object_repr": "sayan",
+    "action_flag": 3,
+    "change_message": ""
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 221,
+  "fields": {
+    "action_time": "2026-03-08T22:32:02.953Z",
+    "user": 1,
+    "content_type": 15,
+    "object_id": "9",
+    "object_repr": "test",
+    "action_flag": 3,
+    "change_message": ""
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 222,
+  "fields": {
+    "action_time": "2026-03-08T22:32:30.608Z",
+    "user": 1,
+    "content_type": 13,
+    "object_id": "2",
+    "object_repr": "Monsters",
+    "action_flag": 3,
+    "change_message": ""
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 223,
+  "fields": {
+    "action_time": "2026-03-08T22:34:36.949Z",
+    "user": 1,
+    "content_type": 15,
+    "object_id": "8",
+    "object_repr": "shoes",
+    "action_flag": 2,
+    "change_message": "[{\"changed\": {\"fields\": [\"tags\"]}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 224,
+  "fields": {
+    "action_time": "2026-03-08T22:34:57.346Z",
+    "user": 1,
+    "content_type": 15,
+    "object_id": "2",
+    "object_repr": "rolex",
+    "action_flag": 2,
+    "change_message": "[{\"changed\": {\"fields\": [\"tags\"]}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 225,
+  "fields": {
+    "action_time": "2026-03-08T22:36:08.754Z",
+    "user": 1,
+    "content_type": 15,
+    "object_id": "7",
+    "object_repr": "shirt",
+    "action_flag": 2,
+    "change_message": "[{\"changed\": {\"fields\": [\"tags\"]}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 226,
+  "fields": {
+    "action_time": "2026-03-08T22:36:46.543Z",
+    "user": 1,
+    "content_type": 15,
+    "object_id": "4",
+    "object_repr": "jeans",
+    "action_flag": 2,
+    "change_message": "[{\"changed\": {\"fields\": [\"tags\"]}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 227,
+  "fields": {
+    "action_time": "2026-03-08T22:38:37.231Z",
+    "user": 1,
+    "content_type": 15,
+    "object_id": "5",
+    "object_repr": "watch",
+    "action_flag": 2,
+    "change_message": "[{\"changed\": {\"fields\": [\"tags\"]}}]"
+  }
+},
+{
   "model": "sessions.session",
   "pk": "0y7ejei30lk0gdc2h1jgocw02mm77frn",
   "fields": {
@@ -7444,7 +7718,7 @@
     "sku": "nice shoes Sku",
     "price": "999.00",
     "sale_price": "500.00",
-    "stock": 94,
+    "stock": 92,
     "is_active": true,
     "affiliate_enabled": true,
     "affiliate_commission_rate": "0.1000",
@@ -7480,7 +7754,7 @@
     "width": null,
     "height": null,
     "created_at": "2025-07-02T18:18:51.486Z",
-    "updated_at": "2026-03-06T17:11:40.724Z",
+    "updated_at": "2026-03-08T22:34:57.247Z",
     "colors": [],
     "sizes": []
   }
@@ -7534,7 +7808,7 @@
     "width": null,
     "height": null,
     "created_at": "2025-07-03T00:45:08.031Z",
-    "updated_at": "2026-03-06T17:10:36.489Z",
+    "updated_at": "2026-03-08T22:36:46.446Z",
     "colors": [],
     "sizes": []
   }
@@ -7561,7 +7835,7 @@
     "width": null,
     "height": null,
     "created_at": "2025-07-03T09:19:41.997Z",
-    "updated_at": "2025-12-20T13:21:45.970Z",
+    "updated_at": "2026-03-08T22:38:37.147Z",
     "colors": [],
     "sizes": []
   }
@@ -7615,7 +7889,7 @@
     "width": null,
     "height": null,
     "created_at": "2025-07-03T09:28:04.723Z",
-    "updated_at": "2025-12-20T13:21:37.845Z",
+    "updated_at": "2026-03-08T22:36:08.658Z",
     "colors": [
       1,
       2,
@@ -7650,7 +7924,7 @@
     "width": null,
     "height": null,
     "created_at": "2025-07-12T23:46:11.822Z",
-    "updated_at": "2025-12-20T13:21:27.297Z",
+    "updated_at": "2026-03-08T22:34:36.911Z",
     "colors": [],
     "sizes": []
   }
@@ -9485,6 +9759,24 @@
   }
 },
 {
+  "model": "orders.order",
+  "pk": 103,
+  "fields": {
+    "payment_method": "COD",
+    "user": 2,
+    "referred_by": null,
+    "stripe_payment_intent_id": null,
+    "total_amount": "1998.00",
+    "status": "PENDING",
+    "shipping_address": "Gogo Saiyan\ntunis\nmonastir, Monastir 5000\nTunisia",
+    "billing_address": "Gogo Saiyan\ntunis\nmonastir, Monastir 5000\nTunisia",
+    "phone_number": "+21621693506",
+    "created_at": "2026-03-08T22:30:59.939Z",
+    "updated_at": "2026-03-08T22:30:59.939Z",
+    "completed_at": null
+  }
+},
+{
   "model": "orders.orderitem",
   "pk": 1,
   "fields": {
@@ -10857,6 +11149,17 @@
     "quantity": 4,
     "price": "999.00",
     "product_title": "jeans"
+  }
+},
+{
+  "model": "orders.orderitem",
+  "pk": 134,
+  "fields": {
+    "order": 103,
+    "product": 1,
+    "quantity": 2,
+    "price": "999.00",
+    "product_title": "nice shoes"
   }
 },
 {
